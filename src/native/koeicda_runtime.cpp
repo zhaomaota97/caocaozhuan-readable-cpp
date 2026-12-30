@@ -6,6 +6,7 @@
 #include <caocao/native/koeicda_runtime_message.hpp>
 #include <caocao/native/koeicda_get_string_type_a.hpp>
 #include <caocao/native/koeicda_lcmap_string_a.hpp>
+#include <caocao/native/local_unwind.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <algorithm>
@@ -21,6 +22,7 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kMaximumHeapRequest = 0xFFFFFFE0U;
+constexpr std::uintptr_t kNativeNewHandlerPreferredAddress = 0x10008BE8U;
 
 KoeicdaSbcsState default_sbcs_state{};
 KoeicdaOnexitStorage default_onexit_storage{};
@@ -63,12 +65,17 @@ constexpr std::array<KoeicdaBuiltInCodePage, 5> kBuiltInCodePages{{
        {0x31U, 0x7EU, 0x81U, 0xFEU, 0U, 0U, 0U, 0U}}}},
 }};
 
-KoeicdaExitHandler __cdecl default_onexit(KoeicdaExitHandler) noexcept {
-  return nullptr;
+KoeicdaExitHandler __cdecl default_onexit(KoeicdaExitHandler handler) noexcept {
+  return reinterpret_cast<KoeicdaExitHandler>(append_onexit_handler(
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(handler))));
 }
 
-std::uint32_t __cdecl default_call_new_handler(
-    std::uint32_t) noexcept {
+std::uint32_t __cdecl default_call_new_handler(std::uint32_t size) noexcept {
+  if (native_image_is_mapped()) {
+    const auto handler = *reinterpret_cast<KoeicdaNewHandlerEntry*>(
+        koeicda_native_address(kNativeNewHandlerPreferredAddress));
+    if (handler != nullptr) return handler(size) == 0U ? 0U : 1U;
+  }
   return 0;
 }
 
@@ -81,7 +88,19 @@ void __cdecl default_report_cookie_failure() noexcept {
 }
 
 void __stdcall default_rtl_unwind(
-    void*, void*, void*, void*) noexcept {}
+    void* target_frame, void* target_ip, void* exception_record,
+    void* return_value) noexcept {
+#if defined(_WIN32)
+  ::RtlUnwind(
+      target_frame, target_ip,
+      static_cast<PEXCEPTION_RECORD>(exception_record), return_value);
+#else
+  (void)target_frame;
+  (void)target_ip;
+  (void)exception_record;
+  (void)return_value;
+#endif
+}
 
 int __cdecl default_xcpt_filter(
     std::uint32_t exception_code, void* exception_pointers) noexcept {
@@ -89,32 +108,66 @@ int __cdecl default_xcpt_filter(
       exception_code, exception_pointers);
 }
 
-int __cdecl default_set_multibyte_code_page(int) noexcept {
-  return 0;
+int __cdecl default_set_multibyte_code_page(int requested_code_page) noexcept {
+  return set_multibyte_code_page(requested_code_page);
 }
 
 void __cdecl default_message_write(std::uint32_t identifier) noexcept {
   write_koeicda_runtime_message(identifier);
 }
 
-void __cdecl default_local_unwind(void*, void*) noexcept {}
+void __cdecl default_local_unwind(
+    void* registration, void* stop_index) noexcept {
+  local_unwind2_koeicda(
+      static_cast<LocalUnwindRegistration*>(registration),
+      static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(stop_index)));
+}
 
 std::uint32_t __stdcall default_heap_size(
-    void*, std::uint32_t, const void*) noexcept {
+    void* heap, std::uint32_t flags, const void* memory) noexcept {
+#if defined(_WIN32)
+  HANDLE effective_heap = static_cast<HANDLE>(heap);
+  if (effective_heap == nullptr) effective_heap = ::GetProcessHeap();
+  return static_cast<std::uint32_t>(
+      ::HeapSize(effective_heap, flags, memory));
+#else
+  (void)heap;
+  (void)flags;
+  (void)memory;
   return 0;
+#endif
 }
 
-void __cdecl default_runtime_lock(int) noexcept {}
+void __cdecl default_runtime_lock(int lock_number) noexcept {
+  koeicda_crt_dependencies().lock(lock_number);
+}
 
-void __cdecl default_free_memory(void*) noexcept {}
+void __cdecl default_runtime_unlock(int lock_number) noexcept {
+  koeicda_crt_dependencies().unlock(lock_number);
+}
+
+void __cdecl default_free_memory(void* memory) noexcept {
+  std::free(memory);
+}
 
 int __stdcall default_get_locale_info(
-    std::uint32_t, std::uint32_t, char*, int) noexcept {
+    std::uint32_t locale, std::uint32_t information_type,
+    char* destination, int capacity) noexcept {
+#if defined(_WIN32)
+  return ::GetLocaleInfoA(
+      static_cast<LCID>(locale), static_cast<LCTYPE>(information_type),
+      destination, capacity);
+#else
+  (void)locale;
+  (void)information_type;
+  (void)destination;
+  (void)capacity;
   return 0;
+#endif
 }
 
-std::int32_t __cdecl default_parse_long(const char*) noexcept {
-  return 0;
+std::int32_t __cdecl default_parse_long(const char* text) noexcept {
+  return koeicda_atol(text);
 }
 
 int __stdcall default_get_code_page_info(
@@ -174,8 +227,8 @@ int __cdecl default_get_string_type(
       report_errors);
 }
 
-std::uint32_t __cdecl default_memory_size(const void*) noexcept {
-  return 0;
+std::uint32_t __cdecl default_memory_size(const void* memory) noexcept {
+  return koeicda_memory_size(memory);
 }
 
 void* __cdecl default_reallocate(void* memory, std::uint32_t size) noexcept {
@@ -195,7 +248,7 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_local_unwind,
     &default_heap_size,
     &default_runtime_lock,
-    &default_runtime_lock,
+    &default_runtime_unlock,
     &default_free_memory,
     &default_get_locale_info,
     &default_parse_long,
@@ -251,6 +304,7 @@ constexpr std::uintptr_t kNativeMultibyteInitializedPreferredAddress = 0x1000912
 constexpr std::uintptr_t kNativeBannerCallbackPreferredAddress = 0x10008A84U;
 constexpr std::uintptr_t kNativeSmallBlockCountPreferredAddress = 0x10008DB4U;
 constexpr std::uintptr_t kNativeSmallBlockBlocksPreferredAddress = 0x10008DB8U;
+constexpr std::uintptr_t kNativeSecurityCookiePreferredAddress = 0x10008550U;
 constexpr std::uintptr_t kNativeProcessCodePagePreferredAddress = 0x10008CA0U;
 constexpr std::uintptr_t kNativeMultibyteCachePreferredAddress = 0x10008DD0U;
 constexpr std::uintptr_t kNativeGlobalUnwindContinuationPreferredAddress =
@@ -413,7 +467,7 @@ void __cdecl release_crt_lock_13_alias() noexcept {
 
 // 0x100028E5 maps a non-null onexit result to zero and null to minus one.
 int __cdecl register_exit_handler(KoeicdaExitHandler handler) noexcept {
-  return dependencies.onexit(handler) == nullptr ? -1 : 0;
+  return register_onexit_handler(handler) == nullptr ? -1 : 0;
 }
 
 // 0x10003AC8 invokes the registered new handler when present and returns one
@@ -448,6 +502,27 @@ void __fastcall verify_security_cookie(void* cookie) noexcept {
       static_cast<std::uintptr_t>(dependencies.expected_cookie)) {
     dependencies.report_cookie_failure();
   }
+}
+
+// 0x100056CD leaves an already initialized cookie untouched; otherwise it
+// mixes process time, IDs, tick count and performance-counter values.
+void __cdecl initialize_security_cookie() noexcept {
+  auto& cookie = native_scalar(
+      dependencies.expected_cookie, kNativeSecurityCookiePreferredAddress);
+  if (cookie != 0U && cookie != 0xBB40E64EU) return;
+
+  ::FILETIME system_time{};
+  ::GetSystemTimeAsFileTime(&system_time);
+  const auto process_id = ::GetCurrentProcessId();
+  const auto thread_id = ::GetCurrentThreadId();
+  const auto tick_count = ::GetTickCount();
+  ::LARGE_INTEGER performance_counter{};
+  ::QueryPerformanceCounter(&performance_counter);
+  cookie = system_time.dwHighDateTime ^ system_time.dwLowDateTime ^
+      process_id ^ thread_id ^ tick_count ^
+      static_cast<std::uint32_t>(performance_counter.HighPart) ^
+      performance_counter.LowPart;
+  if (cookie == 0U) cookie = 0xBB40E64EU;
 }
 
 // 0x10003AF0 fills count bytes with the low byte of value. A zero count
@@ -632,6 +707,10 @@ std::uint32_t __cdecl initialize_multibyte_table() noexcept {
     initialized = 1U;
   }
   return 0;
+}
+
+int __cdecl initialize_multibyte_table_initializer() noexcept {
+  return static_cast<int>(initialize_multibyte_table());
 }
 
 // 0x10002B1B refreshes byte classification and upper/lower mappings from the
@@ -1116,6 +1195,18 @@ std::uint32_t __cdecl append_onexit_handler(std::uint32_t handler) noexcept {
   *static_cast<std::uint32_t*>(cursor) = handler;
   cursor = static_cast<std::uint8_t*>(cursor) + 4;
   return handler;
+}
+
+// 0x10002885 allocates the initial 0x80-byte exit table, clears its first
+// word and points the append cursor at the same allocation.
+int __cdecl initialize_onexit_storage() noexcept {
+  if (dependencies.onexit_storage == nullptr) return 0x18;
+  auto& allocation = onexit_allocation_value();
+  allocation = malloc_with_runtime_new_mode(0x80U);
+  if (allocation == nullptr) return 0x18;
+  *static_cast<std::uint32_t*>(allocation) = 0U;
+  onexit_cursor_value() = allocation;
+  return 0;
 }
 
 // 0x10001C4A counts non-assignment environment strings, allocates their

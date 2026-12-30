@@ -234,6 +234,12 @@ void* __cdecl malloc_with_runtime_new_mode(std::uint32_t size) noexcept;
 // a mismatch transfers control to the cookie-failure reporter.
 void __fastcall verify_security_cookie(void* cookie) noexcept;
 
+// Native entry 0x100056CD: initialize the process-wide security cookie.
+void __cdecl initialize_security_cookie() noexcept;
+
+// Initializer-table adapter for native entry 0x10002F87.
+int __cdecl initialize_multibyte_table_initializer() noexcept;
+
 // Native entries 0x10003AF0, 0x10003CB0, 0x10003CC0, 0x10003DB0,
 // 0x10003E40, 0x10004590 and 0x10005390.
 void* __cdecl koeicda_fill_memory(
@@ -278,6 +284,9 @@ void* __cdecl find_small_block_containing(std::uint32_t address) noexcept;
 // registrar and release it before returning the registrar result.
 KoeicdaExitHandler __cdecl register_onexit_handler(
     KoeicdaExitHandler handler) noexcept;
+
+// Native entry 0x10002885: allocate the 0x80-byte exit-handler table.
+int __cdecl initialize_onexit_storage() noexcept;
 
 // Native entry 0x10004256: capture EAX, the single native stack argument and
 // the frame pointer into the fixed exception-context record.

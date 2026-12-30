@@ -70,6 +70,7 @@ int __cdecl initialize_multithreading() noexcept {
   }
 
   auto* module = dependencies.load_module("kernel32.dll");
+  bool resolved_fls = false;
   if (module != nullptr) {
     dependencies.fls_alloc = reinterpret_cast<KoeicdaFlsAllocEntry>(
         dependencies.resolve_procedure(module, "FlsAlloc"));
@@ -84,7 +85,19 @@ int __cdecl initialize_multithreading() noexcept {
       dependencies.fls_get_value = dependencies.tls_get_value_fallback;
       dependencies.fls_set_value = dependencies.tls_set_value_fallback;
       dependencies.fls_free = dependencies.tls_free_fallback;
+    } else {
+      resolved_fls = true;
     }
+  }
+
+  // The original CRT shares 0x10008968/6C/70 between __mtinit and the
+  // thread-record helpers. Only successful kernel32 resolution replaces
+  // those slots; the no-FLS path leaves their TLS wrappers intact.
+  auto& crt = koeicda_crt_dependencies();
+  if (resolved_fls) {
+    crt.tls_get = dependencies.fls_get_value;
+    crt.tls_set = dependencies.fls_set_value;
+    crt.tls_free = dependencies.fls_free;
   }
 
   *dependencies.tls_index =

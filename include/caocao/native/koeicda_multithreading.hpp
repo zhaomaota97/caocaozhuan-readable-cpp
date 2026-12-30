@@ -6,10 +6,11 @@ namespace caocao::native {
 
 struct KoeicdaThreadRecord;
 using KoeicdaFlsDestructor = void(__stdcall*)(KoeicdaThreadRecord*) noexcept;
-using KoeicdaFlsAllocEntry = std::uint32_t(__stdcall*)(KoeicdaFlsDestructor);
-using KoeicdaFlsGetEntry = void*(__stdcall*)(std::uint32_t);
-using KoeicdaFlsSetEntry = int(__stdcall*)(std::uint32_t, void*);
-using KoeicdaFlsFreeEntry = void(__stdcall*)(std::uint32_t);
+using KoeicdaFlsAllocEntry = std::uint32_t(__stdcall*)(
+    KoeicdaFlsDestructor) noexcept;
+using KoeicdaFlsGetEntry = void*(__stdcall*)(std::uint32_t) noexcept;
+using KoeicdaFlsSetEntry = int(__stdcall*)(std::uint32_t, void*) noexcept;
+using KoeicdaFlsFreeEntry = void(__stdcall*)(std::uint32_t) noexcept;
 using KoeicdaLockTableInitEntry = int(__cdecl*)();
 using KoeicdaThreadStateTerminateEntry = void(__cdecl*)();
 using KoeicdaModuleLoadEntry = void*(__cdecl*)(const char*);

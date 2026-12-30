@@ -1,6 +1,7 @@
 #include <caocao/native/text_dialog_confirmation.hpp>
 
 #include <caocao/native/rich_edit_message_helpers.hpp>
+#include <caocao/native/text_dialog_save_load.hpp>
 #include <caocao/native/window_control_helpers.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -29,13 +30,13 @@ void __fastcall default_play_click_sound(void*, void*) noexcept {
 }
 
 std::uint32_t __fastcall default_confirm_mode_zero(
-    void*, void*, std::uint32_t) noexcept {
-  return 0U;
+    void* object, void*, std::uint32_t value) noexcept {
+  return load_text_dialog_progress(object, nullptr, value);
 }
 
 std::uint32_t __fastcall default_confirm_mode_nonzero(
-    void*, void*, std::uint32_t) noexcept {
-  return 0U;
+    void* object, void*, std::uint32_t value) noexcept {
+  return save_text_dialog_progress(object, nullptr, value);
 }
 
 std::intptr_t __stdcall default_end_dialog(

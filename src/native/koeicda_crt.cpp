@@ -9,6 +9,11 @@
 #include <cstring>
 #include <mutex>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 namespace caocao::native {
 namespace {
 
@@ -29,8 +34,6 @@ constexpr char kInitializeCriticalSectionAndSpinCountName[] = {
 constexpr std::size_t kThreadErrorOffset = 8U;
 
 std::array<std::recursive_mutex, kDefaultLockCount> default_locks;
-thread_local KoeicdaThreadData default_thread_data{};
-
 void __cdecl default_lock(int lock_number) noexcept {
   default_locks[static_cast<std::size_t>(lock_number)].lock();
 }
@@ -51,65 +54,69 @@ void __cdecl default_exit(
 }
 
 KoeicdaThreadData* __cdecl default_get_thread_data() noexcept {
-  return &default_thread_data;
+  return get_thread_data_record();
 }
 
-void __stdcall default_leave_critical_section(void*) noexcept {}
-
-void* __cdecl default_load_runtime_module(const char*) noexcept {
-  return nullptr;
+void __stdcall default_leave_critical_section(void* section) noexcept {
+  ::LeaveCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
 }
 
-void* __cdecl default_resolve_runtime_procedure(void*, const char*) noexcept {
-  return nullptr;
+void* __cdecl default_load_runtime_module(const char* name) noexcept {
+  return ::GetModuleHandleA(name);
 }
 
-void __cdecl default_invoke_runtime_process_exit(int) noexcept {}
+void* __cdecl default_resolve_runtime_procedure(
+    void* module, const char* name) noexcept {
+  return reinterpret_cast<void*>(::GetProcAddress(
+      static_cast<HMODULE>(module), name));
+}
 
-void __cdecl default_process_exit(int code) noexcept {
+void __stdcall default_process_exit(int code) noexcept {
   std::fprintf(stderr, "koeicda-exit path=process code=%d\n", code);
   std::fflush(stderr);
   std::_Exit(code);
 }
 
 void* __cdecl default_heap_allocate(
-    void*, std::uint32_t, std::size_t size) noexcept {
-  return std::calloc(1, size);
+    void* heap, std::uint32_t flags, std::size_t size) noexcept {
+  return ::HeapAlloc(static_cast<HANDLE>(heap), flags, size);
 }
 
 void* __cdecl default_heap_reallocate(
-    void*, std::uint32_t, void* memory, std::size_t size) noexcept {
-  return std::realloc(memory, size);
+    void* heap, std::uint32_t flags, void* memory,
+    std::size_t size) noexcept {
+  return ::HeapReAlloc(static_cast<HANDLE>(heap), flags, memory, size);
 }
 
 void* __cdecl default_virtual_allocate(
-    void*, std::size_t size, std::uint32_t, std::uint32_t) noexcept {
-  return std::calloc(1, size);
+    void*, std::size_t size, std::uint32_t allocation_type,
+    std::uint32_t protection) noexcept {
+  return ::VirtualAlloc(
+      nullptr, size, allocation_type, protection);
 }
 
 void __cdecl default_preinitializer(int) noexcept {}
 
-int __cdecl default_initializer() noexcept {
-  return 0;
+void __cdecl default_register_initializer_terminator(
+    KoeicdaCrtTerminator finalizer) noexcept {
+  (void)register_exit_handler(
+      reinterpret_cast<KoeicdaExitHandler>(finalizer));
 }
 
-void __cdecl default_initializer_finalizer() noexcept {}
-
-void __cdecl default_register_initializer_terminator(
-    KoeicdaCrtTerminator) noexcept {}
-
-void __cdecl default_tls_free(std::uint32_t) noexcept {}
+void __stdcall default_tls_free(std::uint32_t index) noexcept {
+  ::TlsFree(index);
+}
 
 void __cdecl default_delete_thread_locks() noexcept {
   delete_crt_locks();
 }
 
-void* __stdcall default_tls_get(std::uint32_t) noexcept {
-  return nullptr;
+void* __stdcall default_tls_get(std::uint32_t index) noexcept {
+  return ::TlsGetValue(index);
 }
 
-int __stdcall default_tls_set(std::uint32_t, void*) noexcept {
-  return 0;
+int __stdcall default_tls_set(std::uint32_t index, void* value) noexcept {
+  return ::TlsSetValue(index, value);
 }
 
 void* __cdecl default_calloc_memory(
@@ -122,24 +129,31 @@ void* __cdecl default_allocate_memory(std::uint32_t size) noexcept {
 }
 
 std::uint32_t __stdcall default_get_last_error() noexcept {
-  return 0;
+  return ::GetLastError();
 }
 
-void __stdcall default_set_last_error(std::uint32_t) noexcept {}
+void __stdcall default_set_last_error(std::uint32_t error) noexcept {
+  ::SetLastError(error);
+}
 
 std::uint32_t __stdcall default_get_current_thread_id() noexcept {
-  return 0;
+  return ::GetCurrentThreadId();
 }
 
 int __stdcall default_initialize_critical_section(
-    void*, std::uint32_t) noexcept {
-  return 1;
+    void* section, std::uint32_t spin_count) noexcept {
+  return ::InitializeCriticalSectionAndSpinCount(
+      static_cast<LPCRITICAL_SECTION>(section), spin_count);
 }
 
 void __stdcall default_initialize_critical_section_without_spin(
-    void*) noexcept {}
+    void* section) noexcept {
+  ::InitializeCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
+}
 
-void __stdcall default_enter_critical_section(void*) noexcept {}
+void __stdcall default_enter_critical_section(void* section) noexcept {
+  ::EnterCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
+}
 
 void __cdecl default_free_memory(void* pointer) noexcept {
   std::free(pointer);
@@ -149,42 +163,54 @@ void __stdcall default_free_thread_data(void* pointer) noexcept {
   std::free(pointer);
 }
 
-void __stdcall default_delete_critical_section(void*) noexcept {}
+void __stdcall default_delete_critical_section(void* section) noexcept {
+  ::DeleteCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
+}
 
 void* __stdcall default_create_heap(
-    std::uint32_t, std::size_t reserve, std::size_t) noexcept {
-  return std::calloc(1, reserve);
+    std::uint32_t exclusive, std::size_t reserve,
+    std::size_t commit) noexcept {
+  return ::HeapCreate(exclusive, reserve, commit);
 }
 
 int __stdcall default_destroy_heap(void* heap) noexcept {
-  std::free(heap);
-  return 1;
+  return ::HeapDestroy(static_cast<HANDLE>(heap));
 }
 
 int __stdcall default_virtual_free(
-    void*, std::size_t, std::uint32_t) noexcept {
-  return 1;
+    void* address, std::size_t size, std::uint32_t free_type) noexcept {
+  return ::VirtualFree(address, size, free_type);
 }
 
 int __stdcall default_free_heap(
-    void*, std::uint32_t, void* pointer) noexcept {
-  std::free(pointer);
-  return 1;
+    void* heap, std::uint32_t flags, void* pointer) noexcept {
+  return ::HeapFree(static_cast<HANDLE>(heap), flags, pointer);
 }
 
 std::uint32_t __cdecl default_select_heap_type() noexcept {
-  return 0;
+  OSVERSIONINFOA version{};
+  version.dwOSVersionInfoSize = sizeof(version);
+#pragma warning(push)
+#pragma warning(disable : 4996)
+  const bool available = ::GetVersionExA(&version) != 0;
+#pragma warning(pop)
+  return available && version.dwPlatformId == VER_PLATFORM_WIN32_NT &&
+                 version.dwMajorVersion > 4U
+             ? 1U
+             : 3U;
 }
 
 std::uint32_t __stdcall default_tls_alloc() noexcept {
-  return 0xFFFFFFFFU;
+  return ::TlsAlloc();
 }
 
-void* __cdecl default_find_small_block(std::uint32_t) noexcept {
-  return nullptr;
+void* __cdecl default_find_small_block(std::uint32_t address) noexcept {
+  return find_small_block_containing(address);
 }
 
-void __cdecl default_free_small_block(void*, void*) noexcept {}
+void __cdecl default_free_small_block(void* block, void* memory) noexcept {
+  release_small_block(block, memory);
+}
 
 void* __cdecl default_allocate_small_block(std::uint32_t size) noexcept {
   return allocate_koeicda_small_block(size);
@@ -200,7 +226,6 @@ const KoeicdaCrtDependencies kDefaultDependencies = {
     &display_runtime_banner,
     &default_load_runtime_module,
     &default_resolve_runtime_procedure,
-    &default_invoke_runtime_process_exit,
     &default_process_exit,
     &default_heap_allocate,
     &default_heap_reallocate,
@@ -209,9 +234,10 @@ const KoeicdaCrtDependencies kDefaultDependencies = {
     &update_locale_information_locked,
     {},
     &default_preinitializer,
-    {&default_initializer, &default_initializer, &default_initializer},
+    {nullptr, &initialize_onexit_storage,
+     &initialize_multibyte_table_initializer},
     &default_register_initializer_terminator,
-    {&default_initializer_finalizer, &default_initializer_finalizer},
+    {nullptr, &initialize_security_cookie},
     0xFFFFFFFFU,
     &default_tls_free,
     &default_delete_thread_locks,
@@ -484,7 +510,7 @@ void __cdecl exit_process_through_runtime(int code) noexcept {
     const auto cor_exit_process = reinterpret_cast<KoeicdaProcessExitEntry>(
         dependencies.resolve_runtime_procedure(module, "CorExitProcess"));
     if (cor_exit_process != nullptr) {
-      dependencies.invoke_runtime_process_exit(code);
+      cor_exit_process(code);
     }
   }
   dependencies.exit_process(code);

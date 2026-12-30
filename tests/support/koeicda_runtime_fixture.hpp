@@ -398,6 +398,8 @@ inline void __cdecl record_crt_exit(
             hex32(static_cast<std::uint32_t>(retain_caller)));
 }
 
+inline void __stdcall record_runtime_process_exit(int code) noexcept;
+
 inline void* __cdecl record_load_runtime_module(const char*) noexcept {
   add_event("load-runtime");
   return runtime_module_present != 0
@@ -409,15 +411,15 @@ inline void* __cdecl record_resolve_runtime_procedure(
     void*, const char*) noexcept {
   add_event("resolve-runtime");
   return runtime_procedure_present != 0
-             ? reinterpret_cast<void*>(&record_crt_exit)
+               ? reinterpret_cast<void*>(&record_runtime_process_exit)
              : nullptr;
 }
 
-inline void __cdecl record_runtime_process_exit(int code) noexcept {
+inline void __stdcall record_runtime_process_exit(int code) noexcept {
   add_event("runtime-exit:" + hex32(static_cast<std::uint32_t>(code)));
 }
 
-inline void __cdecl record_process_exit(int code) noexcept {
+inline void __stdcall record_process_exit(int code) noexcept {
   add_event("process-exit:" + hex32(static_cast<std::uint32_t>(code)));
 }
 
@@ -1302,7 +1304,7 @@ inline void __cdecl record_finalizer_1() noexcept {
   add_event("finalizer:1");
 }
 
-inline void __cdecl record_tls_free(std::uint32_t index) noexcept {
+inline void __stdcall record_tls_free(std::uint32_t index) noexcept {
   add_event("tls-free:" + hex32(index));
 }
 
@@ -2721,8 +2723,6 @@ inline std::string run(const RuntimeVector& vector) {
       &detail::record_load_runtime_module;
   koeicda_crt_dependencies().resolve_runtime_procedure =
       &detail::record_resolve_runtime_procedure;
-  koeicda_crt_dependencies().invoke_runtime_process_exit =
-      &detail::record_runtime_process_exit;
   koeicda_crt_dependencies().exit_process = &detail::record_process_exit;
   koeicda_crt_dependencies().heap_allocate = &detail::record_heap_allocate;
   koeicda_crt_dependencies().heap_reallocate =

@@ -1,5 +1,6 @@
 #include "support/koeicda_multithreading_fixture.hpp"
 
+#include <caocao/native/koeicda_crt.hpp>
 #include <iostream>
 #include <string>
 
@@ -29,6 +30,12 @@ int main(int argc, char** argv) {
   }
 
   const auto native_success = run(vectors[2]);
+  const auto& crt = caocao::native::koeicda_crt_dependencies();
+  if (crt.tls_get != &fls_get_value ||
+      crt.tls_set != &fls_set_value ||
+      crt.tls_free != &fls_free) {
+    return 13;
+  }
   if (native_success.find(
           "resolve=FlsAlloc:fls-alloc;resolve=FlsGetValue:fls-get;"
           "resolve=FlsSetValue:fls-set;resolve=FlsFree:fls-free;") ==

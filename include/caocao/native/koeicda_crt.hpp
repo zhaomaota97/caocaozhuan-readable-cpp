@@ -39,7 +39,7 @@ using KoeicdaCriticalSectionEntry = void(__stdcall*)(void* section) noexcept;
 using KoeicdaCrtTerminator = void(__cdecl*)() noexcept;
 using KoeicdaMessageEntry = void(__cdecl*)(std::uint32_t message) noexcept;
 using KoeicdaBannerEntry = void(__cdecl*)() noexcept;
-using KoeicdaProcessExitEntry = void(__cdecl*)(int code) noexcept;
+using KoeicdaProcessExitEntry = void(__stdcall*)(int code) noexcept;
 using KoeicdaRuntimeModuleEntry = void*(__cdecl*)(const char* name) noexcept;
 using KoeicdaRuntimeProcedureEntry = void*(__cdecl*)(
     void* module, const char* name) noexcept;
@@ -56,7 +56,7 @@ using KoeicdaPreinitializerEntry = void(__cdecl*)(int mode) noexcept;
 using KoeicdaInitializerEntry = int(__cdecl*)() noexcept;
 using KoeicdaInitializerRegistrationEntry = void(__cdecl*)(
     KoeicdaCrtTerminator finalizer) noexcept;
-using KoeicdaTlsFreeEntry = void(__cdecl*)(std::uint32_t index) noexcept;
+using KoeicdaTlsFreeEntry = void(__stdcall*)(std::uint32_t index) noexcept;
 using KoeicdaTlsGetEntry = void*(__stdcall*)(std::uint32_t index) noexcept;
 using KoeicdaTlsSetEntry = int(__stdcall*)(
     std::uint32_t index, void* value) noexcept;
@@ -141,7 +141,6 @@ struct KoeicdaCrtDependencies {
   KoeicdaBannerEntry display_banner;
   KoeicdaRuntimeModuleEntry load_runtime_module;
   KoeicdaRuntimeProcedureEntry resolve_runtime_procedure;
-  KoeicdaProcessExitEntry invoke_runtime_process_exit;
   KoeicdaProcessExitEntry exit_process;
   KoeicdaHeapAllocateEntry heap_allocate;
   KoeicdaHeapReallocateEntry heap_reallocate;
