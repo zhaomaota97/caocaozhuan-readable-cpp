@@ -1,6 +1,7 @@
 #include <caocao/native/action_range_candidate_score.hpp>
 #include <caocao/native/action_range_propagation.hpp>
 #include <caocao/native/action_range_scoring.hpp>
+#include <caocao/native/tile_lookup.hpp>
 
 #include <array>
 #include <cstddef>
@@ -376,6 +377,12 @@ int fail(const char* message, int code) {
 }  // namespace
 
 int main() {
+  reset_action_range_bonus_dependencies();
+  if (action_range_bonus_dependencies().tile_code !=
+      &action_occupant_at_tile) {
+    return fail(__func__, 0);
+  }
+
   auto propagation_state = make_propagation();
   if (run_propagation(propagation_state, 0U, 0U, 4U, 0U, 0U, 0U) != kEmpty ||
       propagation_state.range[0] != 0xAAU ||
