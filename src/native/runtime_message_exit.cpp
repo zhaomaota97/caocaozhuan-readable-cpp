@@ -1,6 +1,8 @@
 #include <caocao/native/runtime_message_exit.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/runtime_error_report.hpp>
+#include <caocao/native/runtime_exit_notice.hpp>
 
 #include <cstdlib>
 
@@ -25,9 +27,13 @@ std::uint32_t& shutdown_mode_value(
   return *configured;
 }
 
-void __cdecl default_shutdown() noexcept {}
+void __cdecl default_shutdown() noexcept {
+  publish_runtime_exit_notices();
+}
 
-void __cdecl default_report_message(std::uint32_t) noexcept {}
+void __cdecl default_report_message(std::uint32_t message) noexcept {
+  report_runtime_error(message);
+}
 
 void __cdecl default_exit_process(std::uint32_t code) noexcept {
   std::_Exit(static_cast<int>(code));

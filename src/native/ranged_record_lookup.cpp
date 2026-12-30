@@ -1,11 +1,15 @@
 #include <caocao/native/ranged_record_lookup.hpp>
 
+#include <caocao/native/runtime_primitives.hpp>
+
 #include <cstdint>
 
 namespace caocao::native {
 namespace {
 
-void __cdecl default_invalid_parameter() noexcept {}
+void __cdecl default_invalid_parameter() noexcept {
+  (void)abort_main_runtime();
+}
 
 InvalidParameterEntry invalid_parameter_entry = &default_invalid_parameter;
 

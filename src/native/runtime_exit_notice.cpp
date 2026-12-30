@@ -1,6 +1,7 @@
 #include <caocao/native/runtime_exit_notice.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/runtime_error_report.hpp>
 
 namespace caocao::native {
 namespace {
@@ -37,7 +38,9 @@ RuntimeExitCallback& callback_value(
   return *configured;
 }
 
-void __cdecl default_report_notice(std::uint32_t) noexcept {}
+void __cdecl default_report_notice(std::uint32_t notice) noexcept {
+  report_runtime_error(notice);
+}
 
 const RuntimeExitNoticeDependencies kDefaultDependencies = {
     &exit_mode_storage,
