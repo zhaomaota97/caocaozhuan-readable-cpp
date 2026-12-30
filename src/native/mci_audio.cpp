@@ -2,6 +2,10 @@
 #include <caocao/native/audio_output.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/input_queue.hpp>
+#include <caocao/native/menu_state.hpp>
+#include <caocao/native/mouse_input.hpp>
+#include <caocao/native/native_message_dialog.hpp>
+#include <caocao/native/window_transition.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -79,30 +83,45 @@ constexpr std::uint8_t kPressAvi[] = {
 constexpr const std::uint8_t* kAviNames[] = {
     kLogoAvi, kOpenAvi, kEndAvi, kPressAvi};
 
-void __fastcall ignore_menu_lock(
-    void*, void*, std::int32_t) noexcept {}
-void __cdecl ignore_menu_enable(std::uint32_t) noexcept {}
-void __cdecl ignore_playback_prepare() noexcept {}
-std::int32_t __cdecl default_retry_prompt(const char*) noexcept {
-  return 0;
-}
-void __cdecl ignore_input_callback(std::uint32_t) noexcept {}
-std::uint32_t __fastcall no_motion_change(
-    void*, void*, void*) noexcept {
-  return 0U;
+void __fastcall lock_avi_window_content(
+    void* menu, void*, std::int32_t state) noexcept {
+  set_window_content_visible(menu, nullptr, state);
 }
 
-AviMenuLockEntry avi_menu_lock_entry = &ignore_menu_lock;
-AviMenuEnableEntry avi_menu_enable_entry = &ignore_menu_enable;
+void __cdecl enable_avi_menu(std::uint32_t disabled) noexcept {
+  enable_game_menu(disabled);
+}
+
+void __cdecl prepare_avi_playback() noexcept {
+  drain_renderer_messages_before_delay();
+}
+
+std::int32_t __cdecl confirm_avi_retry(const char*) noexcept {
+  auto* const retry_format = reinterpret_cast<const char*>(
+      static_cast<std::uintptr_t>(0x0048B748U));
+  return confirm_native_message(retry_format) ? 1 : 0;
+}
+
+void __cdecl run_avi_input_callback(std::uint32_t count) noexcept {
+  run_cursor_hold_iterations(static_cast<std::int32_t>(count));
+}
+
+std::uint32_t __fastcall query_avi_cursor_motion(
+    void* tracker, void*, void* window) noexcept {
+  return cursor_window_state(tracker, window);
+}
+
+AviMenuLockEntry avi_menu_lock_entry = &lock_avi_window_content;
+AviMenuEnableEntry avi_menu_enable_entry = &enable_avi_menu;
 AviPlaybackPrepareEntry avi_playback_prepare_entry =
-    &ignore_playback_prepare;
+    &prepare_avi_playback;
 AviPaletteRebuildEntry avi_palette_rebuild_entry =
     &rebuild_surface_palette;
-AviRetryPromptEntry avi_retry_prompt_entry = &default_retry_prompt;
+AviRetryPromptEntry avi_retry_prompt_entry = &confirm_avi_retry;
 AviMessagePumpEntry avi_message_pump_entry =
     &pump_window_message;
-AviInputCallbackEntry avi_input_callback_entry = &ignore_input_callback;
-AviMotionQueryEntry avi_motion_query_entry = &no_motion_change;
+AviInputCallbackEntry avi_input_callback_entry = &run_avi_input_callback;
+AviMotionQueryEntry avi_motion_query_entry = &query_avi_cursor_motion;
 
 }  // namespace
 

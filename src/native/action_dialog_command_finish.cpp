@@ -3,6 +3,7 @@
 #include <caocao/native/action_dialog_runtime.hpp>
 #include <caocao/native/action_dialog_setup.hpp>
 #include <caocao/native/action_list.hpp>
+#include <caocao/native/battle_status_window_layout.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -81,7 +82,12 @@ void __fastcall layout(void* receiver, void*) noexcept {
   relayout_action_panel(receiver, nullptr);
 }
 
-void __cdecl finish_line_layout(std::uint32_t, void*, void*) noexcept {
+void __cdecl finish_line_layout(
+    std::uint32_t unit_record, void* main_window,
+    void* list_window) noexcept {
+  (void)layout_battle_status_window(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(unit_record)),
+      main_window, list_window);
 }
 
 constexpr ActionDialogCommandFinishDependencies kDefaultDependencies = {

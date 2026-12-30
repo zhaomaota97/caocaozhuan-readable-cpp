@@ -1,9 +1,11 @@
 #include <caocao/native/window_dialog_content.hpp>
+#include <caocao/native/character_glyph.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_client_rectangle.hpp>
+#include <caocao/native/window_paint_runtime.hpp>
 #include <caocao/native/window_transition.hpp>
 
 #include <array>
@@ -88,9 +90,11 @@ void __cdecl default_draw_image(
 }
 
 std::uint32_t __cdecl default_draw_background(
-    void*, void*, std::uint32_t, const std::int32_t*, std::int32_t,
-    std::int32_t*) noexcept {
-  return 0;
+    void* device_context, void* window, std::uint32_t color,
+    const std::int32_t* rectangle, std::int32_t mode,
+    std::int32_t* point) noexcept {
+  return draw_window_background(device_context, window, color, rectangle, mode,
+                                point);
 }
 
 std::intptr_t __stdcall system_send_message(
@@ -134,8 +138,15 @@ bool __fastcall default_global_predicate(const void* state) noexcept {
 }
 
 std::int32_t __cdecl default_draw_text(
-    void*, const char*, std::int32_t, std::uint32_t, std::uint32_t,
-    const std::int32_t*, void*, std::int32_t) noexcept {
+    void* device_context, const char* text, std::int32_t length,
+    std::uint32_t format, std::uint32_t color,
+    const std::int32_t* rectangle, void* draw_text_parameters,
+    std::int32_t highlight) noexcept {
+  draw_native_text(
+      device_context, text, length,
+      reinterpret_cast<NativeTextRectangle*>(
+          const_cast<std::int32_t*>(rectangle)),
+      format, color, highlight, draw_text_parameters);
   return 0;
 }
 

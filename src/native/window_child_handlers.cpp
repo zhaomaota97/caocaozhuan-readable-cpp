@@ -1,5 +1,7 @@
 #include <caocao/native/window_child_handlers.hpp>
 
+#include <caocao/native/window_paint_forwarders.hpp>
+
 #include <windows.h>
 
 #include <cstddef>
@@ -29,7 +31,10 @@ std::intptr_t __stdcall default_call_window_proc(
 }
 
 void __cdecl default_paint_child(
-    void*, void*, const void*, std::uint32_t, const void*) noexcept {}
+    void* device_context, void* window, const void*,
+    std::uint32_t, const void*) noexcept {
+  draw_window_background_default(device_context, window, nullptr, 1, nullptr);
+}
 
 std::int32_t __stdcall default_show_window(
     void* window, std::int32_t command) noexcept {

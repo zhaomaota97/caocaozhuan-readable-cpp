@@ -1,5 +1,13 @@
 #include <caocao/native/field_action_dispatch.hpp>
 
+#include <caocao/native/action_option_dialogs.hpp>
+#include <caocao/native/direct_sound.hpp>
+#include <caocao/native/field_action_start.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/startup_title_scene.hpp>
+
+#include <array>
 #include <cstdint>
 
 namespace caocao::native {
@@ -8,28 +16,35 @@ namespace {
 
 std::uint32_t __fastcall default_query_mask(
     void* state, void*, std::uint8_t mask) noexcept {
-  const auto byte = static_cast<std::uint8_t*>(state)[0x1E];
-  return static_cast<std::uint32_t>(byte & mask);
+  return test_record_bits_1e(static_cast<const std::uint8_t*>(state), mask);
 }
 
 std::uint32_t __fastcall default_query_completion(
     void* state, void*, std::uint8_t mask) noexcept {
-  const auto byte = static_cast<std::uint8_t*>(state)[0x0D];
-  return static_cast<std::uint32_t>((byte & mask) == mask);
+  return byte_mask_is_set(state, mask);
 }
 
-std::uint8_t __cdecl default_read_action(void*) noexcept {
-  return 0xFFU;
+std::uint8_t __cdecl default_read_action(void* state) noexcept {
+  return show_layout_text_dialog(state);
 }
 
 void __fastcall default_start_action(
-    void*, void*, std::uint8_t) noexcept {}
+    void* state, void*, std::uint8_t action) noexcept {
+  start_field_action(static_cast<FieldActionState*>(state), nullptr, action);
+}
 
 void __fastcall default_stop_sound(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
+    void* state, void*, std::uint32_t sound,
+    std::uint32_t restart) noexcept {
+  play_sound_reset(
+      static_cast<DirectSoundState*>(state), static_cast<std::int32_t>(sound),
+      static_cast<std::int32_t>(restart));
+}
 
-std::uint32_t __cdecl default_set_title_mode(std::uint32_t) noexcept {
-  return 1U;
+std::uint32_t __cdecl default_set_title_mode(std::uint32_t mode) noexcept {
+  constexpr std::uint32_t kTitleFormat = 0x0048E01CU;
+  const std::array<std::uint32_t, 1> arguments = {kTitleFormat};
+  return execute_title_menu_action(mode, arguments.data());
 }
 
 constexpr FieldActionDispatchDependencies kDefaultDependencies = {

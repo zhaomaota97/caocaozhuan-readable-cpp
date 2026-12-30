@@ -44,8 +44,8 @@ void __fastcall default_paint_panel(
 }
 
 std::uint32_t __fastcall default_action_reach(
-    void*, void*, std::int32_t) noexcept {
-  return 0U;
+    void* object, void*, std::int32_t action_index) noexcept {
+  return query_action_reach(object, nullptr, action_index);
 }
 
 std::uint32_t __fastcall default_read_limit_field(void* object, void*) noexcept {

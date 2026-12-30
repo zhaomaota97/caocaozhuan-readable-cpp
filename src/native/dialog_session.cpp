@@ -14,6 +14,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_dialog_procedure.hpp>
+#include <caocao/native/session_initialization.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/win32_image_wrappers.hpp>
@@ -107,8 +108,13 @@ void __cdecl pending_allocation_error(
   static_cast<void>(message);
 }
 
-void __fastcall default_initialize(void*, void*, void*, std::uint32_t,
-                                   std::int32_t) noexcept {}
+void __fastcall default_initialize(
+    void* object, void*, void* units,
+    std::uint32_t active_count, std::int32_t limit) noexcept {
+  initialize_session_images(
+      object, nullptr, static_cast<const void* const*>(units), active_count,
+      limit);
+}
 
 int __stdcall default_message_box(void* parent, const char* text,
                                   const char* caption,
