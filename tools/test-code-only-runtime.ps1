@@ -41,7 +41,7 @@ param(
     [int] $LoadedBattleReadyTimeoutSeconds = 30,
     [ValidateRange(10, 600)]
     [int] $LoadedBattleEnemyRoundTimeoutSeconds = 120,
-    [ValidateRange(60, 3600)]
+    [ValidateRange(60, 14400)]
     [int] $PlaythroughTimeoutSeconds = 900,
     [ValidateRange(5, 120)]
     [int] $PlaythroughStallTimeoutSeconds = 20,
@@ -60,7 +60,8 @@ param(
     [ValidateRange(5, 300)]
     [int] $StoryStallSeconds = 30,
     # Leave the objective list empty unless a caller supplies a narrower
-    # checkpoint.  A loaded battle's victory condition is decoded from the
+    # checkpoint. Values are native unit-table slot indexes, not scenario
+    # unitId values. A loaded battle's victory condition is decoded from the
     # native save and must cover every enemy present in that battle; carrying
     # a scenario-specific pair of unit slots here silently turns a round-limit
     # defeat into an apparent success.
@@ -1314,6 +1315,8 @@ try {
                 $x = [int] $bytes[$offset + 0x06]
                 $y = [int] $bytes[$offset + 0x07]
                 $config = [int] $bytes[$offset + 0x0C]
+                $selectionFlags = [int] $bytes[$offset + 0x0D]
+                $actionFlags = [int] $bytes[$offset + 0x1E]
                 if ($IncludeInactive) {
                     # Battle scripts reserve hidden enemy records with a valid
                     # identity and side but coordinates 255,255/config=1 until
@@ -1332,12 +1335,90 @@ try {
                     X = $x
                     Y = $y
                     Config = $config
+                    SelectionFlags = $selectionFlags
+                    ActionFlags = $actionFlags
                     Active = [bool] ($config -eq 2 -and
                         $x -ne 0xFF -and $y -ne 0xFF)
                     Side = if ($side -eq 0) { 'friendly' } else { 'enemy' }
                 })
             }
             return @($roster)
+        } finally {
+            [void] [CaoCaoAcceptanceMemory]::CloseHandle($handle)
+        }
+    }
+
+    function Get-LiveBattleOccupiedCells {
+        # The native selector marks a movement destination unavailable when
+        # the occupant table names any configured unit there. Read that same
+        # 0x4AF7B8 table directly instead of inferring occupancy from a sprite
+        # frame, which can lag by a native action frame.
+        $process = Get-Process -Id $gameProcessId -ErrorAction Stop
+        $module = $process.Modules | Where-Object {
+            $_.ModuleName -ieq [IO.Path]::GetFileName($process.Path)
+        } | Select-Object -First 1
+        if ($null -eq $module) {
+            throw ('game executable module is unavailable for pid {0}' -f
+                $gameProcessId)
+        }
+        $handle = [CaoCaoAcceptanceMemory]::OpenProcess(
+            0x0010, $false, $gameProcessId)
+        if ($handle -eq [IntPtr]::Zero) {
+            throw ('OpenProcess failed for pid {0}: {1}' -f
+                $gameProcessId,
+                [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+        }
+        try {
+            $dimensions = New-Object byte[] 2
+            $dimensionsRead = [UIntPtr]::Zero
+            if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
+                    $handle,
+                    [IntPtr] ($module.BaseAddress.ToInt64() + 0x0B422C),
+                    $dimensions, [UIntPtr]::new(2), [ref] $dimensionsRead)) {
+                throw ('ReadProcessMemory failed for map dimensions: {0}' -f
+                    [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+            }
+            $width = [int] $dimensions[0]
+            $height = [int] $dimensions[1]
+            if ($width -le 0 -or $height -le 0) {
+                throw ('native battle map dimensions are invalid: {0}x{1}' -f
+                    $width, $height)
+            }
+            # 0x004AEB38 is the container object, not its payload. Native
+            # container_extent_pointer reads the payload base from +0x0C and
+            # applies the 0xC80 occupant-table offset to that pointer.
+            $baseBytes = New-Object byte[] 4
+            $baseRead = [UIntPtr]::Zero
+            if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
+                    $handle,
+                    [IntPtr] ($module.BaseAddress.ToInt64() + 0x0AEB44),
+                    $baseBytes, [UIntPtr]::new(4), [ref] $baseRead)) {
+                throw ('ReadProcessMemory failed for map container base: {0}' -f
+                    [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+            }
+            $mapBase = [BitConverter]::ToUInt32($baseBytes, 0)
+            if ($mapBase -eq 0) {
+                throw 'native battle map container has a null payload pointer'
+            }
+            $occupants = New-Object byte[] ($width * $height)
+            $occupantsRead = [UIntPtr]::Zero
+            if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
+                    $handle,
+                    [IntPtr] ($mapBase + 0x0C80),
+                    $occupants, [UIntPtr]::new($occupants.Length),
+                    [ref] $occupantsRead)) {
+                throw ('ReadProcessMemory failed for map occupants: {0}' -f
+                    [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+            }
+            $occupied = @{}
+            for ($y = 0; $y -lt $height; ++$y) {
+                for ($x = 0; $x -lt $width; ++$x) {
+                    if ([int] $occupants[$x + $y * $width] -le 0x72) {
+                        $occupied[('{0},{1}' -f $x, $y)] = $true
+                    }
+                }
+            }
+            return $occupied
         } finally {
             [void] [CaoCaoAcceptanceMemory]::CloseHandle($handle)
         }
@@ -1377,6 +1458,38 @@ try {
                     Attack = [int] $_.Groups['attack'].Value
                 }
             })
+    }
+
+    function Get-LatestAssignedBattleUnitSnapshots {
+        # The live memory table can be observed one update behind the range
+        # overlay at the exact frame target selection opens. The trace's
+        # assigned snapshots are published from the same native round step as
+        # the range and therefore provide the coordinate frame the selector
+        # is actually using. Keep the newest assigned record for each unit.
+        $trace = [string] (Get-RuntimeTraceTailText `
+            -MaximumLength 4194304)
+        if ([string]::IsNullOrEmpty($trace)) { return @{} }
+        $snapshots = @{}
+        foreach ($match in [regex]::Matches(
+                $trace,
+                '(?m)^battle-side-unit-snapshot boundary=assigned ' +
+                'unit=(?<unit>\d+) x=(?<x>\d+) y=(?<y>\d+) ' +
+                'config=(?<config>\d+) action_state=(?<action_state>\d+) ' +
+                'flags=(?<flags>\d+) status=(?<status>\d+) ' +
+                'attack=(?<attack>\d+)\r?$')) {
+            $snapshots[[int] $match.Groups['unit'].Value] =
+                [pscustomobject] @{
+                    Unit = [int] $match.Groups['unit'].Value
+                    X = [int] $match.Groups['x'].Value
+                    Y = [int] $match.Groups['y'].Value
+                    Config = [int] $match.Groups['config'].Value
+                    ActionState = [int] $match.Groups['action_state'].Value
+                    Flags = [int] $match.Groups['flags'].Value
+                    Status = [int] $match.Groups['status'].Value
+                    Attack = [int] $match.Groups['attack'].Value
+                }
+        }
+        Write-Output -NoEnumerate $snapshots
     }
 
     function Get-LatestUnitStatuses {
@@ -1562,6 +1675,58 @@ try {
             Y = $Y * 0x30 + $inset + $Transform.ViewportTop -
                 $Transform.OriginY
         }
+    }
+
+    function Sync-PlaythroughTargetMapTransform {
+        # Entering target selection may recenter the map without publishing a
+        # new map-cursor-input record until the next mouse move. Translating
+        # the live unit table through that stale origin sends the acceptance
+        # click to the wrong cell and can make a unit walk away from its
+        # target. Probe a safe viewport-center point and wait for the native
+        # transform record before planning destinations.
+        $traceBefore = [string] (Get-RuntimeTraceText)
+        $cursorCountBefore = [regex]::Matches(
+            $traceBefore, 'map-cursor-input mouse=').Count
+        $viewportTransform = Get-LatestMapCursorTransform
+        if ($null -eq $viewportTransform) {
+            throw 'native map transform is unavailable after target entry'
+        }
+        $probeX = $viewportTransform.ViewportLeft +
+            [int] ($viewportTransform.ViewportWidth / 2)
+        $probeY = $viewportTransform.ViewportTop +
+            [int] ($viewportTransform.ViewportHeight / 2)
+        $probePosition = (($probeY -band 0xffff) -shl 16) -bor
+            ($probeX -band 0xffff)
+        $probeLines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0200 `
+            -LParam $probePosition `
+            -MoveCursor `
+            -Post `
+            -Activate)
+        if (-not ($probeLines | Where-Object { $_ -eq 'sent' })) {
+            throw ('playthrough target transform probe failed: ' +
+                ($probeLines -join '; '))
+        }
+        $deadline = (Get-Date).AddSeconds(3)
+        do {
+            Start-Sleep -Milliseconds 25
+            $traceAfter = [string] (Get-RuntimeTraceText)
+            $cursorCountAfter = [regex]::Matches(
+                $traceAfter, 'map-cursor-input mouse=').Count
+            if ($cursorCountAfter -gt $cursorCountBefore) {
+                $currentTransform = Get-LatestMapCursorTransform
+                if ($null -eq $currentTransform) {
+                    throw ('native map transform disappeared after target ' +
+                        'selection probe')
+                }
+                return $currentTransform
+            }
+        } while ((Get-Date) -lt $deadline)
+        throw 'native target selection did not publish the current map transform'
     }
 
     function Invoke-PlaythroughViewportScroll {
@@ -1892,6 +2057,15 @@ try {
                 $X, $Y)
         }
         Start-Sleep -Milliseconds 40
+        $confirmationProgressPattern =
+            '(?m)^(?:map-selection-state first=1 |' +
+            'action-target-cursor=|selected-unit-action target-select |' +
+            'battle-unit-action end )'
+        $confirmationTraceBefore = [string] (Get-RuntimeTraceText)
+        $confirmationProgressBefore = Get-CumulativeTraceMatchCount `
+            -TraceText $confirmationTraceBefore `
+            -Pattern $confirmationProgressPattern `
+            -Key 'target-confirmation-progress'
         $lines = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
@@ -1906,6 +2080,43 @@ try {
             throw ('playthrough target confirmation failed: ' +
                 ($lines -join '; '))
         }
+        # PostMessage delivery itself can be dropped while the hidden desktop
+        # is servicing the camera/map refresh. The trace shows the cursor move
+        # consumed but no button transition at all. Retry the same down event
+        # only when the native selector has published no resulting state; this
+        # is distinct from a rejected destination, which emits first=1 or an
+        # action-target-cursor record and is left for the normal evaluator.
+        $confirmationDeadline = (Get-Date).AddMilliseconds(750)
+        $confirmationObserved = $false
+        do {
+            Start-Sleep -Milliseconds 20
+            $confirmationTrace = [string] (Get-RuntimeTraceText)
+            $confirmationProgressAfter = Get-CumulativeTraceMatchCount `
+                -TraceText $confirmationTrace `
+                -Pattern $confirmationProgressPattern `
+                -Key 'target-confirmation-progress'
+            if ($confirmationProgressAfter -gt
+                    $confirmationProgressBefore) {
+                $confirmationObserved = $true
+                break
+            }
+        } while ((Get-Date) -lt $confirmationDeadline)
+        if (-not $confirmationObserved) {
+            $lines = @(& $controlInvoker `
+                -ProcessId $gameProcessId `
+                -DesktopName $desktopName `
+                -ControlId 0 `
+                -WindowMatchControlId 113 `
+                -Message 0x0201 `
+                -LParam $position `
+                -MoveCursor `
+                -Post `
+                -Activate)
+            if (-not ($lines | Where-Object { "$_" -eq 'sent' })) {
+                throw ('playthrough target confirmation retry failed: ' +
+                    ($lines -join '; '))
+            }
+        }
     }
 
     function Invoke-PlaythroughDialogueClick {
@@ -1918,7 +2129,7 @@ try {
         # They have a PE-defined button at a stable ID and must not be closed by
         # a synthetic click at the most recent story dialog centre. Route every
         # caller through the native button so coordinate reuse cannot turn a
-        # valid post-hit message into twelve no-op acknowledgements.
+        # valid post-hit message into a series of no-op acknowledgements.
         $openFixedConfirmation = Get-OpenReadableDialogDescriptor
         if ($null -ne $openFixedConfirmation -and
                 [int] $openFixedConfirmation.Template -eq 0x0154) {
@@ -1975,34 +2186,77 @@ try {
                 # follow-up wait. Send them as separate posted messages so a
                 # fast synthetic down/up pair cannot coalesce before the
                 # native loop pumps the queue.
-                $downLines = @(& $controlInvoker `
-                    -ProcessId $gameProcessId `
-                    -DesktopName $desktopName `
-                    -ControlId 0 `
-                    -WindowMatchControlId 113 `
-                    -Message 0x0201 `
-                    -WParam 1 `
-                    -LParam $position `
-                    -MoveCursor `
-                    -Post `
-                    -Activate `
-                    -WindowHandle $windowHandle)
+                # The hover wait must observe a fresh down state before its
+                # release. Queue the down transition and keep it pending long
+                # enough for the native timing loop to poll at 5x speed; then
+                # queue the release separately. Sending both synchronously can
+                # update the tracker before that loop resumes and make the
+                # final up-only state invisible.
+                #
+                # The wait only recognises button transitions while
+                # GetActiveWindow() still names the game. Re-activating from
+                # the helper process during the wait can transiently leave the
+                # game thread with no active window, which makes both physical
+                # button states permanently invisible. The trace that emitted
+                # this wait already identified the active game window, and the
+                # exact WindowHandle below targets that same window, so the
+                # button transition must not issue another activation.
+                # A released button state alone is not enough in every native
+                # map mode: the hover loop also needs the client cursor to be
+                # published for the main window before it observes a fresh
+                # press. Exercise the same move-then-press sequence as a real
+                # mouse, while leaving the window active throughout the wait.
+                $moveArguments = @{
+                    ProcessId = $gameProcessId
+                    DesktopName = $desktopName
+                    ControlId = 0
+                    WindowMatchControlId = 113
+                    Message = 0x0200
+                    WParam = 0
+                    LParam = $position
+                    MoveCursor = $true
+                    Activate = $false
+                    WindowHandle = $windowHandle
+                    Post = ($attempt -eq 1)
+                }
+                $moveLines = @(& $controlInvoker @moveArguments)
+                if (-not ($moveLines | Where-Object { $_ -eq 'sent' })) {
+                    throw ('playthrough dialogue button-move failed: ' +
+                        ($moveLines -join '; '))
+                }
+                Start-Sleep -Milliseconds 80
+                $downArguments = @{
+                    ProcessId = $gameProcessId
+                    DesktopName = $desktopName
+                    ControlId = 0
+                    WindowMatchControlId = 113
+                    Message = 0x0201
+                    WParam = 1
+                    LParam = $position
+                    MoveCursor = $true
+                    Activate = $false
+                    WindowHandle = $windowHandle
+                    Post = ($attempt -eq 1)
+                }
+                $downLines = @(& $controlInvoker @downArguments)
                 if (-not ($downLines | Where-Object { $_ -eq 'sent' })) {
                     throw ('playthrough dialogue button-down failed: ' +
                         ($downLines -join '; '))
                 }
-                Start-Sleep -Milliseconds 250
-                $upLines = @(& $controlInvoker `
-                    -ProcessId $gameProcessId `
-                    -DesktopName $desktopName `
-                    -ControlId 0 `
-                    -WindowMatchControlId 113 `
-                    -Message 0x0202 `
-                    -WParam 0 `
-                    -LParam $position `
-                    -Post `
-                    -Activate `
-                    -WindowHandle $windowHandle)
+                Start-Sleep -Milliseconds 750
+                $upArguments = @{
+                    ProcessId = $gameProcessId
+                    DesktopName = $desktopName
+                    ControlId = 0
+                    WindowMatchControlId = 113
+                    Message = 0x0202
+                    WParam = 0
+                    LParam = $position
+                    Activate = $false
+                    WindowHandle = $windowHandle
+                    Post = ($attempt -eq 1)
+                }
+                $upLines = @(& $controlInvoker @upArguments)
                 if (-not ($upLines | Where-Object { $_ -eq 'sent' })) {
                     throw ('playthrough dialogue button-up failed: ' +
                         ($upLines -join '; '))
@@ -2045,7 +2299,7 @@ try {
                 return
             }
 
-            $completionDeadline = (Get-Date).AddSeconds(2)
+            $completionDeadline = (Get-Date).AddSeconds(4)
             do {
                 Start-Sleep -Milliseconds 50
                 $traceAfter = [string] (Get-RuntimeTraceText)
@@ -2290,6 +2544,23 @@ try {
                         $viewportStalls = 0
                     } else {
                         ++$viewportStalls
+                        # The safe inset is preferred for stable hovering, but
+                        # a unit at the map boundary can never satisfy it. Once
+                        # the native camera reports no further origin change,
+                        # accept a point that is still inside the real
+                        # viewport instead of demanding impossible scrolling.
+                        $viewportPointVisible =
+                            $viewportPoint.X -ge $viewportTransform.ViewportLeft -and
+                            $viewportPoint.X -lt ($viewportTransform.ViewportLeft +
+                                $viewportTransform.ViewportWidth) -and
+                            $viewportPoint.Y -ge $viewportTransform.ViewportTop -and
+                            $viewportPoint.Y -lt ($viewportTransform.ViewportTop +
+                                $viewportTransform.ViewportHeight)
+                        if ($viewportPointVisible) {
+                            $X = [int] $viewportPoint.X
+                            $Y = [int] $viewportPoint.Y
+                            break
+                        }
                         if ($viewportStalls -ge 3) {
                             throw (('native viewport could not bring unit={0} ' +
                                 'into view; direction={1}; point={2},{3}; ' +
@@ -2549,48 +2820,42 @@ try {
             $script:playthroughActionMenuPending = $true
             return $true
         }
-        # battle-unit-action begin can be emitted either side of the activation
-        # release. At 5x the next target-down message can otherwise be accepted
-        # by the input hook while that release is still queued and remain there
-        # forever. Require both the selected-action loop entry and a release of
-        # the activation press, regardless of which one the native renderer
-        # published first.
-        $inputReadyTrace = [string] (Get-RuntimeTraceTailText `
-            -MaximumLength 1048576)
-        $actionBeginAt = $inputReadyTrace.LastIndexOf(
-            'battle-unit-action begin unit=', [StringComparison]::Ordinal)
+        # The native map-selection entry sends a synchronous left-button-up
+        # reset before it begins polling. Waiting for a mouse trace from the
+        # original activation click is unreliable: the readable mouse trace is
+        # intentionally capped and can be many megabytes behind after a long
+        # scenario. The native reset record itself is authoritative: once the
+        # current action's map-selection entry has published `message-reset`
+        # and an initial `first=0` state, no earlier click remains queued.
         $inputReadyDeadline = (Get-Date).AddSeconds(2)
         $selectionLoopReady = $false
         do {
             $inputReadyTrace = [string] (Get-RuntimeTraceTailText `
-                -MaximumLength 1048576)
+                -MaximumLength 2097152)
+            $actionBeginAt = $inputReadyTrace.LastIndexOf(
+                'battle-unit-action begin unit=',
+                [StringComparison]::Ordinal)
             if ($actionBeginAt -ge 0 -and
                     $actionBeginAt -lt $inputReadyTrace.Length) {
                 $actionWindow = $inputReadyTrace.Substring($actionBeginAt)
                 $selectionEnterAt = $actionWindow.IndexOf(
                     'map-selection-enter', [StringComparison]::Ordinal)
-                $beforeAction = $inputReadyTrace.Substring(0, $actionBeginAt)
-                $activationDowns = [regex]::Matches(
-                    $beforeAction,
-                    '(?m)^mouse-button .* message=0201 ')
-                $activationReleased = $false
-                if ($activationDowns.Count -gt 0) {
-                    $activationDownAt =
-                        $activationDowns[$activationDowns.Count - 1].Index
-                    $activationReleased = [regex]::IsMatch(
-                        $inputReadyTrace.Substring($activationDownAt),
-                        '(?m)^mouse-button .* message=0202 ')
+                $messageResetAt = if ($selectionEnterAt -ge 0) {
+                    $actionWindow.IndexOf(
+                        'map-selection-step=message-reset',
+                        $selectionEnterAt, [StringComparison]::Ordinal)
                 } else {
-                    # A recovered keyboard activation has no preceding press;
-                    # in that case the loop's own synthetic release is the only
-                    # mouse transition that needs to be observed.
-                    $activationReleased = $selectionEnterAt -ge 0 -and
-                        $actionWindow.IndexOf(
-                            'message=0202',
-                            $selectionEnterAt,
-                            [StringComparison]::Ordinal) -ge 0
+                    -1
                 }
-                if ($selectionEnterAt -ge 0 -and $activationReleased) {
+                $initialSelectionStateAt = if ($messageResetAt -ge 0) {
+                    $actionWindow.IndexOf(
+                        'map-selection-state first=0 second=4294967295 ' +
+                            'edge=0',
+                        $messageResetAt, [StringComparison]::Ordinal)
+                } else {
+                    -1
+                }
+                if ($initialSelectionStateAt -ge 0) {
                     $selectionLoopReady = $true
                     break
                 }
@@ -2656,10 +2921,6 @@ try {
                 }
             }
             if ($successAfter -gt $successBefore) {
-                $positions = Get-LatestRenderedUnitPositions
-                $rendered = $positions.ContainsKey($Unit) -and
-                    $positions[$Unit].X -eq $X -and
-                    $positions[$Unit].Y -eq $Y
                 $windows = Get-GameWindows
                 $destinationDialogHandle = if (
                         [string]::IsNullOrWhiteSpace($windows)) {
@@ -2674,8 +2935,13 @@ try {
                     # unit-information dialog. That is not a movement success.
                     return $false
                 }
-                if ($rendered -and
-                        $windows -match 'id=1287 class=Button .* visible=True') {
+                $openActionDialog = Get-OpenReadableDialogDescriptor
+                $actionMenuVisible =
+                    $windows -match 'id=1287 class=Button .* visible=True' -or
+                    ($null -ne $openActionDialog -and
+                        $openActionDialog.Template -eq 0x0117 -and
+                        $openActionDialog.Window -ne 0)
+                if ($actionMenuVisible) {
                     $script:playthroughActionMenuPending = $true
                     return $true
                 }
@@ -2735,16 +3001,38 @@ try {
     function Get-PlaythroughNativeRangeMap {
         param([Parameter(Mandatory = $true)] [int] $Unit)
         Update-PlaythroughKnownWalkableCells
-        $trace = [string] (Get-RuntimeTraceTailText -MaximumLength 262144)
-        $matches = [regex]::Matches(
-            $trace,
-            '(?m)^range-map unit=(?<unit>\d+) start=(?<x>\d+),' +
-            '(?<y>\d+) budget=(?<budget>\d+) cells=(?<cells>[^\r\n]*)\r?$')
-        $rangeMatches = @($matches | Where-Object {
-            [int] $_.Groups['unit'].Value -eq $Unit
-        })
-        if ($rangeMatches.Count -eq 0) { return $null }
-        $rangeMatch = $rangeMatches[$rangeMatches.Count - 1]
+        $rangePattern = '(?m)^range-map unit=(?<unit>\d+) start=(?<x>\d+),' +
+            '(?<y>\d+) budget=(?<budget>\d+) cells=(?<cells>[^\r\n]*)\r?$'
+        $actionPattern = '(?m)^battle-unit-action begin unit={0} ' -f $Unit
+        $deadline = (Get-Date).AddSeconds(2)
+        $rangeMatch = $null
+        do {
+            $trace = [string] (Get-RuntimeTraceTailText `
+                -MaximumLength 1048576)
+            $actionMatches = [regex]::Matches($trace, $actionPattern)
+            $actionAt = if ($actionMatches.Count -gt 0) {
+                $actionMatches[$actionMatches.Count - 1].Index
+            } else {
+                -1
+            }
+            # A unit may have opened target selection in an earlier round.
+            # Only the range published after the current action-begin record
+            # belongs to the camera transform returned by Sync above.
+            $rangeMatches = @([regex]::Matches($trace, $rangePattern) |
+                Where-Object {
+                    [int] $_.Groups['unit'].Value -eq $Unit -and
+                        ($actionAt -lt 0 -or $_.Index -gt $actionAt)
+                })
+            if ($rangeMatches.Count -gt 0) {
+                $rangeMatch = $rangeMatches[$rangeMatches.Count - 1]
+                break
+            }
+            Start-Sleep -Milliseconds 25
+        } while ((Get-Date) -lt $deadline)
+        if ($null -eq $rangeMatch) {
+            throw ('native target selection for unit={0} did not publish a ' +
+                'range after its current action began' -f $Unit)
+        }
         $cells = @()
         foreach ($cellText in ($rangeMatch.Groups['cells'].Value -split ';')) {
             if ($cellText -match '^(?<x>\d+),(?<y>\d+),(?<cost>\d+)$') {
@@ -2846,7 +3134,8 @@ try {
             [Parameter(Mandatory = $true)] $TargetPosition,
             [Parameter(Mandatory = $true)] [int] $ClientWidth,
             [Parameter(Mandatory = $true)] [int] $ClientHeight,
-            $NativeRange = $null
+            $NativeRange = $null,
+            [hashtable] $OccupiedCells = @{}
         )
         $destinations = @()
         # Clicking inside the map edge band intentionally scrolls the camera.
@@ -2867,6 +3156,12 @@ try {
                         $cell.Y -eq $NativeRange.StartY) {
                     continue
                 }
+                $cellKey = '{0},{1}' -f $cell.X, $cell.Y
+                # Range propagation permits a path through same-side records,
+                # but a destination occupied by another unit is not a legal
+                # movement commit. Use the live logical roster rather than a
+                # viewport-culled render block that can briefly be stale.
+                if ($OccupiedCells.ContainsKey($cellKey)) { continue }
                 $x = [int] $UnitPosition.X +
                     ([int] $cell.X - [int] $NativeRange.StartX) * 0x30
                 $y = [int] $UnitPosition.Y +
@@ -2876,16 +3171,6 @@ try {
                         $y -ge ($ClientHeight - $safeMargin)) {
                     continue
                 }
-                $occupied = $false
-                foreach ($occupiedPosition in $Positions.Values) {
-                    if ($occupiedPosition.X -eq $x -and
-                            $occupiedPosition.Y -eq $y) {
-                        $occupied = $true
-                        break
-                    }
-                }
-                if ($occupied) { continue }
-                $cellKey = '{0},{1}' -f $cell.X, $cell.Y
                 $pathDistance = if ($walkableDistances.ContainsKey($cellKey)) {
                     [int] $walkableDistances[$cellKey]
                 } else {
@@ -2907,6 +3192,12 @@ try {
                     Sort-Object PathDistance, Score, Priority, X, Y |
                     Select-Object -First 96)
             }
+            # Current native range is authoritative. Falling through to the
+            # blind +/-8-cell sampler used before range tracing existed makes
+            # the driver click cells outside the cost map whenever occupied
+            # cells fill the filtered list, which is exactly how rejected
+            # cells and cross-wall probes entered the acceptance run.
+            return @()
         }
         foreach ($destination in @(
             [pscustomobject] @{
@@ -3295,6 +3586,22 @@ try {
 
     function Invoke-PlaythroughRightClickCancel {
         $traceBefore = [string] (Get-RuntimeTraceText)
+        $cancelTransform = Get-LatestMapCursorTransform
+        if ($null -eq $cancelTransform) {
+            throw 'right-click cancel has no native map transform'
+        }
+        # A synthetic button transition without a map coordinate is delivered
+        # as (0,0). That point is outside the native map viewport, so target
+        # selection never observes the cancellation and the parent window can
+        # later open unit information for an unrelated occupied cell. Anchor
+        # every right-button transition to the centre of the current viewport,
+        # exactly as a real cursor move would.
+        $cancelX = $cancelTransform.ViewportLeft +
+            [int] ($cancelTransform.ViewportWidth / 2)
+        $cancelY = $cancelTransform.ViewportTop +
+            [int] ($cancelTransform.ViewportHeight / 2)
+        $cancelPosition = (($cancelY -band 0xffff) -shl 16) -bor
+            ($cancelX -band 0xffff)
         $cancelPattern =
             'unit-action-selection click unit=\d+ coordinate=255,\d+'
         $cancelledBefore = Get-CumulativeTraceMatchCount `
@@ -3304,49 +3611,92 @@ try {
             -TraceText $traceBefore `
             -Pattern 'battle-unit-action end unit=' `
             -Key 'battle-unit-action-end'
-        foreach ($message in @(0x0204, 0x0205)) {
-            $lines = @(& $controlInvoker `
-                -ProcessId $gameProcessId `
-                -DesktopName $desktopName `
-                -ControlId 0 `
-                -WindowMatchControlId 113 `
-                -Message $message `
-                -WParam 2 `
-                -Post `
-                -Activate)
-            if (-not ($lines | Where-Object { $_ -eq 'sent' })) {
-                throw ('playthrough right-click cancel failed: ' +
-                    ($lines -join '; '))
+        for ($cancelAttempt = 1; $cancelAttempt -le 2; ++$cancelAttempt) {
+            # Right-button down and up are distinct native states. Dispatch
+            # the first down transition synchronously and hold it long enough
+            # for the map selector to observe state 2 before sending up. A
+            # posted pair can otherwise be drained together and leave only
+            # the final up state, so the selector never sees a cancellation.
+            $sendPosted = $cancelAttempt -eq 2
+            $moveArguments = @{
+                ProcessId = $gameProcessId
+                DesktopName = $desktopName
+                ControlId = 0
+                WindowMatchControlId = 113
+                Message = 0x0200
+                LParam = $cancelPosition
+                MoveCursor = $true
+                Activate = $true
             }
-            Start-Sleep -Milliseconds 80
+            if ($sendPosted) { $moveArguments.Post = $true }
+            $moveLines = @(& $controlInvoker @moveArguments)
+            if (-not ($moveLines | Where-Object { $_ -eq 'sent' })) {
+                throw ('playthrough right-click cursor move failed: ' +
+                    ($moveLines -join '; '))
+            }
+            Start-Sleep -Milliseconds 60
+            $downArguments = @{
+                ProcessId = $gameProcessId
+                DesktopName = $desktopName
+                ControlId = 0
+                WindowMatchControlId = 113
+                Message = 0x0204
+                WParam = 2
+                LParam = $cancelPosition
+                MoveCursor = $true
+                Activate = $true
+            }
+            if ($sendPosted) { $downArguments.Post = $true }
+            $downLines = @(& $controlInvoker @downArguments)
+            if (-not ($downLines | Where-Object { $_ -eq 'sent' })) {
+                throw ('playthrough right-click down failed: ' +
+                    ($downLines -join '; '))
+            }
+            Start-Sleep -Milliseconds 300
+            $upArguments = @{
+                ProcessId = $gameProcessId
+                DesktopName = $desktopName
+                ControlId = 0
+                WindowMatchControlId = 113
+                Message = 0x0205
+                WParam = 2
+                LParam = $cancelPosition
+                MoveCursor = $true
+                Activate = $true
+            }
+            if ($sendPosted) { $upArguments.Post = $true }
+            $upLines = @(& $controlInvoker @upArguments)
+            if (-not ($upLines | Where-Object { $_ -eq 'sent' })) {
+                throw ('playthrough right-click up failed: ' +
+                    ($upLines -join '; '))
+            }
+            $deadline = (Get-Date).AddSeconds(4)
+            do {
+                Start-Sleep -Milliseconds 100
+                $trace = [string] (Get-RuntimeTraceText)
+                $cancelledAfter = Get-CumulativeTraceMatchCount `
+                    -TraceText $trace -Pattern $cancelPattern `
+                    -Key 'unit-selection-cancel'
+                $endAfter = Get-CumulativeTraceMatchCount `
+                    -TraceText $trace `
+                    -Pattern 'battle-unit-action end unit=' `
+                    -Key 'battle-unit-action-end'
+                if ($cancelledAfter -gt $cancelledBefore -or
+                        $endAfter -gt $endBefore) {
+                    return $true
+                }
+                # A right-click can land on an occupied map cell when native
+                # target selection has already returned to the action menu.
+                # That opens the unit information modal; leave it dismissed
+                # and let the caller retry through the still-open 0x117 menu
+                # instead of waiting for a cancellation that cannot occur.
+                $cancelWindows = Get-GameWindows
+                if (Close-UnexpectedUnitInformationDialog `
+                        -Windows $cancelWindows) {
+                    return $false
+                }
+            } while ((Get-Date) -lt $deadline)
         }
-        $deadline = (Get-Date).AddSeconds(8)
-        do {
-            Start-Sleep -Milliseconds 100
-            $trace = [string] (Get-RuntimeTraceText)
-            $cancelledAfter = Get-CumulativeTraceMatchCount `
-                -TraceText $trace -Pattern $cancelPattern `
-                -Key 'unit-selection-cancel'
-            $endAfter = Get-CumulativeTraceMatchCount `
-                -TraceText $trace `
-                -Pattern 'battle-unit-action end unit=' `
-                -Key 'battle-unit-action-end'
-            if ($cancelledAfter -gt $cancelledBefore -or
-                    $endAfter -gt $endBefore) {
-                return $true
-            }
-            # A right-click can land on an occupied map cell when native
-            # target selection has already returned to the action menu.
-            # That opens the unit information modal; leave it dismissed and
-            # let the caller retry through the still-open 0x117 menu instead
-            # of waiting for a target-selection cancellation that can no
-            # longer occur.
-            $cancelWindows = Get-GameWindows
-            if (Close-UnexpectedUnitInformationDialog `
-                    -Windows $cancelWindows) {
-                return $false
-            }
-        } while ((Get-Date) -lt $deadline)
         return $false
     }
 
@@ -3413,10 +3763,12 @@ try {
         # expansion has become unavailable (0xFF).
         $readyPattern = [regex]::Escape(
             "unit-action-selection ready unit=$([int] $Unit) ") +
-            'range=\d+ interaction=\d+ class=\d+ expand=(?<expand>\d+)'
+            'range=(?<range>\d+) interaction=\d+ class=\d+ ' +
+            'expand=(?<expand>\d+)'
         $readyDeadline = (Get-Date).AddSeconds(20)
         $ready = $false
         $readyExpand = 255
+        $readyRange = 0
         do {
             Start-Sleep -Milliseconds 100
             $trace = Get-RuntimeTraceText
@@ -3429,8 +3781,9 @@ try {
             $readyMatches = [regex]::Matches(
                 $appendedTrace, $readyPattern)
             if ($readyMatches.Count -gt 0) {
-                $readyExpand = [int] $readyMatches[
-                    $readyMatches.Count - 1].Groups['expand'].Value
+                $readyMatch = $readyMatches[$readyMatches.Count - 1]
+                $readyRange = [int] $readyMatch.Groups['range'].Value
+                $readyExpand = [int] $readyMatch.Groups['expand'].Value
                 $ready = $true
                 break
             }
@@ -3465,18 +3818,47 @@ try {
             -Key 'hover-begin'
         $attackDialoguesAcknowledged = 0
         $positions = Get-LatestRenderedUnitPositions
+        # A unit can move before opening the action menu. In that case the
+        # newest rendered frame still contains the actor's pre-move sprite
+        # while the action selector has already recomputed the native camera.
+        # Subtracting the sprite delta would then translate every target by
+        # the actor's movement distance rather than the camera displacement,
+        # causing valid adjacent enemies to be clicked three cells away.
+        # Re-project the authoritative live unit cells through the latest
+        # native map transform whenever both are available.
+        $targetTransform = Get-LatestMapCursorTransform
+        $targetLiveUnits = @(Get-LiveBattleUnitRoster)
+        $positionsUseLiveTransform = $null -ne $targetTransform -and
+            $targetLiveUnits.Count -gt 0
+        if ($positionsUseLiveTransform) {
+            $positions = @{}
+            $targetLiveUnitsBySlot = @{}
+            foreach ($targetLiveUnit in $targetLiveUnits) {
+                $targetLiveUnitsBySlot[[int] $targetLiveUnit.Unit] =
+                    $targetLiveUnit
+                $positions[[int] $targetLiveUnit.Unit] =
+                    Convert-MapCellToClientPoint `
+                        -X ([int] $targetLiveUnit.X) `
+                        -Y ([int] $targetLiveUnit.Y) `
+                        -Transform $targetTransform
+            }
+        } else {
+            $targetLiveUnitsBySlot = @{}
+        }
         $statuses = Get-LatestUnitStatuses
         # Entering the action selector centres or scrolls the map. Render
         # coordinates recorded before that camera change are stale screen
         # positions; translate them by the attacker's observed screen delta
         # instead of clicking where the target used to be.
         $renderedUnitPosition = $positions[$Unit]
-        $cameraDeltaX = if ($null -ne $renderedUnitPosition) {
+        $cameraDeltaX = if (-not $positionsUseLiveTransform -and
+                $null -ne $renderedUnitPosition) {
             [int] $renderedUnitPosition.X - [int] $UnitX
         } else {
             0
         }
-        $cameraDeltaY = if ($null -ne $renderedUnitPosition) {
+        $cameraDeltaY = if (-not $positionsUseLiveTransform -and
+                $null -ne $renderedUnitPosition) {
             [int] $renderedUnitPosition.Y - [int] $UnitY
         } else {
             0
@@ -3492,19 +3874,42 @@ try {
                 X = [int] $rawTargetPosition.X - $cameraDeltaX
                 Y = [int] $rawTargetPosition.Y - $cameraDeltaY
             }
+            $liveTarget = $targetLiveUnitsBySlot[[int] $_]
+            $liveAttacker = $targetLiveUnitsBySlot[[int] $Unit]
+            $liveCellDistance = if ($null -ne $liveTarget -and
+                    $null -ne $liveAttacker) {
+                [Math]::Abs([int] $liveTarget.X - [int] $liveAttacker.X) +
+                    [Math]::Abs([int] $liveTarget.Y - [int] $liveAttacker.Y)
+            } else {
+                [int]::MaxValue
+            }
             [pscustomobject] @{
                 Unit = $_
                 X = $targetPosition.X
                 Y = $targetPosition.Y
+                LiveCellDistance = $liveCellDistance
+                Hp = if ($statuses.ContainsKey($_)) {
+                    [int] $statuses[$_].Hp
+                } else {
+                    [int]::MaxValue
+                }
                 Distance =
                     [Math]::Abs($targetPosition.X - $UnitX) +
                     [Math]::Abs($targetPosition.Y - $UnitY)
             }
+        } | Where-Object {
+            # The ready record is the native Attack command's authoritative
+            # range. The rendered roster can contain dozens of enemies inside
+            # the viewport's broad seven-cell preference band, but target
+            # selection only accepts units inside this exact native range.
+            # Attempting out-of-range units first spent minutes walking the
+            # cursor over invalid cells and delayed a valid adjacent attack.
+            $_.LiveCellDistance -le $readyRange
         } | Sort-Object @{
             Expression = {
                 if ($PriorityUnits -contains [int] $_.Unit) { 0 } else { 1 }
             }
-        }, Distance)
+        }, LiveCellDistance, Hp, Distance)
         $selectedTarget = $null
         foreach ($target in $targets) {
             $traceBeforeClick = [string] (Get-RuntimeTraceText)
@@ -3871,22 +4276,16 @@ try {
         # still be running. Wait until this unit reports completion and the
         # battle input loop has resumed before selecting another unit.
         $actionEndDeadline = (Get-Date).AddSeconds($focusedAttackStallSeconds)
-        $lastPostActionTraceLength = -1
+        $lastPostActionProgress = ''
         $actionEnded = $false
         $inputResumed = $false
         $terminalHandoffStarted = $false
         $script:playthroughNativeTerminalHandoff = $null
         $nativeSaveCompleted = $false
         $lastDialogueClickAt = -1
-        $postActionDialogueClicks = 0
         do {
             Start-Sleep -Milliseconds 100
             $postActionTrace = [string] (Get-RuntimeTraceText)
-            if ($postActionTrace.Length -gt $lastPostActionTraceLength) {
-                $lastPostActionTraceLength = $postActionTrace.Length
-                $actionEndDeadline = (Get-Date).AddSeconds(
-                    $focusedAttackStallSeconds)
-            }
             $actionEndAfter = Get-CumulativeTraceMatchCount `
                 -TraceText $postActionTrace -Pattern $unitActionEndPattern `
                 -Key ('unit-action-end-{0}' -f [int] $Unit)
@@ -3905,6 +4304,19 @@ try {
             $lastHoverWait = $postActionTrace.LastIndexOf(
                 'hover-wait phase=begin',
                 [StringComparison]::Ordinal)
+            # Extend the stall deadline only when the native action script
+            # advances. The trace also contains render diagnostics, so total
+            # file growth is not evidence that a blocked modal is progressing.
+            # A single post-hit script can legitimately contain many restore
+            # steps after its old twelve-step acceptance window (observed
+            # actions 59/1/34 alternating in the native trace).
+            $postActionProgress = '{0}:{1}:{2}' -f
+                $lastActionEnd, $lastRestoreBegin, $lastHoverWait
+            if ($postActionProgress -ne $lastPostActionProgress) {
+                $lastPostActionProgress = $postActionProgress
+                $actionEndDeadline = (Get-Date).AddSeconds(
+                    $focusedAttackStallSeconds)
+            }
             $openDialog = Get-OpenReadableDialogDescriptor
             if ($null -ne $openDialog -and $openDialog.Template -eq 0x0152) {
                 # The natural post-battle save selector is resource 0x152.
@@ -3928,10 +4340,6 @@ try {
             if ($lastRestoreBegin -gt $lastActionEnd -and
                     $lastHoverWait -gt $lastRestoreBegin -and
                     $lastHoverWait -ne $lastDialogueClickAt) {
-                if ($postActionDialogueClicks -ge 12) {
-                    throw ('post-hit dialogue did not close after twelve ' +
-                        'native acknowledgements: unit={0}' -f $Unit)
-                }
                 $dialoguePoint = Get-LatestStoryClickPoint
                 if ($null -eq $dialoguePoint) {
                     $dialoguePoint = [pscustomobject] @{
@@ -3946,7 +4354,6 @@ try {
                     $terminalHandoffStarted = $true
                     break
                 }
-                ++$postActionDialogueClicks
                 $lastDialogueClickAt = $lastHoverWait
                 Start-Sleep -Milliseconds 250
             }
@@ -3960,10 +4367,6 @@ try {
                 'id=1287 class=Button .* visible=True'
             if ($postActionDialogBegins -gt $postActionDialogEnds -and
                     -not $postActionMenuVisible) {
-                if ($postActionDialogueClicks -ge 12) {
-                    throw ('post-hit native dialog did not close after ' +
-                        'twelve acknowledgements: unit={0}' -f $Unit)
-                }
                 $dialoguePoint = Get-LatestStoryClickPoint
                 if ($null -eq $dialoguePoint) {
                     $dialoguePoint = [pscustomobject] @{
@@ -3977,7 +4380,6 @@ try {
                     $terminalHandoffStarted = $true
                     break
                 }
-                ++$postActionDialogueClicks
                 Start-Sleep -Milliseconds 250
             }
             if ($actionEnded) {
@@ -6395,6 +6797,7 @@ try {
             $playthroughStallSince = Get-Date
             $playthroughLoopStage = 'entered'
             $candidateWithoutRenderedPositionSince = $null
+            $candidateFilteredEmptySince = $null
             $candidateHoverCount = 0
             $playthroughCheckpointEvidence = $null
             $capturePlaythroughCheckpointPending = $false
@@ -6518,6 +6921,13 @@ try {
                     ++$readyDialogueWaitCount
                     Write-Output (('loaded-battle checkpoint: advanced ' +
                         'native dialogue wait {0}') -f $readyDialogueWaitCount)
+                    # The timeout bounds a stall, not the total duration of a
+                    # legitimate scripted scene. Every acknowledged native
+                    # hover transition is observable progress, so give the
+                    # next transition the same window instead of treating a
+                    # long opening dialogue as a missing player-input phase.
+                    $playthroughReadyDeadline =
+                        (Get-Date).AddSeconds($readyTimeout)
                     continue
                 }
                 # Round entry publishes every configured friendly record, but
@@ -6574,7 +6984,9 @@ try {
                         Get-LatestBattleSideUnitSnapshot -Boundary begin)
                 }
                 $detectedEnemyUnits = @($loadedSaveBattleRoster |
-                    Where-Object { $_.Side -eq 'enemy' } |
+                    Where-Object {
+                        $_.Side -eq 'enemy' -and $_.Active
+                    } |
                     ForEach-Object { [int] $_.Unit } |
                     Sort-Object -Unique)
                 if ($detectedEnemyUnits.Count -eq 0) {
@@ -8400,10 +8812,6 @@ try {
                         -not $script:playthroughDefeatedEnemies.Contains([int] $_) -and
                             $menuPositions.ContainsKey($_)
                     })
-                    $priorityMenuEnemies = @($aliveMenuEnemies |
-                        Where-Object {
-                            $objectiveUnitSlots -contains [int] $_
-                        })
                     # Objective units determine the route, not whether an
                     # immediately adjacent enemy may be attacked. Restricting
                     # every action menu to a distant objective made the driver
@@ -8411,23 +8819,40 @@ try {
                     # hit the native twenty-round limit. Invoke-Playthrough-
                     # AttackAction still receives ObjectiveUnits as its target
                     # ordering, but every live adjacent target is eligible.
-                    $attackTargetPool = if (
-                            $priorityMenuEnemies.Count -gt 0) {
-                        # Scenario verification must spend its limited native
-                        # rounds on the decoded objective records. Attacking an
-                        # adjacent escort first can exhaust the commander's HP
-                        # or the native twenty-round limit before either
-                        # objective falls.
-                        $priorityMenuEnemies
-                    } else {
-                        $aliveMenuEnemies
+                    $attackTargetPool = $aliveMenuEnemies
+                    $menuLiveUnitsBySlot = @{}
+                    foreach ($menuLiveUnit in $menuLiveUnits) {
+                        $menuLiveUnitsBySlot[[int] $menuLiveUnit.Unit] =
+                            $menuLiveUnit
                     }
+                    # The selector has already accepted the destination before
+                    # 0x117 opens. Sprite frames can still show the actor's
+                    # pre-move cell, so derive adjacency from the same live
+                    # records the native selector used. Objective units affect
+                    # priority inside Invoke-PlaythroughAttackAction, not
+                    # whether a different adjacent enemy is a legal action.
                     $unitPosition = $menuPositions[$unit]
-                    $adjacentEnemies = if ($null -ne $unitPosition) {
+                    if ($menuLiveUnitsBySlot.ContainsKey([int] $unit)) {
+                        $menuActor = $menuLiveUnitsBySlot[[int] $unit]
+                        $unitPosition = [pscustomobject] @{
+                            X = [int] $menuActor.X
+                            Y = [int] $menuActor.Y
+                        }
+                    }
+                    $adjacentEnemies = if ($null -ne $unitPosition -and
+                            $menuLiveUnitsBySlot.ContainsKey([int] $unit)) {
                         @($attackTargetPool | Where-Object {
-                            $targetPosition = $menuPositions[$_]
-                            ([Math]::Abs($targetPosition.X - $unitPosition.X) +
-                                [Math]::Abs($targetPosition.Y - $unitPosition.Y)) -le 72
+                            $targetUnit = [int] $_
+                            if (-not $menuLiveUnitsBySlot.ContainsKey(
+                                    $targetUnit)) {
+                                return $false
+                            }
+                            $targetPosition =
+                                $menuLiveUnitsBySlot[$targetUnit]
+                            ([Math]::Abs(
+                                $targetPosition.X - $unitPosition.X) +
+                                [Math]::Abs(
+                                    $targetPosition.Y - $unitPosition.Y)) -le 1
                         })
                     } else {
                         @()
@@ -8749,9 +9174,6 @@ try {
                         (-not $latestStatuses.ContainsKey($_) -or
                             $latestStatuses[$_].Hp -gt 0)
                 })
-                $priorityAliveEnemies = @($aliveEnemies | Where-Object {
-                    $objectiveUnitSlots -contains [int] $_
-                })
                 if ($aliveEnemies.Count -eq 0 -and
                         $loadedSaveEnemyCells.Count -gt 0) {
                     $playthroughLoopStage = 'viewport-scroll'
@@ -8961,15 +9383,22 @@ try {
                     Start-Sleep -Milliseconds 500
                     continue
                 }
-                $progressTargets = if (
-                        $CaptureVictoryEdgeCheckpointOnly -and
-                        $priorityAliveEnemies.Count -gt 0) {
-                    $priorityAliveEnemies
-                } elseif ($priorityAliveEnemies.Count -gt 0) {
-                    $priorityAliveEnemies
+                # The save header states the scenario objective, while the
+                # battlefield still contains ordinary enemies on the route to
+                # that unit. Keep every live enemy legal for an adjacent
+                # attack, but navigate toward the declared objective. Mixing
+                # those two sets lets the driver chase a reinforcement wave
+                # until the native round limit, while ignoring blockers delays
+                # the objective until the same limit.
+                $objectiveProgressTargets = @($aliveEnemies | Where-Object {
+                    $objectiveUnitSlots -contains [int] $_
+                })
+                $progressTargets = if ($objectiveProgressTargets.Count -gt 0) {
+                    $objectiveProgressTargets
                 } else {
                     $aliveEnemies
                 }
+                $legalAttackTargets = $aliveEnemies
 
                 # In loaded-battle acceptance, target-select completion is the
                 # authoritative menu-open event. Window enumeration can retain
@@ -8979,11 +9408,39 @@ try {
                         (-not $ExerciseLoadedBattle -and
                             $windows -match
                                 'id=1287 class=Button .* visible=True')) {
+                    # The 0x117 menu is opened from the live battle record.
+                    # render-map-unit is an animation/culling snapshot and can
+                    # still describe the actor's pre-move sprite while the
+                    # selector is already operating on its destination cell.
+                    # Reading that snapshot here made a successful native
+                    # target-select look non-adjacent afterwards, so the driver
+                    # sent Wait and consumed the unit action. Adjacency must use
+                    # the same live 0x24-byte records as the native selector.
+                    $actionLiveUnits = @(Get-LiveBattleUnitRoster)
+                    $actionLiveUnitsBySlot = @{}
+                    foreach ($actionLiveUnit in $actionLiveUnits) {
+                        $actionLiveUnitsBySlot[[int] $actionLiveUnit.Unit] =
+                            $actionLiveUnit
+                    }
                     $unitPosition = $positions[$unit]
-                    $adjacentEnemies = @($progressTargets | Where-Object {
-                        $targetPosition = $positions[$_]
+                    if ($actionLiveUnitsBySlot.ContainsKey([int] $unit)) {
+                        $liveUnitPosition = $actionLiveUnitsBySlot[[int] $unit]
+                        $unitPosition = [pscustomobject] @{
+                            X = [int] $liveUnitPosition.X
+                            Y = [int] $liveUnitPosition.Y
+                        }
+                    }
+                    $adjacentEnemies = @($legalAttackTargets | Where-Object {
+                        $targetUnit = [int] $_
+                        if (-not $actionLiveUnitsBySlot.ContainsKey(
+                                $targetUnit)) {
+                            return $false
+                        }
+                        $targetPosition =
+                            $actionLiveUnitsBySlot[$targetUnit]
                         ([Math]::Abs($targetPosition.X - $unitPosition.X) +
-                            [Math]::Abs($targetPosition.Y - $unitPosition.Y)) -le 72
+                            [Math]::Abs(
+                                $targetPosition.Y - $unitPosition.Y)) -le 1
                     })
                     Write-Output (('playthrough action menu: unit={0} ' +
                         'position={1},{2} adjacent={3} pending={4}') -f
@@ -8996,35 +9453,33 @@ try {
                     # substituted the pending movement target here. That sent
                     # Attack without a target, reopened the menu, and wasted a
                     # full target-selection/cancel cycle. Reconcile pending
-                    # targets against the current rendered positions so only a
-                    # genuinely adjacent live enemy can authorize Attack.
+                    # targets against the live unit records so only a genuinely
+                    # adjacent live enemy can authorize Attack.
                     if ($adjacentEnemies.Count -eq 0 -and
                             $playthroughPendingActionTargets.Count -gt 0) {
-                        $pendingPositions = Get-LatestRenderedUnitPositions
-                        $pendingStatuses = Get-LatestUnitStatuses
-                        if ($pendingPositions.ContainsKey($unit)) {
-                            $pendingUnitPosition = $pendingPositions[$unit]
+                        if ($actionLiveUnitsBySlot.ContainsKey([int] $unit)) {
+                            $pendingUnitPosition =
+                                $actionLiveUnitsBySlot[[int] $unit]
                             $adjacentEnemies = @(
                                 $playthroughPendingActionTargets | Where-Object {
                                     $pendingTarget = [int] $_
                                     if ($script:playthroughDefeatedEnemies.
                                             Contains($pendingTarget) -or
-                                            -not $pendingPositions.ContainsKey(
-                                                $pendingTarget) -or
-                                            ($pendingStatuses.ContainsKey(
-                                                $pendingTarget) -and
-                                                $pendingStatuses[
-                                                    $pendingTarget].Hp -le 0)) {
+                                            -not $actionLiveUnitsBySlot.
+                                                ContainsKey($pendingTarget) -or
+                                            $actionLiveUnitsBySlot[
+                                                $pendingTarget].Side -ne
+                                                'enemy') {
                                         return $false
                                     }
                                     $pendingTargetPosition =
-                                        $pendingPositions[$pendingTarget]
+                                        $actionLiveUnitsBySlot[$pendingTarget]
                                     ([Math]::Abs(
                                         $pendingTargetPosition.X -
                                             $pendingUnitPosition.X) +
                                         [Math]::Abs(
                                             $pendingTargetPosition.Y -
-                                                $pendingUnitPosition.Y)) -le 72
+                                                $pendingUnitPosition.Y)) -le 1
                                 })
                         }
                     }
@@ -9125,16 +9580,23 @@ try {
                 }
 
                 $nativeCandidates = @(Get-PlaythroughActiveUnits)
+                $assignedCandidateSnapshots =
+                    Get-LatestAssignedBattleUnitSnapshots
                 $liveFriendlySlots = @{}
+                $liveFriendlyActionFlags = @{}
                 foreach ($liveFriendlyUnit in
                         @(Get-LiveBattleUnitRoster | Where-Object {
                             $_.Side -eq 'friendly'
                         })) {
                     $liveFriendlySlots[[int] $liveFriendlyUnit.Unit] = $true
+                    $liveFriendlyActionFlags[[int] $liveFriendlyUnit.Unit] =
+                        [int] $liveFriendlyUnit.ActionFlags
                 }
                 $candidateUnits = @($nativeCandidates | Where-Object {
                     $liveFriendlySlots.ContainsKey([int] $_) -and
                         $positions.ContainsKey($_) -and
+                        ((-not $liveFriendlyActionFlags.ContainsKey([int] $_)) -or
+                            (([int] $liveFriendlyActionFlags[[int] $_] -band 8) -eq 0)) -and
                         (-not $latestStatuses.ContainsKey($_) -or
                             $latestStatuses[$_].Status -eq 7)
                 } | Sort-Object {
@@ -9154,6 +9616,7 @@ try {
                     } | Measure-Object -Minimum).Minimum
                 })
                 if ($candidateUnits.Count -gt 0) {
+                    $candidateFilteredEmptySince = $null
                     $stallUnit = [int] $candidateUnits[0]
                     $stallPosition = $positions[$stallUnit]
                     $stallTargets = @($progressTargets | ForEach-Object {
@@ -9255,6 +9718,53 @@ try {
                         }
                     } else {
                         $candidateWithoutRenderedPositionSince = $null
+                        if ($nativeCandidates.Count -eq 0) {
+                            $candidateFilteredEmptySince = $null
+                            Start-Sleep -Milliseconds 250
+                            continue
+                        }
+                        if ($null -eq $candidateFilteredEmptySince) {
+                            $candidateFilteredEmptySince = Get-Date
+                        } elseif (((Get-Date) -
+                                $candidateFilteredEmptySince).TotalSeconds -ge 5) {
+                            $candidateFilterDetails = @($nativeCandidates |
+                                ForEach-Object {
+                                    $candidate = [int] $_
+                                    $liveFlags = if (
+                                        $liveFriendlyActionFlags.ContainsKey(
+                                            $candidate)) {
+                                        $liveFriendlyActionFlags[$candidate]
+                                    } else {
+                                        'missing'
+                                    }
+                                    $assignedState = if (
+                                        $assignedCandidateSnapshots.
+                                            ContainsKey($candidate)) {
+                                        $snapshot =
+                                            $assignedCandidateSnapshots[
+                                                $candidate]
+                                        'selection={0},action={1}' -f
+                                            $snapshot.Flags,
+                                            $snapshot.ActionState
+                                    } else {
+                                        'missing'
+                                    }
+                                    $status = if ($latestStatuses.ContainsKey(
+                                            $candidate)) {
+                                        $latestStatuses[$candidate].Status
+                                    } else {
+                                        'missing'
+                                    }
+                                    '{0}:live-action-flags={1};assigned={2};status={3}' -f
+                                        $candidate, $liveFlags, $assignedState,
+                                        $status
+                                })
+                            throw (('native active-round candidates {0} were ' +
+                                'all rejected by the acceptance filters for ' +
+                                'five seconds: {1}') -f
+                                ($nativeCandidates -join ','),
+                                ($candidateFilterDetails -join '; '))
+                        }
                     }
                     Start-Sleep -Milliseconds 250
                     continue
@@ -9282,7 +9792,21 @@ try {
                 $currentCellKey = '{0},{1}' -f $unitPosition.X,
                     $unitPosition.Y
                 $selfCellKey = '{0}:{1}' -f $unit, $currentCellKey
-                if ($adjacentProgressTargets.Count -gt 0 -and
+                # Being next to an ordinary blocker must not freeze the unit at
+                # its current cell for the rest of the battle. The original
+                # turn flow permits moving to a better cell and only then
+                # opening the action menu. Use the zero-displacement shortcut
+                # when the declared objective itself is adjacent, or when no
+                # objective was supplied; otherwise let the native movement
+                # selector advance toward that objective.
+                $adjacentTerminalTargets = @($adjacentProgressTargets |
+                    Where-Object { $objectiveUnitSlots -contains [int] $_ })
+                $confirmCurrentCell = if ($objectiveUnitSlots.Count -gt 0) {
+                    $adjacentTerminalTargets.Count -gt 0
+                } else {
+                    $adjacentProgressTargets.Count -gt 0
+                }
+                if ($confirmCurrentCell -and
                         -not $script:playthroughRejectedDestinations.
                             ContainsKey($currentCellKey) -and
                         -not $script:playthroughUnavailableSelfCells.
@@ -9296,9 +9820,17 @@ try {
                     Write-Output (('playthrough movement candidate: ' +
                         'unit={0} already adjacent to target(s) {1}; ' +
                         'confirming current cell') -f $unit,
-                        ($adjacentProgressTargets -join ','))
+                        $(if ($objectiveUnitSlots.Count -gt 0) {
+                            $adjacentTerminalTargets -join ','
+                        } else {
+                            $adjacentProgressTargets -join ','
+                        }))
                     $playthroughPendingActionTargets =
-                        @($adjacentProgressTargets)
+                        @($(if ($objectiveUnitSlots.Count -gt 0) {
+                            $adjacentTerminalTargets
+                        } else {
+                            $adjacentProgressTargets
+                        }))
                     $currentActivated = Start-PlaythroughUnitAction `
                         -Unit $unit `
                         -X $unitPosition.X `
@@ -9399,16 +9931,40 @@ try {
                 # Rebind every live unit to the transform that owns the range
                 # overlay before translating range cells into client points;
                 # the rendered positions from the preceding round are stale.
-                $actionTransform = Get-LatestMapCursorTransform
+                $actionTransform = Sync-PlaythroughTargetMapTransform
+                $nativeRange = Get-PlaythroughNativeRangeMap -Unit $unit
                 $actionLiveUnits = @(Get-LiveBattleUnitRoster)
+                $assignedSnapshots = Get-LatestAssignedBattleUnitSnapshots
+                $actionOccupiedCells = Get-LiveBattleOccupiedCells
                 if ($null -ne $actionTransform -and
                         $actionLiveUnits.Count -gt 0) {
                     $actionPositions = @{}
                     foreach ($actionUnit in $actionLiveUnits) {
+                        $actionX = [int] $actionUnit.X
+                        $actionY = [int] $actionUnit.Y
+                        if ($assignedSnapshots.ContainsKey(
+                                [int] $actionUnit.Unit)) {
+                            $assignedSnapshot =
+                                $assignedSnapshots[[int] $actionUnit.Unit]
+                            $actionX = [int] $assignedSnapshot.X
+                            $actionY = [int] $assignedSnapshot.Y
+                        }
+                        if ($null -ne $nativeRange -and
+                                [int] $actionUnit.Unit -eq [int] $unit) {
+                            # The range header is the selector's authoritative
+                            # origin and wins over both lagging position
+                            # sources.
+                            $actionX = [int] $nativeRange.StartX
+                            $actionY = [int] $nativeRange.StartY
+                        }
+                        if ([int] $actionUnit.Unit -ne [int] $unit) {
+                            $actionOccupiedCells[
+                                ('{0},{1}' -f $actionX, $actionY)] = $true
+                        }
                         $actionPositions[[int] $actionUnit.Unit] =
                             Convert-MapCellToClientPoint `
-                                -X ([int] $actionUnit.X) `
-                                -Y ([int] $actionUnit.Y) `
+                                -X $actionX `
+                                -Y $actionY `
                                 -Transform $actionTransform
                     }
                     if ($actionPositions.ContainsKey([int] $unit)) {
@@ -9416,7 +9972,6 @@ try {
                         $unitPosition = $positions[[int] $unit]
                     }
                 }
-                $nativeRange = Get-PlaythroughNativeRangeMap -Unit $unit
                 $rangeMatches = [regex]::Matches(
                     (Get-RuntimeTraceText),
                     ('(?m)^range-start unit={0} .*? budget=(?<budget>\d+)' -f
@@ -9461,11 +10016,36 @@ try {
                 }
                 $playthroughUnitMoved = $false
 
-                $targetUnit = $progressTargets | Sort-Object {
-                    $targetPosition = $positions[$_]
-                    [Math]::Abs($targetPosition.X - $unitPosition.X) +
-                        [Math]::Abs($targetPosition.Y - $unitPosition.Y)
-                } | Select-Object -First 1
+                $layeredTargetUnit = $progressTargets | ForEach-Object {
+                    $candidateTarget = [int] $_
+                    $targetPosition = $positions[$candidateTarget]
+                    $targetHp = if ($latestStatuses.ContainsKey(
+                            $candidateTarget)) {
+                        [int] $latestStatuses[$candidateTarget].Hp
+                    } else {
+                        [int] 0x133
+                    }
+                    $targetDistance =
+                        [Math]::Abs($targetPosition.X - $unitPosition.X) +
+                            [Math]::Abs(
+                                $targetPosition.Y - $unitPosition.Y)
+                    [pscustomobject] @{
+                        Unit = $candidateTarget
+                        Hp = $targetHp
+                        Distance = $targetDistance
+                        # The native side round restores surviving records at
+                        # the end of their phase. Merely taking the nearest
+                        # enemy spreads attacks across a wave, allowing each
+                        # almost-dead defender to recover before the next
+                        # player round. Fold HP into the local navigation score
+                        # so nearby weakened defenders receive coordinated
+                        # follow-up attacks without chasing an off-screen wave.
+                        FocusScore = $targetDistance +
+                            [Math]::Min($targetHp, 0x133) * 0.75
+                    }
+                } | Sort-Object FocusScore, Hp, Distance, Unit |
+                    Select-Object -First 1 -ExpandProperty Unit
+                $targetUnit = $layeredTargetUnit
                 $targetPosition = $positions[$targetUnit]
                 $playthroughPendingActionTargets = @([int] $targetUnit)
                 $destinations = @(Get-PlaythroughMoveDestinations `
@@ -9474,7 +10054,8 @@ try {
                     -TargetPosition $targetPosition `
                     -ClientWidth $gameClient.Width `
                     -ClientHeight $gameClient.Height `
-                    -NativeRange $nativeRange)
+                    -NativeRange $nativeRange `
+                    -OccupiedCells $actionOccupiedCells)
                 if ($script:playthroughRejectedDestinationUnit -ne $unit) {
                     # Rejections are keyed by screen cell and cleared only on a
                     # real active-round boundary or a completed movement. Do
@@ -9496,17 +10077,17 @@ try {
                         ([Math]::Abs($_.X - $unitPosition.X) +
                             [Math]::Abs($_.Y - $unitPosition.Y)) -le
                                 $maximumPixelDistance
-                    } | Sort-Object {
-                        [Math]::Abs($_.X - $unitPosition.X) +
-                            [Math]::Abs($_.Y - $unitPosition.Y)
                     })
                 }
-                # Prefer actual progress toward the selected target. The
-                # movement-budget filter above removes impossible long jumps,
-                # while the native selector still rejects terrain that is
-                # outside the real reachable set.
+                # Follow the native-grid connectivity before straight-line
+                # progress. The battlefield contains narrow corridors and
+                # blocker cells; sorting only by screen distance repeatedly
+                # chose apparently closer cells on the wrong side of a wall.
+                # PathDistance is derived from every walkable cell observed in
+                # prior native range maps, while the native selector remains
+                # authoritative and may still reject a stale candidate.
                 $destinations = @($destinations | Sort-Object `
-                    Score, { [Math]::Abs($_.X - $unitPosition.X) +
+                    PathDistance, Score, { [Math]::Abs($_.X - $unitPosition.X) +
                         [Math]::Abs($_.Y - $unitPosition.Y) }, X, Y)
                 Write-Output (('playthrough move plan: unit={0} start={1},{2} ' +
                     'target={3} target-pos={4},{5} destinations={6} ' +
@@ -9520,7 +10101,10 @@ try {
                 if ($destinations.Count -gt 0) {
                     $previewDestinations = @($destinations |
                         Select-Object -First 6 |
-                        ForEach-Object { '{0},{1}' -f $_.X, $_.Y })
+                        ForEach-Object {
+                            '{0},{1},pd={2}' -f $_.X, $_.Y,
+                                $_.PathDistance
+                        })
                     Write-Output (('playthrough first destinations: {0}') -f
                         ($previewDestinations -join '; '))
                 }
