@@ -2,6 +2,7 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/fixed_exit_registrations.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
@@ -32,7 +33,7 @@ void record_event(std::uint32_t native_address, const void* object) noexcept {
 }
 
 void* object_pointer(ObjectTableDescriptor table) noexcept {
-  return storage.data() + (table.native_base - kObjectTableStorageBase);
+  return object_table_pointer(table.native_base);
 }
 
 void* __fastcall construct_initialize_actions(void* object) noexcept {
@@ -90,6 +91,17 @@ void initialize_with_identity(std::size_t index) {
 }  // namespace
 
 ObjectTableStorage& object_table_storage() noexcept { return storage; }
+
+void* object_table_pointer(std::uintptr_t native_address) noexcept {
+  if (native_address < kObjectTableStorageBase ||
+      native_address - kObjectTableStorageBase >= storage.size()) {
+    return nullptr;
+  }
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<void*>(native_address);
+  }
+  return storage.data() + (native_address - kObjectTableStorageBase);
+}
 
 ObjectTableEventEntry& object_table_event_entry() noexcept {
   return event_entry;

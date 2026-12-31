@@ -55,12 +55,7 @@ T* pointer(std::uintptr_t address) noexcept {
 }
 
 void* mapped_object(std::uintptr_t address) noexcept {
-  auto& storage = object_table_storage();
-  if (address < kObjectTableStorageBase ||
-      address >= kObjectTableStorageBase + storage.size()) {
-    return nullptr;
-  }
-  return storage.data() + (address - kObjectTableStorageBase);
+  return object_table_pointer(address);
 }
 
 void* item_record(std::uint32_t index) noexcept {

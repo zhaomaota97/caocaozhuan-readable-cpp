@@ -92,6 +92,18 @@ bool check_initialized_storage(const ObjectTableDescriptor& table,
 }
 
 bool run_checks() {
+  auto& storage = object_table_storage();
+  const auto mirrored_address = kObjectTableStorageBase + 0x123U;
+  auto* const mirrored = static_cast<std::uint8_t*>(
+      object_table_pointer(mirrored_address));
+  if (mirrored != storage.data() + 0x123U ||
+      object_table_pointer(kObjectTableStorageBase - 1U) != nullptr ||
+      object_table_pointer(kObjectTableStorageBase +
+                           storage.size()) != nullptr) {
+    std::cerr << 0 << '\n';
+    return false;
+  }
+
   object_table_event_entry() = &record_event;
   fixed_exit_registration_entry() = &record_registration;
   for (std::size_t index = 0; index < 6; ++index) {

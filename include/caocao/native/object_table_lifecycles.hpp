@@ -30,6 +30,7 @@ struct ObjectTableLifecycle {
 };
 
 ObjectTableStorage& object_table_storage() noexcept;
+void* object_table_pointer(std::uintptr_t native_address) noexcept;
 ObjectTableEventEntry& object_table_event_entry() noexcept;
 void reset_object_table_event_entry() noexcept;
 

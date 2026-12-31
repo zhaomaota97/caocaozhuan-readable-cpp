@@ -87,11 +87,8 @@ std::uint32_t __fastcall default_action_selector(
 void* __cdecl default_action_table_entry(std::uint8_t selector) noexcept {
   constexpr std::uint32_t table_base = 0x004aeb68U;
   constexpr std::uint32_t table_stride = 0x28U;
-  auto& storage = object_table_storage();
-  const auto offset = static_cast<std::size_t>(
-      table_base - kObjectTableStorageBase) +
-      static_cast<std::size_t>(selector) * table_stride;
-  return offset < storage.size() ? storage.data() + offset : nullptr;
+  return object_table_pointer(
+      table_base + static_cast<std::uint32_t>(selector) * table_stride);
 }
 
 std::uint32_t __cdecl default_action_field_zero(

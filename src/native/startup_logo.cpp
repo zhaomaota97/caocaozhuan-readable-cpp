@@ -91,12 +91,7 @@ std::uint32_t text_record_index = 0U;
 std::array<std::uint8_t, 0x20> cd_audio_holder_storage{};
 
 std::uint8_t* storage_pointer(std::uintptr_t address) noexcept {
-  if (address < kObjectTableStorageBase ||
-      address >= kObjectTableStorageBase + object_table_storage().size()) {
-    return nullptr;
-  }
-  return object_table_storage().data() +
-      (address - kObjectTableStorageBase);
+  return static_cast<std::uint8_t*>(object_table_pointer(address));
 }
 
 std::uint8_t* action_record(std::uint32_t index) noexcept {
