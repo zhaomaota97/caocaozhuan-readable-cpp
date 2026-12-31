@@ -3264,7 +3264,33 @@ try {
                     -TraceText $trace `
                     -Pattern 'unit-action-selection accepted unit='
                 if ($acceptedAfter -gt $acceptedBefore) {
-                    $selectedTarget = $target
+                    # Hit-testing can accept a different occupied unit than the
+                    # candidate whose screen coordinate was clicked (for
+                    # example when two sprite feet share one tile hit box).
+                    # The native accepted record is authoritative.  Keeping the
+                    # pre-click candidate here makes the settlement matcher wait
+                    # for damage that belongs to a unit the native game never
+                    # selected.
+                    $acceptedMatches = [regex]::Matches(
+                        $trace,
+                        'unit-action-selection accepted unit=\d+ ' +
+                        'target=(?<target>\d+)')
+                    $acceptedUnit = [int] $acceptedMatches[
+                        $acceptedMatches.Count - 1].Groups['target'].Value
+                    $selectedTarget = @($targets | Where-Object {
+                        [int] $_.Unit -eq $acceptedUnit
+                    }) | Select-Object -First 1
+                    if ($null -eq $selectedTarget) {
+                        # Preserve the clicked screen point for diagnostics,
+                        # while still matching settlement against the native
+                        # target identity.
+                        $selectedTarget = [pscustomobject] @{
+                            Unit = $acceptedUnit
+                            X = $target.X
+                            Y = $target.Y
+                            Distance = $target.Distance
+                        }
+                    }
                     break
                 }
                 $clicksAfter = Get-CumulativeTraceMatchCount `
@@ -8801,7 +8827,14 @@ try {
                         (-not $latestStatuses.ContainsKey($_) -or
                             $latestStatuses[$_].Status -eq 7)
                 } | Sort-Object {
-                    if ($_ -eq 0) { return -1 }
+                    # Keep the commander for last.  The generic driver walks
+                    # toward the nearest enemy and previously fed unit zero
+                    # into the front line before the rest of the army acted,
+                    # making a commander death look like an integration
+                    # failure.  Other controllable units should spend their
+                    # actions first, then the commander can choose a safe
+                    # zero-displacement action when no target is adjacent.
+                    if ($_ -eq 0) { return [int]::MaxValue }
                     $candidatePosition = $positions[$_]
                     @($progressTargets | ForEach-Object {
                         $targetPosition = $positions[$_]
@@ -8938,7 +8971,10 @@ try {
                 $currentCellKey = '{0},{1}' -f $unitPosition.X,
                     $unitPosition.Y
                 $selfCellKey = '{0}:{1}' -f $unit, $currentCellKey
-                if ($adjacentProgressTargets.Count -gt 0 -and
+                $holdCommanderInPlace = $unit -eq 0 -and
+                    $adjacentProgressTargets.Count -eq 0
+                if (($adjacentProgressTargets.Count -gt 0 -or
+                        $holdCommanderInPlace) -and
                         -not $script:playthroughRejectedDestinations.
                             ContainsKey($currentCellKey) -and
                         -not $script:playthroughUnavailableSelfCells.
@@ -8949,10 +8985,16 @@ try {
                     # movement step completes (with zero displacement). The
                     # previous search could spend a target-selection timeout on
                     # dozens of unnecessary cells before trying this path.
-                    Write-Output (('playthrough movement candidate: unit={0} ' +
-                        'already adjacent to target(s) {1}; confirming ' +
-                        'current cell') -f $unit,
-                        ($adjacentProgressTargets -join ','))
+                    if ($holdCommanderInPlace) {
+                        Write-Output (('playthrough movement candidate: ' +
+                            'commander unit=0 has no adjacent target; ' +
+                            'confirming current cell') )
+                    } else {
+                        Write-Output (('playthrough movement candidate: ' +
+                            'unit={0} already adjacent to target(s) {1}; ' +
+                            'confirming current cell') -f $unit,
+                            ($adjacentProgressTargets -join ','))
+                    }
                     $playthroughPendingActionTargets =
                         @($adjacentProgressTargets)
                     $currentActivated = Start-PlaythroughUnitAction `
