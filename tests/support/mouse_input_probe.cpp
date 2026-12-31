@@ -599,7 +599,7 @@ std::string run_vector(const Vector& vector) {
   } else if (vector.function == 0x0042B81BU) {
     const auto tracker = cursor_tracker_snapshot();
     append_event("tracker:" + hex32(fnv1a(
-        tracker.bytes.data(), tracker.bytes.size())));
+        tracker.bytes.data(), 0x28U)));
   } else if (vector.function == 0x0042C4CBU) {
     append_event("deadline:" + hex32(timing_deadline()));
   } else if (vector.function == 0x0042C646U ||
@@ -608,7 +608,7 @@ std::string run_vector(const Vector& vector) {
              vector.function == 0x0042C5C6U) {
     const auto tracker = cursor_tracker_snapshot();
     append_event("tracker:" + hex32(fnv1a(
-        tracker.bytes.data(), tracker.bytes.size())) +
+        tracker.bytes.data(), 0x28U)) +
         ":deadline:" + hex32(timing_deadline()));
   }
 
