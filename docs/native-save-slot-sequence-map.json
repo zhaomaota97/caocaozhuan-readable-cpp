@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "suite": "original-save-slot-sequence-map",
+  "slots": [
+    {
+      "uiSlot": 1,
+      "traceFile": "slot-map-1.jsonl",
+      "traceSha256": "3c0eec18c7a060c3d0ae9622063490acfc24d416143cc9e432a6330ddd71999b",
+      "confirmationText": "进度No. 1:  - 颍川之战 - 战斗结束，\n可以读取吗？",
+      "engineByte7": 2,
+      "sequenceIndex": 1,
+      "sequenceName": "R_01.EEX",
+      "loadResult": 1,
+      "refreshResult": 1,
+      "pending": 0
+    },
+    {
+      "uiSlot": 2,
+      "traceFile": "slot-map-2.jsonl",
+      "traceSha256": "bb67da7fd1aeb2eca5f28edc76dbd26db39d4ca75d5a5790c9a878697670f8e8",
+      "confirmationText": "进度No. 2: 刘备建立的国家 - 成都入侵战 - (第 1回合)，\n可以读取吗？",
+      "engineByte7": 83,
+      "sequenceIndex": 41,
+      "sequenceName": "S_41.EEX",
+      "loadResult": 1,
+      "refreshResult": 1,
+      "pending": 19525
+    },
+    {
+      "uiSlot": 3,
+      "traceFile": "slot-map-3.jsonl",
+      "traceSha256": "730b4de663acd7fe5d1c85bcb88283970f8be774ed4f1a4e616cbcc1ed932cb1",
+      "confirmationText": "进度No. 3: 夏侯渊的遗物  汉中  曹操军主营，\n可以读取吗？",
+      "engineByte7": 72,
+      "sequenceIndex": 36,
+      "sequenceName": "R_36.EEX",
+      "loadResult": 1,
+      "refreshResult": 1,
+      "pending": 819
+    },
+    {
+      "uiSlot": 4,
+      "traceFile": "slot-map-4.jsonl",
+      "traceSha256": "3ef02c875234b75b99c58c2bb9cfaefc729992c6f4bf1bff48be17902b7d7f0c",
+      "confirmationText": "进度No. 4: 最后的水战 - 濡须口之战 - 战斗结束，\n可以读取吗？",
+      "engineByte7": 90,
+      "sequenceIndex": 45,
+      "sequenceName": "R_45.EEX",
+      "loadResult": 1,
+      "refreshResult": 1,
+      "pending": 0
+    },
+    {
+      "uiSlot": 5,
+      "traceFile": "slot-map-5.jsonl",
+      "traceSha256": "4f14b8b5766a81c4a981b156096cbbc3c51a52fc2d54405b8ed8d35ad91ca7bc",
+      "confirmationText": "进度No. 5: 蜀的灭亡 - 白帝城之战 - 战斗结束，\n可以读取吗？",
+      "engineByte7": 86,
+      "sequenceIndex": 43,
+      "sequenceName": "R_43.EEX",
+      "loadResult": 1,
+      "refreshResult": 1,
+      "pending": 0
+    },
+    {
+      "uiSlot": 6,
+      "traceFile": "slot-map-6.jsonl",
+      "traceSha256": "5e7d49589c67bc7b82caacd9c0b5a6bb557872b5e18e577faf3fef3cbf8ba70e",
+      "confirmationText": "进度No. 6: 守住汉中 - 定军山之战 - 战斗结束，\n可以读取吗？",
+      "engineByte7": 72,
+      "sequenceIndex": 36,
+      "sequenceName": "R_36.EEX",
+      "loadResult": 1,
+      "refreshResult": 1,
+      "pending": 0
+    },
+    {
+      "uiSlot": 7,
+      "traceFile": "slot-map-7.jsonl",
+      "traceSha256": "5942c91e181515fd9061b1c41d23d4d2eb5dacbd388ca54230227a58faeced44",
+      "confirmationText": "进度No. 7:  - 颍川之战 - 战斗结束，\n可以读取吗？",
+      "engineByte7": 2,
+      "sequenceIndex": 1,
+      "sequenceName": "R_01.EEX",
+      "loadResult": 1,
+      "refreshResult": 1,
+      "pending": 0
+    },
+    {
+      "uiSlot": 8,
+      "traceFile": "slot-map-8.jsonl",
+      "traceSha256": "36cb2e085d62eea7b60025b6c61a5d6721362dedaedd977158652455b51bd29e",
+      "confirmationText": "进度No. 8: 最后的水战 - 濡须口之战 - 战斗结束，\n可以读取吗？",
+      "engineByte7": 90,
+      "sequenceIndex": 45,
+      "sequenceName": "R_45.EEX",
+      "loadResult": 1,
+      "refreshResult": 1,
+      "pending": 0
+    },
+    {
+      "uiSlot": 9,
+      "traceFile": "slot-map-9.jsonl",
+      "traceSha256": "45e1c192270afa6d1199a24fa0da89c47b3447d81d67a04af855a6c198675b17",
+      "confirmationText": "进度No. 9: 西凉锦马超 - 马超迎击战 - (第 2回合)，\n可以读取吗？",
+      "engineByte7": 63,
+      "sequenceIndex": 31,
+      "sequenceName": "S_31.EEX",
+      "loadResult": 1,
+      "refreshResult": 1,
+      "pending": 9192
+    },
+    {
+      "uiSlot": 10,
+      "traceFile": "slot-map-10.jsonl",
+      "traceSha256": "c29ea9ff0125cf3735fe923c3ad52ab90267b059f67dcb1ec550284c3fd4eb88",
+      "confirmationText": "进度No.10: 决战虎牢关  汜水关  曹操军主营，\n可以读取吗？",
+      "engineByte7": 4,
+      "sequenceIndex": 2,
+      "sequenceName": "R_02.EEX",
+      "loadResult": 1,
+      "refreshResult": 1,
+      "pending": 710
+    }
+  ]
+}

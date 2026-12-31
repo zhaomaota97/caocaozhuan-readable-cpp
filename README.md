@@ -260,6 +260,24 @@ campaign count increases per validated scenario, while `completionClaim` remains
 false until all 58 stages have story, objective, battle, rendering, audio and
 transition evidence.
 
+To map the ten shipped save rows without conflating the UI row number with the
+sequence number, trace each row serially and summarize only its confirmation
+text and final engine byte:
+
+```powershell
+python tools\trace_original_slot_load.py `
+  --native-directory C:\path\to\original\game --slot 1 `
+  --output build-win32\slot-map-1.jsonl
+
+python tools\summarize_original_slot_traces.py `
+  --trace-directory build-win32 `
+  --output docs\native-save-slot-sequence-map.json
+```
+
+The checked-in map records the exact trace hashes used for the current ten
+slot-to-`R_/S_` sequence assignments. Run the original slots serially; the game
+rejects concurrent instances through its normal single-process guard.
+
 During development, do not run every CTest and every native differential after
 each edit. Select only the test suites and differential probes that use the
 changed source files:
