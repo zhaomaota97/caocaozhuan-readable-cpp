@@ -20,6 +20,7 @@ constexpr std::size_t kHeight = 3U;
 struct PropagationState {
   std::array<std::uint8_t, kWidth * kHeight> range{};
   std::array<std::uint8_t, kWidth * kHeight> occupants{};
+  std::array<std::uint8_t, kWidth * kHeight> action_units{};
   std::array<std::uint8_t, kWidth * kHeight> tile_codes{};
   std::array<std::uint8_t, kWidth * kHeight> adjacent{};
   std::array<std::uint8_t, 0x100> movement_costs{};
@@ -46,6 +47,10 @@ std::uint8_t* range_origin_marker() noexcept {
 
 std::uint8_t* occupant_buffer() noexcept {
   return propagation->occupants.data();
+}
+
+std::uint8_t* action_map_buffer() noexcept {
+  return propagation->action_units.data();
 }
 
 std::uint8_t map_width() noexcept { return kWidth; }
@@ -166,6 +171,7 @@ void install(PropagationState& state) {
   hooks.range_buffer = &range_buffer;
   hooks.range_origin_marker = &range_origin_marker;
   hooks.occupant_buffer = &occupant_buffer;
+  hooks.action_map_buffer = &action_map_buffer;
   hooks.map_width = &map_width;
   hooks.map_height = &map_height;
   hooks.group = &group;
@@ -194,6 +200,7 @@ PropagationState make_propagation() {
   PropagationState state;
   state.range.fill(0xAAU);
   state.occupants.fill(kEmpty);
+  state.action_units.fill(kEmpty);
   state.movement_costs.fill(1U);
   state.action_list.fill(kEmpty);
   state.object[4] = 1U;
@@ -221,6 +228,7 @@ std::uint8_t run_propagation(
 
 struct ScoreState {
   std::array<std::uint8_t, 0x640> block{};
+  std::array<std::uint8_t, 0x640> action_map{};
   ActionRangeSelectionState selection{};
   std::array<std::uint8_t, 0x100> candidates{};
   std::array<std::uint8_t, 0x48> record{};
@@ -295,6 +303,10 @@ std::uint8_t __fastcall candidate_variant(const std::uint32_t*, void*) noexcept 
 
 std::uint8_t* score_block() noexcept { return score_state->block.data(); }
 
+std::uint8_t* score_action_map() noexcept {
+  return score_state->action_map.data();
+}
+
 std::uint8_t candidate_width() noexcept { return 3U; }
 
 std::uint8_t __fastcall expand_block(
@@ -366,6 +378,9 @@ std::uint8_t __cdecl bonus_bits(const void*, std::uint32_t) noexcept {
 std::uint8_t __fastcall bonus_aggregate(
     void*, void*, const std::uint8_t*) noexcept { return 20U; }
 
+std::uint8_t __fastcall bonus_aggregate_low(
+    void*, void*, const std::uint8_t*) noexcept { return 5U; }
+
 std::int32_t __fastcall bonus_amount(
     const void*, void*, const std::uint8_t*) noexcept { return 3; }
 
@@ -392,6 +407,7 @@ int main() {
 
   propagation_state = make_propagation();
   propagation_state.occupants[5] = 5U;
+  propagation_state.action_units[5] = 5U;
   propagation_state.unit_records[5U * 0x24U + 4U] = 2U;
   propagation_state.unit_records[5U * 0x24U + 0x0cU] = 2U;
   const auto occupant_result =
@@ -407,6 +423,16 @@ int main() {
               << " class=" << static_cast<unsigned>(propagation_state.unit_records[5U * 0x24U + 0x0cU])
               << '\n';
     return fail("configured occupant return failed", 2);
+  }
+
+  propagation_state = make_propagation();
+  propagation_state.occupants[5] = kEmpty;
+  propagation_state.action_units[5] = 5U;
+  propagation_state.unit_records[5U * 0x24U + 4U] = 2U;
+  propagation_state.unit_records[5U * 0x24U + 0x0cU] = 2U;
+  if (run_propagation(
+          propagation_state, 2U, 2U, 4U, 8U) != 5U) {
+    return fail("action-layer occupant return failed", 2);
   }
 
   propagation_state = make_propagation();
@@ -489,6 +515,7 @@ int main() {
   reset_action_range_bonus_dependencies();
   auto& bonus = action_range_bonus_dependencies();
   bonus.block_buffer = &score_block;
+  bonus.action_map_buffer = &score_action_map;
   bonus.map_width = &candidate_width;
   bonus.tile_code = &bonus_tile_code;
   bonus.equal = &equal;
@@ -509,6 +536,16 @@ int main() {
       score.selection.selected_coordinate[0] != 1U ||
       score.selection.selected_coordinate[1] != 1U) {
     return fail("tile bonus and best action update failed", 8);
+  }
+
+  score.block.fill(0U);
+  score.action_map.fill(kEmpty);
+  score.action_map[4] = 5U;
+  score.selection = {};
+  bonus.aggregate = &bonus_aggregate_low;
+  apply_action_range_tile_bonus(object.data(), nullptr, coordinates);
+  if (score.block[4] != 13U) {
+    return fail("action-layer cell gating failed", 9);
   }
 
   return 0;

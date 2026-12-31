@@ -49,6 +49,7 @@ struct Vector {
 struct State {
   std::array<std::uint8_t, kGridSize> range{};
   std::array<std::uint8_t, kGridSize> occupants{};
+  std::array<std::uint8_t, kGridSize> action_units{};
   std::array<std::uint8_t, kGridSize> tile_codes{};
   std::array<std::uint8_t, kGridSize> adjacent{};
   std::array<std::uint8_t, 8> movement_costs{};
@@ -169,6 +170,10 @@ inline std::uint8_t* range_origin_marker() noexcept {
 
 inline std::uint8_t* occupant_buffer() noexcept {
   return current_state->occupants.data();
+}
+
+inline std::uint8_t* action_map_buffer() noexcept {
+  return current_state->action_units.data();
 }
 
 inline std::uint8_t map_width() noexcept { return 4U; }
@@ -299,6 +304,7 @@ inline State make_state(const Vector& vector) {
   state.action_list.fill(0x55U);
   std::memset(&state.selection, 0xA5, sizeof(state.selection));
   state.occupants = vector.occupants;
+  state.action_units = vector.occupants;
   state.tile_codes = vector.tile_codes;
   state.movement_costs = vector.movement_costs;
   state.adjacent = vector.adjacent_opponent;
@@ -335,6 +341,7 @@ inline void install(State& state) {
   hooks.range_buffer = &range_buffer;
   hooks.range_origin_marker = &range_origin_marker;
   hooks.occupant_buffer = &occupant_buffer;
+  hooks.action_map_buffer = &action_map_buffer;
   hooks.map_width = &map_width;
   hooks.map_height = &map_height;
   hooks.group = &group;

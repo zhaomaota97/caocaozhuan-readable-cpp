@@ -43,6 +43,7 @@ struct ActionRangePropagationDependencies {
   RangePropagationBufferEntry range_buffer;
   RangePropagationBufferEntry range_origin_marker;
   RangePropagationBufferEntry occupant_buffer;
+  RangePropagationBufferEntry action_map_buffer;
   RangePropagationDimensionEntry map_width;
   RangePropagationDimensionEntry map_height;
   RangePropagationGroupEntry group;

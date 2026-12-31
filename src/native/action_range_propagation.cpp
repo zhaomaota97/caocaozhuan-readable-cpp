@@ -6,7 +6,6 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
-#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/tile_lookup.hpp>
 
@@ -17,6 +16,7 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uintptr_t kMapContainer = 0x004AEB38U;
+constexpr std::uintptr_t kActionMapContainer = 0x004AAB68U;
 constexpr std::uint32_t kOccupantTableOffset = 0x0C80U;
 constexpr std::uint32_t kRangeBufferOffset = 0x12C0U;
 constexpr std::uint32_t kRangeOriginMarkerOffset = 0x1900U;
@@ -45,6 +45,12 @@ std::uint8_t* __cdecl default_range_origin_marker() noexcept {
 
 std::uint8_t* __cdecl default_occupant_buffer() noexcept {
   return map_storage(kOccupantTableOffset);
+}
+
+std::uint8_t* __cdecl default_action_map_buffer() noexcept {
+  return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+      container_extent_pointer(
+          reinterpret_cast<void*>(kActionMapContainer), 0U, 0U, 4U)));
 }
 
 std::uint8_t default_map_width() noexcept {
@@ -146,6 +152,7 @@ const ActionRangePropagationDependencies kDefaultDependencies = {
     &default_range_buffer,
     &default_range_origin_marker,
     &default_occupant_buffer,
+    &default_action_map_buffer,
     &default_map_width,
     &default_map_height,
     &default_group,
@@ -179,15 +186,17 @@ void prepare_candidate_actions(
     auto* const record = hooks.action_record(action);
     auto* const state = hooks.action_state(action);
     const auto action_class = hooks.record_byte_2b(record, nullptr);
-    if (hooks.state_indexed_byte(state, nullptr, action_class) == 0U) {
+    const auto indexed = hooks.state_indexed_byte(state, nullptr, action_class);
+    const auto limit = hooks.record_byte_2c(record, nullptr);
+    const auto status = hooks.initial_status(state, nullptr);
+    const auto movement = hooks.movement_limit(object, nullptr);
+    if (indexed == 0U) {
       continue;
     }
-    if (hooks.state_indexed_byte(state, nullptr, action_class) >
-        hooks.record_byte_2c(record, nullptr)) {
+    if (indexed > limit) {
       continue;
     }
-    if (hooks.initial_status(state, nullptr) >
-        hooks.movement_limit(object, nullptr)) {
+    if (status > movement) {
       continue;
     }
     *cursor++ = action;
@@ -242,17 +251,6 @@ std::uint8_t __fastcall propagate_action_range(
   const auto initial_action = hooks.tile_code(start);
   const auto initial_cost =
       hooks.movement_cost(object, nullptr, initial_action);
-  if (readable_runtime_trace_enabled()) {
-    const auto unit_index = *static_cast<const std::uint32_t*>(object);
-    const auto* const action_record =
-        static_cast<const std::uint8_t*>(hooks.action_record(unit_index));
-    std::fprintf(stderr,
-                 "range-start unit=%lu xy=%u,%u map=%u,%u action=%u cost=%u class=%u state2b=%u budget=%u flags=%u\n",
-                 static_cast<unsigned long>(unit_index), start[0], start[1],
-                 width, height, initial_action, initial_cost,
-                 class_from_state(action_record),
-                 action_record[0x2B], static_cast<std::uint8_t>(budget), flags);
-  }
   if (initial_cost == kEmpty) {
     return kEmpty;
   }
@@ -261,6 +259,7 @@ std::uint8_t __fastcall propagate_action_range(
   std::uint8_t layer = 0U;
   bool progressed = true;
   auto* const occupant_buffer = hooks.occupant_buffer();
+  auto* const action_map = hooks.action_map_buffer();
 
   while (progressed && layer < budget_byte) {
     progressed = false;
@@ -329,10 +328,11 @@ std::uint8_t __fastcall propagate_action_range(
             }
           }
 
-          if ((flags & 8U) != 0U && occupant != kEmpty &&
+          const auto action_unit = action_map[neighbor_index];
+          if ((flags & 8U) != 0U && action_unit != kEmpty &&
               hooks.configuration_class(
-                  hooks.unit_record(occupant), nullptr) == 2U) {
-            return occupant;
+                  hooks.unit_record(action_unit), nullptr) == 2U) {
+            return action_unit;
           }
           if ((flags & 2U) != 0U &&
               hooks.equal(neighbor, reference) != 0U) {
@@ -356,27 +356,6 @@ std::uint8_t __fastcall propagate_action_range(
     layer = next_layer;
   }
 
-  if (readable_runtime_trace_enabled()) {
-    const auto unit_index = *static_cast<const std::uint32_t*>(object);
-    std::fprintf(
-        stderr, "range-map unit=%u start=%u,%u budget=%u cells=",
-        unit_index, static_cast<unsigned>(start[0]),
-        static_cast<unsigned>(start[1]),
-        static_cast<unsigned>(budget_byte));
-    bool first = true;
-    for (std::uint32_t y = 0U; y < height; ++y) {
-      for (std::uint32_t x = 0U; x < width; ++x) {
-        const auto cost = range[x + y * width];
-        if (cost == kEmpty) continue;
-        if (!first) std::fputc(static_cast<char>(59), stderr);
-        std::fprintf(
-            stderr, "%u,%u,%u", x, y, static_cast<unsigned>(cost));
-        first = false;
-      }
-    }
-    std::fputc(static_cast<char>(10), stderr);
-    std::fflush(stderr);
-  }
   return kEmpty;
 }
 

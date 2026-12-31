@@ -1,6 +1,7 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/object_table_lifecycles.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/trivial_calls.hpp>
@@ -593,10 +594,12 @@ std::uint32_t evaluate_action_condition_value(
   constexpr std::uint32_t class_base = 0x004ABFA0U;
   constexpr std::uint32_t class_stride = 0x1BU;
   auto& storage = object_table_storage();
-  const auto condition_offset =
-      static_cast<std::uint32_t>(condition_base - kObjectTableStorageBase) +
-      static_cast<std::uint32_t>(condition_index) * condition_stride;
-  const auto* const condition = storage.data() + condition_offset;
+  const auto* const condition_table = native_image_is_mapped()
+      ? reinterpret_cast<const std::uint8_t*>(condition_base)
+      : storage.data();
+  const auto* const condition =
+      condition_table + static_cast<std::uint32_t>(condition_index) *
+                            condition_stride;
   const auto band = nested_state_band(condition);
   if (band == 3U) return 0U;
   if (band == 2U) {
@@ -610,10 +613,11 @@ std::uint32_t evaluate_action_condition_value(
   }
   const auto class_index = static_cast<const std::uint8_t*>(owner)[0x2B];
   const auto action_index = condition[0x11];
-  const auto class_offset =
-      static_cast<std::uint32_t>(class_base - kObjectTableStorageBase) +
-      static_cast<std::uint32_t>(class_index) * class_stride;
-  return storage[class_offset + action_index + 9U];
+  const auto* const class_table = native_image_is_mapped()
+      ? reinterpret_cast<const std::uint8_t*>(class_base)
+      : storage.data() + (class_base - kObjectTableStorageBase);
+  return class_table[static_cast<std::uint32_t>(class_index) * class_stride +
+                     action_index + 9U];
 }
 
 void clear_configuration_bits_1e(std::uint8_t* record,

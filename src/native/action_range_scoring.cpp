@@ -8,12 +8,10 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
-#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/tile_lookup.hpp>
 
 #include <cstdint>
-#include <iostream>
 
 namespace caocao::native {
 namespace {
@@ -53,6 +51,12 @@ std::uint8_t* __cdecl default_block_buffer() noexcept {
           reinterpret_cast<void*>(kBlockContainer), kBlockOffset, 0, 4)));
 }
 
+std::uint8_t* __cdecl default_action_map_buffer() noexcept {
+  return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+      container_extent_pointer(
+          reinterpret_cast<void*>(kBlockContainer), 0U, 0, 4)));
+}
+
 std::uint8_t default_map_width() noexcept {
   return global_state_snapshot().value_default_map_width;
 }
@@ -85,6 +89,7 @@ const ActionRangeExtensionDependencies kExtensionDefaults = {
 
 const ActionRangeBonusDependencies kBonusDefaults = {
     &default_block_buffer,
+    &default_action_map_buffer,
     &default_map_width,
     // FUN_0043A529 reads the action-layer map through FUN_00435884
     // (container offset 0xC80), not the terrain lookup FUN_00435991
@@ -167,6 +172,7 @@ void __fastcall apply_action_range_tile_bonus(
       static_cast<std::uint32_t>(coordinates[0]) +
       static_cast<std::uint32_t>(coordinates[1]) * hooks.map_width();
   auto* const cell = hooks.block_buffer() + linear_index;
+  const auto action_unit = hooks.action_map_buffer()[linear_index];
   std::uint32_t extension_score = 0;
   std::uint32_t aggregate_score = 0;
 
@@ -179,7 +185,7 @@ void __fastcall apply_action_range_tile_bonus(
 
   if (hooks.mask(object, nullptr, 0x80U) == 0U) {
     if (hooks.branch(object, nullptr) != 4U) {
-      if (*cell != kEmpty ||
+      if (action_unit != kEmpty ||
           hooks.equal(coordinates,
                       static_cast<const std::uint8_t*>(object) + 6) != 0U) {
         extension_score = hooks.extension_score(
@@ -229,16 +235,6 @@ void __fastcall apply_action_range_tile_bonus(
     hooks.state->max_score = *cell;
     hooks.state->selected_coordinate[0] = coordinates[0];
     hooks.state->selected_coordinate[1] = coordinates[1];
-  }
-  if (readable_runtime_trace_enabled()) {
-    std::cerr << 'R' << ' ' << static_cast<unsigned int>(coordinates[0]) << ','
-              << static_cast<unsigned int>(coordinates[1]) << ' '
-              << static_cast<unsigned int>(*cell) << ' ' << extension_score
-              << ' ' << aggregate_score << ' '
-              << static_cast<unsigned int>(hooks.state->matched_candidate)
-              << ' ' << static_cast<unsigned int>(hooks.state->chosen_action)
-              << ' ' << static_cast<unsigned int>(hooks.state->max_score)
-              << std::endl;
   }
 }
 

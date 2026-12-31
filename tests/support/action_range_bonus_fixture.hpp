@@ -39,6 +39,7 @@ struct Vector {
 
 struct State {
   std::array<std::uint8_t, 0x100> block{};
+  std::array<std::uint8_t, 0x100> action_map{};
   std::array<std::uint8_t, 0x40> object{};
   std::array<std::uint8_t, 0x2D> selection{};
 };
@@ -117,6 +118,10 @@ inline std::uint8_t* __cdecl block_buffer() noexcept {
   return current_state->block.data();
 }
 
+inline std::uint8_t* __cdecl action_map_buffer() noexcept {
+  return current_state->action_map.data();
+}
+
 inline std::uint8_t __cdecl map_width() noexcept {
   return current_vector->width;
 }
@@ -164,6 +169,7 @@ inline void install(State& state) {
   caocao::native::reset_action_range_bonus_dependencies();
   auto& hooks = caocao::native::action_range_bonus_dependencies();
   hooks.block_buffer = &block_buffer;
+  hooks.action_map_buffer = &action_map_buffer;
   hooks.map_width = &map_width;
   hooks.tile_code = &tile_code;
   hooks.equal = &equal;
@@ -180,6 +186,7 @@ inline void install(State& state) {
 inline std::string run(Vector vector) {
   State state;
   state.block.fill(0xA5U);
+  state.action_map.fill(kEmpty);
   state.object.fill(0xA5U);
   state.selection.fill(0xA5U);
   state.block[vector.x + vector.y * vector.width] = vector.cell;

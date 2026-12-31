@@ -93,6 +93,7 @@ std::uint8_t __fastcall action_range_extension_score(
 
 struct ActionRangeBonusDependencies {
   ActionRangeBlockEntry block_buffer;
+  ActionRangeBlockEntry action_map_buffer;
   ActionRangeDimensionEntry map_width;
   ActionRangeTileCodeEntry tile_code;
   ActionRangeEqualEntry equal;
