@@ -589,6 +589,22 @@ updates reach their recovered implementations. Focused default-wiring tests
 guard every connection; the complete translated binary remains pending on the
 separate end-to-end acceptance gates.
 
+Long battle logs can be audited without treating dormant record slots as live
+units. The command parses every complete battle-side snapshot, applies the
+native overlap predicate (valid coordinates, `action_state != 3`,
+`status != 7`), rejects an active tile collision or native occupancy mismatch,
+and requires at least one enemy unit to have actually changed coordinates:
+
+```powershell
+python tools\audit_battle_side_snapshots.py `
+  --trace build-win32\background-logs\<run>.hidden-stderr.log `
+  --output verification\battle-side-audit.json
+```
+
+`--minimum-enemy-moves 0` is available only for focused diagnostics; the
+default `1` prevents a stationary enemy round from satisfying the movement
+gate.
+
 The first `AutoDLL.dll` suite contains thirty-two native snapshots covering
 the indexed lock acquisition and release paths, dynamic lock-slot creation,
 twelve fixed-slot release wrappers, runtime-handle closure, complete lock-table
