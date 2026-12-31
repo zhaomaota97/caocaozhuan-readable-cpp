@@ -248,9 +248,12 @@ python tools\audit_runtime_acceptance.py `
   --output verification\acceptance-summary.json
 ```
 
-The audit verifies that evidence shares one readable executable, one mapped
-image and one native executable identity. It also requires mute enforcement,
-read-only native sections, stable tracing and the absence of the music helper.
+The audit verifies binary identity within each source revision: all receipts
+for one revision must share the same readable executable, host library, mapped
+image and native executable. Historical receipts from different revisions are
+reported as separate identity groups instead of being compared as if they came
+from one build. The audit also requires mute enforcement, read-only native
+sections, stable tracing and the absence of the music helper.
 Each supplied `*playthrough-runtime.json` is accepted only when it records a
 native terminal battle state, a real attack and at least one player action. The
 campaign count increases per validated scenario, while `completionClaim` remains

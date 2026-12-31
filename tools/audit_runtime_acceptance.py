@@ -238,6 +238,45 @@ def scenario_coverage(
     }
 
 
+def identity_groups(gates: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    '''Validate binary identity per source revision, not across history.'''
+    revisions: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+    for gate, summary in gates.items():
+        revision = summary.get('sourceRevision')
+        key = revision if isinstance(revision, str) and revision else '<unknown>'
+        revisions.setdefault(key, []).append((gate, summary))
+
+    fields = (
+        ('executableSha256', 'readable executable'),
+        ('hostLibrarySha256', 'readable host library'),
+        ('imageSha256', 'mapped image'),
+        ('nativeExecutableSha256', 'native executable'),
+    )
+    groups: dict[str, Any] = {}
+    failures: list[str] = []
+    for revision in sorted(revisions):
+        rows = revisions[revision]
+        group: dict[str, Any] = {'gates': [gate for gate, _ in rows]}
+        for field, label in fields:
+            hashes = {summary.get(field) for _, summary in rows}
+            if None in hashes:
+                missing = sorted(
+                    gate for gate, summary in rows if not summary.get(field)
+                )
+                missed = ', '.join(missing)
+                failures.append(
+                    f'{revision}: {label} hash is missing from {missed}'
+                )
+            values = {value for value in hashes if isinstance(value, str) and value}
+            if len(values) > 1:
+                failures.append(f'{revision}: {label} hashes differ')
+            group[field] = (
+                next(iter(values)) if len(values) == 1 and None not in hashes else None
+            )
+        groups[revision] = group
+    return groups, failures
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--native-directory", type=Path, required=True)
@@ -363,36 +402,9 @@ def main() -> int:
         if gate_failures:
             failures[gate] = gate_failures
 
-    executable_hashes = {
-        gate["executableSha256"] for gate in gates.values() if gate.get("executableSha256")
-    }
-    host_hashes = {
-        gate["hostLibrarySha256"]
-        for gate in gates.values()
-        if gate.get("hostLibrarySha256")
-    }
-    image_hashes = {
-        gate["imageSha256"] for gate in gates.values() if gate.get("imageSha256")
-    }
-    native_hashes = {
-        gate["nativeExecutableSha256"]
-        for gate in gates.values()
-        if gate.get("nativeExecutableSha256")
-    }
-    if len(executable_hashes) != 1:
-        failures.setdefault("binary-identity", []).append("readable executable hashes differ")
-    if any(gate.get("hostLibrarySha256") is None for gate in gates.values()):
-        failures.setdefault("binary-identity", []).append(
-            "readable host library hash is missing from runtime evidence"
-        )
-    if len(host_hashes) != 1:
-        failures.setdefault("binary-identity", []).append(
-            "readable host library hashes differ"
-        )
-    if len(image_hashes) != 1:
-        failures.setdefault("binary-identity", []).append("mapped image hashes differ")
-    if len(native_hashes) != 1:
-        failures.setdefault("binary-identity", []).append("native executable hashes differ")
+    identities, identity_failures = identity_groups(gates)
+    if identity_failures:
+        failures["binary-identity"] = identity_failures
 
     stage_maps: list[dict[str, str]] = []
     if not native_directory.is_dir():
@@ -446,12 +458,7 @@ def main() -> int:
                 3,
             ),
         },
-        "binaryIdentity": {
-            "executableSha256": next(iter(executable_hashes), None),
-            "hostLibrarySha256": next(iter(host_hashes), None),
-            "imageSha256": next(iter(image_hashes), None),
-            "nativeExecutableSha256": next(iter(native_hashes), None),
-        },
+        "binaryIdentityBySourceRevision": identities,
         "campaign": {
             "stageMapResourceCount": len(stage_maps),
             "stageMapResources": stage_maps,
