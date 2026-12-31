@@ -592,8 +592,14 @@ separate end-to-end acceptance gates.
 Long battle logs can be audited without treating dormant record slots as live
 units. The command parses every complete battle-side snapshot, applies the
 native overlap predicate (valid coordinates, `action_state != 3`,
-`status != 7`), rejects an active tile collision or native occupancy mismatch,
-and requires at least one enemy unit to have actually changed coordinates:
+`status != 7`) only to collision checks, rejects an active tile collision or
+native occupancy mismatch, and requires at least one enemy unit to have
+actually changed coordinates. Movement uses its separate native predicate
+(valid coordinates, `config == 2`, `action_state != 3`) because configured
+records with `status == 7` still move. Movement transitions are reported per
+boundary stream and the `begin` stream is the aggregate default, so one
+physical move observed at `begin`, `prepared`, `assigned` and `end` is not
+counted four times:
 
 ```powershell
 python tools\audit_battle_side_snapshots.py `

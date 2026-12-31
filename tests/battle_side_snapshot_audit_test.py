@@ -58,6 +58,41 @@ class BattleSideSnapshotAuditTest(unittest.TestCase):
         self.assertGreater(report["ignoredInactiveDuplicateRowCount"], 0)
         self.assertEqual(report["movement"]["enemyMovedUnits"], [40])
 
+    def test_status_seven_friendly_movement_is_counted(self):
+        text = "\n".join(
+            [
+                snapshot("begin", [(1, 4, 4, 0, 7), (40, 9, 9)]),
+                snapshot("begin", [(1, 5, 4, 0, 7), (40, 10, 9)]),
+            ]
+        )
+
+        report = snapshots.audit_trace_text(text)
+
+        self.assertEqual(report["result"], "pass")
+        self.assertEqual(report["movement"]["friendlyMovedUnits"], [1])
+        self.assertEqual(report["movement"]["enemyMovedUnits"], [40])
+        self.assertEqual(report["movement"]["changedUnits"], [1, 40])
+        self.assertEqual(report["movement"]["transitionCount"], 2)
+
+    def test_boundary_streams_do_not_double_count_the_same_move(self):
+        text = "\n".join(
+            [
+                snapshot("begin", [(1, 4, 4), (40, 9, 9)]),
+                snapshot("assigned", [(1, 4, 4), (40, 9, 9)]),
+                snapshot("begin", [(1, 5, 4), (40, 10, 9)]),
+                snapshot("assigned", [(1, 5, 4), (40, 10, 9)]),
+            ]
+        )
+
+        report = snapshots.audit_trace_text(text)
+
+        self.assertEqual(report["movement"]["boundary"], "begin")
+        self.assertEqual(report["movement"]["transitionCount"], 2)
+        self.assertEqual(
+            report["movement"]["byBoundary"]["assigned"]["transitionCount"],
+            2,
+        )
+
     def test_two_active_units_on_one_tile_fail(self):
         text = snapshot("begin", [(2, 5, 6), (41, 5, 6)])
 

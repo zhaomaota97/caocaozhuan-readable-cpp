@@ -41,6 +41,15 @@ def is_active(row: dict[str, int]) -> bool:
     )
 
 
+def is_configured_mover(row: dict[str, int]) -> bool:
+    """Apply the native movement predicate without the collision-only status mask."""
+    return not (
+        (row["x"] == 0xFF and row["y"] == 0xFF)
+        or row["config"] != 2
+        or row["action_state"] == 3
+    )
+
+
 def trace_digest(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -135,17 +144,17 @@ def audit_trace_text(text: str, minimum_enemy_moves: int = 1) -> dict[str, Any]:
         )
 
     active_row_count = 0
+    configured_mover_row_count = 0
     duplicate_active_tiles: list[dict[str, Any]] = []
     ignored_inactive_duplicate_rows = 0
-    previous_by_boundary: dict[str, dict[int, dict[str, int]]] = {}
-    changed_units: set[int] = set()
-    enemy_moved_units: set[int] = set()
-    movement_transition_count = 0
+    movement_by_boundary: dict[str, dict[str, Any]] = {}
 
     for snapshot in snapshots:
         rows = snapshot["rows"]
         active_rows = [row for row in rows if is_active(row)]
         active_row_count += len(active_rows)
+        configured_mover_rows = [row for row in rows if is_configured_mover(row)]
+        configured_mover_row_count += len(configured_mover_rows)
 
         by_tile: dict[tuple[int, int], list[dict[str, int]]] = defaultdict(list)
         for row in rows:
@@ -169,17 +178,51 @@ def audit_trace_text(text: str, minimum_enemy_moves: int = 1) -> dict[str, Any]:
                     not is_active(row) for row in occupants
                 )
 
-        previous = previous_by_boundary.get(snapshot["boundary"], {})
-        current_by_unit = {row["unit"]: row for row in active_rows}
+        boundary_movement = movement_by_boundary.setdefault(
+            snapshot["boundary"],
+            {
+                "previousByUnit": {},
+                "transitionCount": 0,
+                "changedUnits": set(),
+                "friendlyMovedUnits": set(),
+                "enemyMovedUnits": set(),
+            },
+        )
+        previous = boundary_movement["previousByUnit"]
+        current_by_unit = {row["unit"]: row for row in configured_mover_rows}
         for unit, row in current_by_unit.items():
             old = previous.get(unit)
             if old is None or (old["x"], old["y"]) == (row["x"], row["y"]):
                 continue
-            movement_transition_count += 1
-            changed_units.add(unit)
+            boundary_movement["transitionCount"] += 1
+            boundary_movement["changedUnits"].add(unit)
             if unit >= ENEMY_FIRST:
-                enemy_moved_units.add(unit)
-        previous_by_boundary[snapshot["boundary"]] = current_by_unit
+                boundary_movement["enemyMovedUnits"].add(unit)
+            else:
+                boundary_movement["friendlyMovedUnits"].add(unit)
+        boundary_movement["previousByUnit"] = current_by_unit
+
+    # Each boundary is a separate observation stream. Comparing the same
+    # boundary across rounds counts one physical move once; summing every
+    # stream would count the same move at begin, prepared, assigned and end.
+    primary_boundary = next(
+        (name for name in movement_by_boundary if name == "begin"),
+        next(iter(movement_by_boundary), None),
+    )
+    primary_movement = movement_by_boundary.get(primary_boundary, {})
+    enemy_moved_units = primary_movement.get("enemyMovedUnits", set())
+    movement_by_boundary_report = {
+        boundary: {
+            "transitionCount": values["transitionCount"],
+            "changedUnitCount": len(values["changedUnits"]),
+            "changedUnits": sorted(values["changedUnits"]),
+            "friendlyMovedUnitCount": len(values["friendlyMovedUnits"]),
+            "friendlyMovedUnits": sorted(values["friendlyMovedUnits"]),
+            "enemyMovedUnitCount": len(values["enemyMovedUnits"]),
+            "enemyMovedUnits": sorted(values["enemyMovedUnits"]),
+        }
+        for boundary, values in movement_by_boundary.items()
+    }
 
     occupancy_mismatches = OCCUPANCY_PATTERN.findall(text)
     explicit_overlaps = OVERLAP_PATTERN.findall(text)
@@ -209,7 +252,7 @@ def audit_trace_text(text: str, minimum_enemy_moves: int = 1) -> dict[str, Any]:
         )
 
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "result": "pass" if not failures else "fail",
         "failureReasons": failures,
         "minimumEnemyMoves": minimum_enemy_moves,
@@ -219,17 +262,30 @@ def audit_trace_text(text: str, minimum_enemy_moves: int = 1) -> dict[str, Any]:
         "boundaryCounts": dict(Counter(row["boundary"] for row in snapshots)),
         "rowCount": sum(len(row["rows"]) for row in snapshots),
         "activeRowCount": active_row_count,
+        "configuredMoverRowCount": configured_mover_row_count,
         "duplicateActiveTileCount": len(duplicate_active_tiles),
         "duplicateActiveTiles": duplicate_active_tiles,
         "ignoredInactiveDuplicateRowCount": ignored_inactive_duplicate_rows,
         "explicitOverlapCount": len(explicit_overlaps),
         "occupancyMismatchCount": len(occupancy_mismatches),
         "movement": {
-            "transitionCount": movement_transition_count,
-            "changedUnitCount": len(changed_units),
-            "changedUnits": sorted(changed_units),
+            "boundary": primary_boundary,
+            "transitionCount": primary_movement.get("transitionCount", 0),
+            "changedUnitCount": len(
+                primary_movement.get("changedUnits", set())
+            ),
+            "changedUnits": sorted(
+                primary_movement.get("changedUnits", set())
+            ),
+            "friendlyMovedUnitCount": len(
+                primary_movement.get("friendlyMovedUnits", set())
+            ),
+            "friendlyMovedUnits": sorted(
+                primary_movement.get("friendlyMovedUnits", set())
+            ),
             "enemyMovedUnitCount": len(enemy_moved_units),
             "enemyMovedUnits": sorted(enemy_moved_units),
+            "byBoundary": movement_by_boundary_report,
         },
         "parseIssues": parse_issues[:20],
     }
