@@ -52,6 +52,23 @@ class RuntimeAcceptanceAuditTest(unittest.TestCase):
             ['revision-a: readable host library hash is missing from broken-gate'],
         )
 
+    def test_checkpoint_slots_are_grouped_by_sequence_scenario(self):
+        slots = acceptance.checkpoint_slots_by_scenario({
+            'slots': [
+                {'uiSlot': 9, 'sequenceIndex': 31},
+                {'uiSlot': 2, 'sequenceIndex': 31},
+                {'uiSlot': 10, 'sequenceIndex': 2},
+            ]
+        })
+
+        self.assertEqual(slots, {31: [2, 9], 2: [10]})
+
+    def test_checkpoint_slot_requires_valid_scenario(self):
+        with self.assertRaisesRegex(ValueError, 'sequence index is invalid'):
+            acceptance.checkpoint_slots_by_scenario({
+                'slots': [{'uiSlot': 1, 'sequenceIndex': 58}]
+            })
+
 
 if __name__ == '__main__':
     unittest.main()

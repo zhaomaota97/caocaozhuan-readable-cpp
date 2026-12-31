@@ -13,6 +13,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VERIFICATION = ROOT / "verification"
+DEFAULT_SLOT_MAP = ROOT / "docs" / "native-save-slot-sequence-map.json"
 
 
 SCENARIO_COUNT = 58
@@ -277,10 +278,31 @@ def identity_groups(gates: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     return groups, failures
 
 
+def checkpoint_slots_by_scenario(slot_map: dict[str, Any]) -> dict[int, list[int]]:
+    result: dict[int, list[int]] = {}
+    slots = slot_map.get('slots')
+    if not isinstance(slots, list):
+        raise ValueError('slot map has no slots list')
+    for row in slots:
+        if not isinstance(row, dict):
+            raise ValueError('slot map row is not an object')
+        scenario = row.get('sequenceIndex')
+        ui_slot = row.get('uiSlot')
+        if not isinstance(scenario, int) or not 0 <= scenario < SCENARIO_COUNT:
+            raise ValueError('slot map sequence index is invalid')
+        if not isinstance(ui_slot, int) or ui_slot < 1:
+            raise ValueError('slot map UI slot is invalid')
+        result.setdefault(scenario, []).append(ui_slot)
+    for ui_slots in result.values():
+        ui_slots.sort()
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--native-directory", type=Path, required=True)
     parser.add_argument("--verification-directory", type=Path, default=DEFAULT_VERIFICATION)
+    parser.add_argument("--slot-map", type=Path, default=DEFAULT_SLOT_MAP)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
@@ -422,6 +444,17 @@ def main() -> int:
     scenarios, scenario_summary = scenario_coverage(
         verification, scenario_files, gates
     )
+    checkpoint_sources: dict[int, list[int]] = {}
+    try:
+        slot_map_path = args.slot_map.resolve()
+        slot_map = load_evidence(slot_map_path.parent, slot_map_path.name)
+        checkpoint_sources = checkpoint_slots_by_scenario(slot_map)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        failures.setdefault('native-checkpoints', []).append(str(error))
+    for row in scenarios:
+        row['nativeCheckpointSlots'] = checkpoint_sources.get(
+            row['scenario'], []
+        )
     report = {
         'coverage': {
             'scenarioCount': SCENARIO_COUNT,
@@ -459,6 +492,17 @@ def main() -> int:
             ),
         },
         "binaryIdentityBySourceRevision": identities,
+        "checkpointCoverage": {
+            "scenarioCount": len(checkpoint_sources),
+            "scenarios": [
+                {
+                    "scenario": scenario,
+                    "uiSlots": checkpoint_sources[scenario],
+                }
+                for scenario in sorted(checkpoint_sources)
+            ],
+            "scope": "native save entry only; not a complete playthrough",
+        },
         "campaign": {
             "stageMapResourceCount": len(stage_maps),
             "stageMapResources": stage_maps,

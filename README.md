@@ -277,6 +277,9 @@ python tools\summarize_original_slot_traces.py `
 The checked-in map records the exact trace hashes used for the current ten
 slot-to-`R_/S_` sequence assignments. Run the original slots serially; the game
 rejects concurrent instances through its normal single-process guard.
+`audit_runtime_acceptance.py` consumes the same map and reports native save
+entry coverage separately from full playthrough coverage. An entry checkpoint
+never counts as a completed scenario.
 
 During development, do not run every CTest and every native differential after
 each edit. Select only the test suites and differential probes that use the
