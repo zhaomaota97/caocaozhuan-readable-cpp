@@ -191,10 +191,10 @@ TitleSceneExitDependencies title_exit_dependencies = {
     &fade_palette_to_black,
 };
 
-// DAT_0048E7D0 is initialized to one in the shipped image. The readable
-// runtime normally uses local storage instead of the mapped executable, so
-// the fallback must preserve that PE initializer or 0x0042F754 incorrectly
-// skips the complete title/scenario teardown path.
+// The native scene-availability word is initialized to one in the shipped
+// image. The readable runtime normally uses local storage instead of the
+// mapped executable, so the fallback must preserve that PE initializer or
+// title/scenario teardown incorrectly treats the scene as unavailable.
 std::uint32_t scene_available = 1;
 
 std::uint32_t& scene_available_storage() noexcept {

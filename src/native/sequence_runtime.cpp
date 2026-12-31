@@ -205,8 +205,8 @@ std::uint32_t __fastcall reload_sequence_entries(
     }
     (void)consume_packed_word(object, nullptr);
 
-    // FUN_004100a1 initializes this flag inside the entry loop.  A failure in
-    // an earlier entry must not suppress the object snapshot produced by a
+    // The sequence-entry loop initializes this flag for every entry. A failure
+    // in an earlier entry must not suppress the object snapshot produced by a
     // later successful entry.
     bool all_states_are_one = true;
     std::uint32_t state = 0;

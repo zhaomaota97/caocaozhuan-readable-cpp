@@ -91,11 +91,11 @@ const ActionRangeBonusDependencies kBonusDefaults = {
     &default_block_buffer,
     &default_action_map_buffer,
     &default_map_width,
-    // FUN_0043A529 reads the action-layer map through FUN_00435884
-    // (container offset 0xC80), not the terrain lookup FUN_00435991
-    // (container offset 0x640). The former is exported here as
-    // action_occupant_at_tile; using action_code_at_tile skipped every
-    // non-origin scoring tile and left chosen_action at 0xFF.
+    // The action-tile bonus reads the action-layer occupant map (container
+    // offset 0xC80) through action_occupant_at_tile, not the terrain lookup
+    // (container offset 0x640) through action_code_at_tile. Using the terrain
+    // lookup skipped every non-origin scoring tile and left chosen_action at
+    // 0xFF.
     &action_occupant_at_tile,
     &equal_first_two_bytes,
     &default_mask,
