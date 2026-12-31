@@ -2343,6 +2343,72 @@ try {
             Start-Sleep -Milliseconds 80
             return $false
         }
+        # A rejected destination can end native target selection after the
+        # test sent WM_LBUTTONDOWN but before a matching physical release
+        # reached the map loop. Moving over an adjacent friendly unit while
+        # that left-button transition is still latched starts that unit's
+        # action, even though the test only intended to hover a different
+        # unit. Close the outstanding hardware transition at its original
+        # map point before issuing any cursor move. The release is sent to
+        # the same client coordinate as the down transition so crossing an
+        # occupied cell cannot manufacture a new action.
+        $buttonTail = [string] (Get-RuntimeTraceTailText `
+            -MaximumLength 262144)
+        $buttonMessages = [regex]::Matches(
+            $buttonTail,
+            '(?m)^mouse-button .*?message=(?<message>[0-9a-fA-F]{4}) ' +
+                'coordinates=(?<coordinates>[0-9a-fA-F]{8}) .*?(?:\r?\n|$)')
+        if ($buttonMessages.Count -gt 0) {
+            $lastButtonMessage = $buttonMessages[
+                $buttonMessages.Count - 1]
+            $lastButtonState =
+                $lastButtonMessage.Groups['message'].Value.ToLowerInvariant()
+            if ($lastButtonState -eq '0201' -or
+                    $lastButtonState -eq '0203') {
+                $lastPressCoordinates = [Convert]::ToUInt32(
+                    $lastButtonMessage.Groups[
+                        'coordinates'].Value, 16)
+                $releaseLines = @(& $controlInvoker `
+                    -ProcessId $gameProcessId `
+                    -DesktopName $desktopName `
+                    -ControlId 0 `
+                    -WindowMatchControlId 113 `
+                    -Message 0x0202 `
+                    -WParam 0 `
+                    -LParam $lastPressCoordinates `
+                    -Activate)
+                if (-not ($releaseLines |
+                        Where-Object { $_ -eq 'sent' })) {
+                    throw ('playthrough outstanding left-button release ' +
+                        'failed: ' + ($releaseLines -join '; '))
+                }
+                $releaseDeadline = (Get-Date).AddSeconds(1)
+                do {
+                    Start-Sleep -Milliseconds 20
+                    $releaseTail = [string] (Get-RuntimeTraceTailText `
+                        -MaximumLength 262144)
+                    $releaseMessages = [regex]::Matches(
+                        $releaseTail,
+                        '(?m)^mouse-button .*?message=(?<message>' +
+                            '[0-9a-fA-F]{4}) .*?(?:\r?\n|$)')
+                    if ($releaseMessages.Count -gt 0 -and
+                            $releaseMessages[
+                                $releaseMessages.Count - 1].Groups[
+                                    'message'].Value -eq '0202') {
+                        break
+                    }
+                } while ((Get-Date) -lt $releaseDeadline)
+                if ($releaseMessages.Count -eq 0 -or
+                        $releaseMessages[
+                            $releaseMessages.Count - 1].Groups[
+                                'message'].Value -ne '0202') {
+                    throw 'native map loop did not consume the outstanding left-button release'
+                }
+                # Let the active round observe the released interaction state
+                # before the next WM_MOUSEMOVE can update previous_unit.
+                Start-Sleep -Milliseconds 120
+            }
+        }
         if ($null -ne $Unit) {
             $hoverTransform = Get-LatestMapCursorTransform
             $liveUnit = @(Get-LiveBattleUnitRoster | Where-Object {
