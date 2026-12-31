@@ -5677,16 +5677,28 @@ try {
                         'native dialogue wait {0}') -f $readyDialogueWaitCount)
                     continue
                 }
-                $readyInitialCandidate = $readyTrace -match
-                    'battle-initial-candidate unit='
+                # Round entry publishes every configured friendly record, but
+                # that does not mean the record can enter target selection.
+                # Native 0x0043D538 rejects selection when record byte +0x0D
+                # has mask 2 set or record byte +0x1E has mask 8 set. Wait for
+                # a playable initial record instead of injecting a click into a
+                # scripted or already-spent unit.
+                $readyInitialCandidates = [regex]::Matches(
+                    $readyTrace,
+                    '(?m)^battle-initial-candidate unit=\d+ x=\d+ y=\d+ ' +
+                    'selection_flags=(?<selection>\d+) ' +
+                    'action_flags=(?<action>\d+)\r?$')
+                $readyInitialCandidate = @($readyInitialCandidates |
+                    Where-Object {
+                        ([int] $_.Groups['selection'].Value -band 0x82) -eq 0 -and
+                            ([int] $_.Groups['action'].Value -band 8) -eq 0
+                    }).Count -gt 0
                 $readyActiveCandidate = $readyTrace -match
                     'battle-active-candidate unit='
                 $readyActionMenu = $readyWindows -match
                     'id=1287 class=Button .* visible=True'
-                # The original round-entry scan treats status 7/configuration
-                # 2 records as active regardless of the later 0x02/0x08
-                # masks. Waiting for those masks would deadlock a freshly
-                # loaded checkpoint such as slot 1.
+                # Post-action candidates have already passed the native scan;
+                # an already-open menu is likewise authoritative.
                 $readyForInput = $readyInitialCandidate -or
                     $readyActiveCandidate -or $readyActionMenu
                 if ($readyForInput) {
@@ -5936,6 +5948,41 @@ try {
                             (-not $actionStatuses.ContainsKey([int] $_) -or
                                 $actionStatuses[[int] $_].Status -eq 7)
                     })
+                # The round-entry scan publishes records before
+                # 0x0043D538 applies the selection masks at +0x0D and
+                # +0x1E. Until a post-action candidate count is available,
+                # drive target selection from the records that function can
+                # actually accept instead of the first address-order record.
+                if ($actionTraceBefore -notmatch
+                        '(?m)^battle-active-candidate-count value=') {
+                    $actionRoundAt = $actionTraceBefore.LastIndexOf(
+                        'battle-active-round enter',
+                        [StringComparison]::Ordinal)
+                    $actionRoundStart = if ($actionRoundAt -ge 0) {
+                        $actionRoundAt
+                    } else {
+                        0
+                    }
+                    $actionRoundWindow =
+                        $actionTraceBefore.Substring($actionRoundStart)
+                    $actionSelectableUnits = @([regex]::Matches(
+                        $actionRoundWindow,
+                        '(?m)^battle-initial-candidate ' +
+                        'unit=(?<unit>\d+) ' +
+                        'x=\d+ y=\d+ ' +
+                        'selection_flags=(?<selection>\d+) ' +
+                        'action_flags=(?<action>\d+)\r?$') |
+                        Where-Object {
+                            ([int] $_.Groups['selection'].Value -band 0x82) -eq 0 -and
+                                ([int] $_.Groups['action'].Value -band 8) -eq 0
+                        } | ForEach-Object {
+                            [int] $_.Groups['unit'].Value
+                        })
+                    $actionCandidates = @($actionCandidates |
+                        Where-Object {
+                            $actionSelectableUnits -contains [int] $_
+                        })
+                }
                 if ($actionCandidates.Count -eq 0) {
                     throw ('loaded battle has no active candidate with a ' +
                         'rendered map position')
