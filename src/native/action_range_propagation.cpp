@@ -6,6 +6,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/tile_lookup.hpp>
 
@@ -356,6 +357,31 @@ std::uint8_t __fastcall propagate_action_range(
     layer = next_layer;
   }
 
+  if (readable_runtime_trace_enabled()) {
+    const auto address = reinterpret_cast<std::uintptr_t>(object);
+    if (address >= kUnitRecordBase) {
+      const auto unit = (address - kUnitRecordBase) / kUnitRecordStride;
+      std::fprintf(stderr, "range-map unit=%lu start=%u,%u budget=%u cells=",
+                   static_cast<unsigned long>(unit),
+                   static_cast<unsigned int>(start[0]),
+                   static_cast<unsigned int>(start[1]),
+                   static_cast<unsigned int>(budget_byte));
+      bool first = true;
+      for (std::uint32_t y = 0U; y < height; ++y) {
+        for (std::uint32_t x = 0U; x < width; ++x) {
+          const auto cost = range[x + y * width];
+          if (cost == kEmpty) continue;
+          if (!first) std::fputc(';', stderr);
+          first = false;
+          std::fprintf(stderr, "%u,%u,%u", static_cast<unsigned int>(x),
+                       static_cast<unsigned int>(y),
+                       static_cast<unsigned int>(cost));
+        }
+      }
+      std::fputc('\n', stderr);
+      std::fflush(stderr);
+    }
+  }
   return kEmpty;
 }
 

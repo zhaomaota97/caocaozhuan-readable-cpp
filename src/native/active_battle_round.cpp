@@ -124,6 +124,16 @@ void trace_active_round_entry() noexcept {
   }
 }
 
+// The round entry trace is emitted before the native camera, selection state
+// and message pump are initialized. Publish readiness only after the first
+// cursor update so runtime differential tests do not post input into the
+// setup interval before the original loop can consume it.
+void trace_active_round_ready() noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "battle-active-round ready" << std::endl;
+  }
+}
+
 void trace_cursor_interaction(
     std::uint32_t interaction, std::uint8_t gate) noexcept {
   if (readable_runtime_trace_enabled() && interaction != 0U) {
@@ -395,6 +405,7 @@ void __fastcall execute_active_battle_round(void* state, void*) noexcept {
   std::uint8_t previous_unit = kInvalidUnit;
   std::uint32_t round_stopped = 1U;
   std::uint32_t action_started = 0U;
+  bool round_ready_traced = false;
 
   hooks.initialize_name(name, nullptr);
   if (state_bytes[1] != 0U) return;
@@ -433,6 +444,10 @@ void __fastcall execute_active_battle_round(void* state, void*) noexcept {
     name[1] = 0U;
     const std::uint8_t* const cursor_coordinates =
         hooks.update_map_cursor_position(map, nullptr);
+    if (!round_ready_traced) {
+      trace_active_round_ready();
+      round_ready_traced = true;
+    }
     name[0] = cursor_coordinates[0];
     name[1] = cursor_coordinates[1];
     std::uint8_t occupant = hooks.action_occupant_at_tile(name);
@@ -565,6 +580,7 @@ void __fastcall execute_active_battle_round(void* state, void*) noexcept {
       }
       action_started = 0U;
       hooks.toggle_status_ui(1U);
+      trace_active_round_ready();
     }
   }
 }
