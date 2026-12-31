@@ -1574,10 +1574,27 @@ try {
             $candidateAt = $trace.LastIndexOf(
                 'battle-active-candidate-count value=',
                 [StringComparison]::Ordinal)
-            $blockerAt = [Math]::Max($enterAt, $candidateAt)
+            $actionBeginAt = $trace.LastIndexOf(
+                'battle-unit-action begin unit=',
+                [StringComparison]::Ordinal)
+            $actionEndAt = $trace.LastIndexOf(
+                'battle-unit-action end unit=',
+                [StringComparison]::Ordinal)
+            $blockerAt = [Math]::Max(
+                [Math]::Max($enterAt, $candidateAt),
+                [Math]::Max($actionBeginAt, $actionEndAt))
             $readyAt = $trace.LastIndexOf(
                 'battle-active-round ready', [StringComparison]::Ordinal)
-            if ($readyAt -gt $blockerAt) { return $true }
+            # execute_selected_unit_action publishes ready only when it returns
+            # nonzero. A legitimate result=0 action still returns to the same
+            # map loop; its next occupancy selection proves that the loop is
+            # accepting map input again.
+            $hoverSelectionAt = $trace.LastIndexOf(
+                'battle-hover-selected unit=', [StringComparison]::Ordinal)
+            if ($readyAt -gt $blockerAt -or
+                    $hoverSelectionAt -gt $blockerAt) {
+                return $true
+            }
             Start-Sleep -Milliseconds 25
         } while ((Get-Date) -lt $deadline)
         return $false
@@ -1675,6 +1692,32 @@ try {
             Y = $Y * 0x30 + $inset + $Transform.ViewportTop -
                 $Transform.OriginY
         }
+    }
+
+    function Wait-PlaythroughMapSelectionRearmed {
+        param(
+            [Parameter(Mandatory = $true)]
+            [int] $EnterCountBefore,
+            [ValidateRange(100, 10000)]
+            [int] $TimeoutMilliseconds = 2500
+        )
+        # A rejected unit-action cell first calls the native title-message
+        # routine, then loops back through select_map_interaction. During that
+        # interval the map cursor still accepts WM_MOUSEMOVE messages, but the
+        # target marker is not running yet. Requiring the next mode-one entry
+        # keeps the driver from spending the next target's click on the
+        # short-lived error modal.
+        $deadline = (Get-Date).AddMilliseconds($TimeoutMilliseconds)
+        do {
+            $trace = [string] (Get-RuntimeTraceText)
+            $enterCount = Get-CumulativeTraceMatchCount `
+                -TraceText $trace `
+                -Pattern 'map-selection-enter mode=1 ' `
+                -Key 'playthrough-map-selection-mode-one'
+            if ($enterCount -gt $EnterCountBefore) { return $true }
+            Start-Sleep -Milliseconds 25
+        } while ((Get-Date) -lt $deadline)
+        return $false
     }
 
     function Sync-PlaythroughTargetMapTransform {
@@ -1821,13 +1864,16 @@ try {
         # Real mouse clicks are preceded by WM_MOUSEMOVE. The readable map
         # cursor is recalculated from that message; posting only the button
         # transition can make target selection observe the previous cell.
-        if ($mapCursorMode -and -not $ExactCursor) {
+        if ($mapCursorMode) {
             # map_cursor_position traces a coordinate only when it differs
             # from the previous message. Posting a click at a coordinate that
             # was already observed therefore proves nothing to this harness.
             # Queue a one-pixel neighbour first so the following target move
             # is guaranteed to publish a new cursor trace, regardless of the
-            # coordinate that happened to be current before this click.
+            # coordinate that happened to be current before this click. Exact
+            # target-selection retries use the same reset: after a rejected
+            # neighbour, the native selector has rebuilt its loop and may not
+            # publish the old cursor coordinate again.
             $safeX = if ($X -eq 0) { 1 } else { $X - 1 }
             $safePosition = (($Y -band 0xffff) -shl 16) -bor
                 ($safeX -band 0xffff)
@@ -2299,16 +2345,68 @@ try {
                 return
             }
 
-            $completionDeadline = (Get-Date).AddSeconds(4)
+            $completionDeadline = (Get-Date).AddSeconds(8)
+            $hoverCompleted = $false
             do {
                 Start-Sleep -Milliseconds 50
                 $traceAfter = [string] (Get-RuntimeTraceText)
                 $completionAfter = Get-CumulativeTraceMatchCount `
                     -TraceText $traceAfter -Pattern 'hover-wait phase=complete'
                 if ($completionAfter -gt $completionBefore) {
-                    return
+                    $hoverCompleted = $true
+                    break
                 }
             } while ((Get-Date) -lt $completionDeadline)
+            if ($hoverCompleted) {
+                # The native wait treats a loss of GetActiveWindow() as a
+                # completed interaction. A synthetic click can therefore
+                # close the wait with left=1/2/5/6 still latched. The next
+                # battle action then runs with a permanently held mouse
+                # button and never publishes its end transition. Recover the
+                # exact native window before accepting the acknowledgement.
+                $completionTrace = [string] (Get-RuntimeTraceTailText `
+                    -MaximumLength 1048576)
+                $completionRecords = [regex]::Matches(
+                    $completionTrace,
+                    ('(?m)^hover-wait phase=complete .*?' +
+                        'game=(?<game>[0-9a-fA-F]{8}) ' +
+                        'active=(?<active>[0-9a-fA-F]{8}) .*?' +
+                        'left=(?<left>[0-9a-fA-F]{8}) '))
+                $completionRecord = if ($completionRecords.Count -gt 0) {
+                    $completionRecords[$completionRecords.Count - 1]
+                } else {
+                    $null
+                }
+                if ($null -ne $completionRecord) {
+                    $completedGame = [Convert]::ToUInt32(
+                        $completionRecord.Groups['game'].Value, 16)
+                    $completedActive = [Convert]::ToUInt32(
+                        $completionRecord.Groups['active'].Value, 16)
+                    $completedLeft = [Convert]::ToUInt32(
+                        $completionRecord.Groups['left'].Value, 16)
+                    $leftIsLatched = $completedLeft -in @(1, 2, 5, 6)
+                    if ($completedActive -ne $completedGame -or
+                            $leftIsLatched) {
+                        $releaseLines = @(& $controlInvoker `
+                            -ProcessId $gameProcessId `
+                            -DesktopName $desktopName `
+                            -ControlId 0 `
+                            -WindowMatchControlId 113 `
+                            -WindowHandle $windowHandle `
+                            -Message 0x0202 `
+                            -WParam 0 `
+                            -LParam $position `
+                            -Activate)
+                        if (-not ($releaseLines |
+                                Where-Object { $_ -eq 'sent' })) {
+                            throw ('playthrough hover release recovery ' +
+                                'failed: ' + ($releaseLines -join '; '))
+                        }
+                        Start-Sleep -Milliseconds 120
+                    }
+                }
+                return
+            }
         }
         throw 'playthrough hover acknowledgement did not complete'
     }
@@ -2983,6 +3081,12 @@ try {
                 # try the next spatially valid destination.
                 if ((-not $AllowSelfCell -and $targetAvailable -eq 0) -or
                         ($targetAvailable -ne 0 -and $targetCell -eq 255)) {
+                    # The native selector can publish the unavailable cell
+                    # before selected-unit-action result=0 and its action-end
+                    # marker. No second destination may be sent during that
+                    # teardown; let the caller rebuild the plan and wait for a
+                    # fresh active-round ready boundary.
+                    $script:playthroughTargetSelectionEnded = $true
                     return $false
                 }
             }
@@ -3977,7 +4081,26 @@ try {
             }
         }, LiveCellDistance, Hp, Distance)
         $selectedTarget = $null
+        $targetSelectionStalled = $false
         foreach ($target in $targets) {
+            # A rejected neighbour rebuilds the native marker loop and may
+            # also recenter the map. Rebind the candidate to the latest live
+            # cell and camera before every click instead of reusing the
+            # screen point computed when target selection first opened.
+            $currentTargetTransform = Get-LatestMapCursorTransform
+            $currentTargetRoster = @(Get-LiveBattleUnitRoster)
+            $currentTargetUnit = @($currentTargetRoster | Where-Object {
+                [int] $_.Unit -eq [int] $target.Unit
+            }) | Select-Object -First 1
+            if ($null -ne $currentTargetTransform -and
+                    $null -ne $currentTargetUnit) {
+                $currentTargetPoint = Convert-MapCellToClientPoint `
+                    -X ([int] $currentTargetUnit.X) `
+                    -Y ([int] $currentTargetUnit.Y) `
+                    -Transform $currentTargetTransform
+                $target.X = [int] $currentTargetPoint.X
+                $target.Y = [int] $currentTargetPoint.Y
+            }
             $traceBeforeClick = [string] (Get-RuntimeTraceText)
             $clicksBefore = Get-CumulativeTraceMatchCount `
                 -TraceText $traceBeforeClick `
@@ -3985,6 +4108,10 @@ try {
             $rejectsBefore = Get-CumulativeTraceMatchCount `
                 -TraceText $traceBeforeClick `
                 -Pattern 'unit-action-selection reject='
+            $selectionEntersBefore = Get-CumulativeTraceMatchCount `
+                -TraceText $traceBeforeClick `
+                -Pattern 'map-selection-enter mode=1 ' `
+                -Key 'playthrough-map-selection-mode-one'
             Invoke-StoryMouseClick `
                 -X $target.X -Y $target.Y `
                 -Synchronous -SyntheticCursor -ExactCursor
@@ -4033,10 +4160,25 @@ try {
                     -Pattern 'unit-action-selection reject='
                 if ($clicksAfter -gt $clicksBefore -and
                         $rejectsAfter -gt $rejectsBefore) {
+                    # select_unit_action calls the native message routine for
+                    # an unavailable marker cell and only then re-enters its
+                    # map-selection loop. Sending another target while that
+                    # routine owns input consumes the new move/click as the
+                    # message acknowledgement. Wait for the exact re-entry
+                    # boundary before advancing to the next candidate.
+                    if (-not (Wait-PlaythroughMapSelectionRearmed `
+                            -EnterCountBefore $selectionEntersBefore)) {
+                        Write-Output (('playthrough attack target rejection ' +
+                            'did not rearm native selection: unit={0} ' +
+                            'target={1} point={2},{3}') -f
+                            $Unit, $target.Unit, $target.X, $target.Y)
+                        $targetSelectionStalled = $true
+                    }
                     break
                 }
             } while ((Get-Date) -lt $acceptDeadline)
             if ($null -ne $selectedTarget) { break }
+            if ($targetSelectionStalled) { break }
         }
         if ($null -eq $selectedTarget) {
             Write-Output (('playthrough attack target list exhausted: ' +
@@ -8305,6 +8447,20 @@ try {
                     $stallPositions = Get-LatestRenderedUnitPositions
                     $stallActiveUnits = @(Get-PlaythroughActiveUnits)
                     $stallWindows = Get-GameWindows
+                    # Unit-information is normally dismissed before the next
+                    # map action, but an animated round transition can open it
+                    # after that guard and then stop publishing trace records.
+                    # Treat the modal as the recoverable input-owner race it is
+                    # instead of reporting a dead native battle.
+                    if (Close-UnexpectedUnitInformationDialog `
+                            -Windows $stallWindows) {
+                        Write-Output ('playthrough closed an unexpected native ' +
+                            'unit-information dialog during trace stall')
+                        ++$playthroughActions
+                        $playthroughTraceProgressAt = Get-Date
+                        Start-Sleep -Milliseconds 250
+                        continue
+                    }
                     $stallWindowSummary = @(
                         [regex]::Matches(
                             $stallWindows,
@@ -9650,6 +9806,7 @@ try {
                     Get-LatestAssignedBattleUnitSnapshots
                 $liveFriendlySlots = @{}
                 $liveFriendlyActionFlags = @{}
+                $liveFriendlySelectionFlags = @{}
                 foreach ($liveFriendlyUnit in
                         @(Get-LiveBattleUnitRoster | Where-Object {
                             $_.Side -eq 'friendly'
@@ -9657,10 +9814,17 @@ try {
                     $liveFriendlySlots[[int] $liveFriendlyUnit.Unit] = $true
                     $liveFriendlyActionFlags[[int] $liveFriendlyUnit.Unit] =
                         [int] $liveFriendlyUnit.ActionFlags
+                    $liveFriendlySelectionFlags[
+                        [int] $liveFriendlyUnit.Unit] =
+                            [int] $liveFriendlyUnit.SelectionFlags
                 }
                 $candidateUnits = @($nativeCandidates | Where-Object {
                     $liveFriendlySlots.ContainsKey([int] $_) -and
                         $positions.ContainsKey($_) -and
+                        ((-not $liveFriendlySelectionFlags.ContainsKey(
+                            [int] $_)) -or
+                            (([int] $liveFriendlySelectionFlags[
+                                [int] $_] -band 2) -eq 0)) -and
                         ((-not $liveFriendlyActionFlags.ContainsKey([int] $_)) -or
                             (([int] $liveFriendlyActionFlags[[int] $_] -band 8) -eq 0)) -and
                         (-not $latestStatuses.ContainsKey($_) -or

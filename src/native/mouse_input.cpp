@@ -125,7 +125,11 @@ void __fastcall update_mouse_button_state(
     std::uint32_t coordinates) noexcept {
   if (readable_runtime_trace_enabled()) {
     static unsigned long trace_count = 0UL;
-    if (trace_count++ < 4096UL) {
+    // A long battle legitimately produces far more than 4096 mouse
+    // transitions. Capping this record sequence early makes later input
+    // acceptance waits observe an apparently idle queue and also hides
+    // whether a synthetic release or press reached the native window.
+    if (trace_count++ < 65536UL) {
       std::fprintf(stderr,
                    "mouse-button identifier=%08lx message=%04lx "
                    "coordinates=%08lx x=%lu y=%lu\n",
