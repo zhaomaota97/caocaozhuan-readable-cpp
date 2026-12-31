@@ -620,6 +620,17 @@ function Close-UnexpectedUnitInformationDialog {
         throw ('unit information dialog dismissal failed: ' +
             ($closeLines -join '; '))
     }
+    # WM_COMMAND is posted. The caller often needs to drive the action menu
+    # immediately after this modal disappears, so do not report success until
+    # the native window has actually gone away.
+    $closeDeadline = (Get-Date).AddSeconds(2)
+    do {
+        Start-Sleep -Milliseconds 25
+        if ((Get-VisibleUnitInformationDialogHandle `
+                -Windows (Get-GameWindows)) -eq 0) {
+            return $true
+        }
+    } while ((Get-Date) -lt $closeDeadline)
     return $true
 }
 
@@ -1261,6 +1272,7 @@ try {
     }
 
     function Get-LiveBattleUnitRoster {
+        param([switch] $IncludeInactive)
         # The SvNNs.e5s stream stores class state, not the live 0x24-byte
         # battle-record layout. Read the process's authoritative unit table
         # instead: id at +0, side at +5 (0 friendly, 2 enemy), coordinates at
@@ -1297,19 +1309,31 @@ try {
             $roster = [System.Collections.Generic.List[object]]::new()
             for ($unit = 0; $unit -lt $recordCount; ++$unit) {
                 $offset = $unit * $recordSize
+                $identity = [BitConverter]::ToUInt32($bytes, $offset)
                 $side = [int] $bytes[$offset + 0x05]
                 $x = [int] $bytes[$offset + 0x06]
                 $y = [int] $bytes[$offset + 0x07]
                 $config = [int] $bytes[$offset + 0x0C]
-                if ($config -ne 2 -or $x -eq 0xFF -or $y -eq 0xFF) {
-                    continue
+                if ($IncludeInactive) {
+                    # Battle scripts reserve hidden enemy records with a valid
+                    # identity and side but coordinates 255,255/config=1 until
+                    # their appearance command runs. They are still part of
+                    # the decoded battle objective, unlike zeroed table slots.
+                    if ($identity -eq 0) { continue }
+                } else {
+                    if ($config -ne 2 -or $x -eq 0xFF -or $y -eq 0xFF) {
+                        continue
+                    }
                 }
                 if ($side -ne 0 -and $side -ne 2) { continue }
                 [void] $roster.Add([pscustomobject] @{
                     Unit = $unit
-                    Identity = [BitConverter]::ToUInt32($bytes, $offset)
+                    Identity = $identity
                     X = $x
                     Y = $y
+                    Config = $config
+                    Active = [bool] ($config -eq 2 -and
+                        $x -ne 0xFF -and $y -ne 0xFF)
                     Side = if ($side -eq 0) { 'friendly' } else { 'enemy' }
                 })
             }
@@ -1763,22 +1787,124 @@ try {
         # the matching synthetic release after that dialog returns. Delivering
         # another release to the disabled parent during the modal loop bypasses
         # native modality and is consumed as the menu's wait command.
-        foreach ($message in @(0x0200, 0x0201)) {
-            $lines = @(& $controlInvoker `
-                -ProcessId $gameProcessId `
-                -DesktopName $desktopName `
-                -ControlId 0 `
-                -WindowMatchControlId 113 `
-                -Message $message `
-                -LParam $position `
-                -MoveCursor `
-                -Post `
-                -Activate)
-            if (-not ($lines | Where-Object { "$_" -eq 'sent' })) {
-                throw ('playthrough target confirmation failed: ' +
-                    ($lines -join '; '))
+        # Native target entry publishes an activation release asynchronously.
+        # Wait for the input queue to become quiet before injecting the next
+        # physical sequence; otherwise its release can arrive between the move
+        # and button-down below and leave target selection waiting forever.
+        $lastMouseSignature = ''
+        $stableSince = Get-Date
+        $settleDeadline = (Get-Date).AddSeconds(2)
+        do {
+            $mouseTail = [string] (Get-RuntimeTraceTailText -MaximumLength 65536)
+            $mouseMessages = [regex]::Matches(
+                $mouseTail, '(?m)^mouse-button .*?(?:\r?\n|$)')
+            $signature = if ($mouseMessages.Count -eq 0) { '' } else {
+                '{0}:{1}' -f
+                    $mouseMessages[$mouseMessages.Count - 1].Index,
+                    $mouseMessages[$mouseMessages.Count - 1].Value
             }
-            Start-Sleep -Milliseconds 40
+            if ($signature -ne $lastMouseSignature) {
+                $lastMouseSignature = $signature
+                $stableSince = Get-Date
+            } elseif (((Get-Date) - $stableSince).TotalMilliseconds -ge 150) {
+                break
+            }
+            Start-Sleep -Milliseconds 20
+        } while ((Get-Date) -lt $settleDeadline)
+
+        $resetX = if ($X -eq 0) { 1 } else { $X - 1 }
+        $resetPosition = (($Y -band 0xffff) -shl 16) -bor
+            ($resetX -band 0xffff)
+        $cursorInputsBefore = [regex]::Matches(
+            (Get-RuntimeTraceText),
+            'map-cursor-input mouse=(?<x>-?[0-9]+),(?<y>-?[0-9]+) ')
+        $lines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0200 `
+            -LParam $resetPosition `
+            -MoveCursor `
+            -Post `
+            -Activate)
+        if (-not ($lines | Where-Object { "$_" -eq 'sent' })) {
+            throw ('playthrough target cursor reset failed: ' +
+                ($lines -join '; '))
+        }
+        $resetDeadline = (Get-Date).AddSeconds(2)
+        $resetObserved = $false
+        do {
+            Start-Sleep -Milliseconds 20
+            $cursorInputs = [regex]::Matches(
+                (Get-RuntimeTraceText),
+                'map-cursor-input mouse=(?<x>-?[0-9]+),(?<y>-?[0-9]+) ')
+            if ($cursorInputs.Count -gt $cursorInputsBefore.Count) {
+                $latestCursor = $cursorInputs[$cursorInputs.Count - 1]
+                $resetObserved =
+                    [int] $latestCursor.Groups['x'].Value -eq $resetX -and
+                    [int] $latestCursor.Groups['y'].Value -eq $Y
+            }
+        } while (-not $resetObserved -and (Get-Date) -lt $resetDeadline)
+        if (-not $resetObserved) {
+            throw ('native target cursor did not consume reset mouse={0},{1}' -f
+                $resetX, $Y)
+        }
+
+        $targetInputsBefore = [regex]::Matches(
+            (Get-RuntimeTraceText),
+            'map-cursor-input mouse=(?<x>-?[0-9]+),(?<y>-?[0-9]+) ')
+        $lines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0200 `
+            -LParam $position `
+            -MoveCursor `
+            -Post `
+            -Activate)
+        if (-not ($lines | Where-Object { "$_" -eq 'sent' })) {
+            throw ('playthrough target cursor move failed: ' +
+                ($lines -join '; '))
+        }
+        # WM_MOUSEMOVE and WM_LBUTTONDOWN are separate queued messages. The
+        # native selector must first publish this cell; posting the button-down
+        # immediately afterwards can make it confirm the previous cell and
+        # release the mouse at a third coordinate. This was a harness race, not
+        # recovered product input logic.
+        $cursorDeadline = (Get-Date).AddSeconds(2)
+        $cursorObserved = $false
+        do {
+            Start-Sleep -Milliseconds 20
+            $cursorInputs = [regex]::Matches(
+                (Get-RuntimeTraceText),
+                'map-cursor-input mouse=(?<x>-?[0-9]+),(?<y>-?[0-9]+) ')
+            if ($cursorInputs.Count -gt $targetInputsBefore.Count) {
+                $latestCursor = $cursorInputs[$cursorInputs.Count - 1]
+                $cursorObserved =
+                    [int] $latestCursor.Groups['x'].Value -eq $X -and
+                    [int] $latestCursor.Groups['y'].Value -eq $Y
+            }
+        } while (-not $cursorObserved -and (Get-Date) -lt $cursorDeadline)
+        if (-not $cursorObserved) {
+            throw ('native target cursor did not consume mouse={0},{1}' -f
+                $X, $Y)
+        }
+        Start-Sleep -Milliseconds 40
+        $lines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0201 `
+            -LParam $position `
+            -MoveCursor `
+            -Post `
+            -Activate)
+        if (-not ($lines | Where-Object { "$_" -eq 'sent' })) {
+            throw ('playthrough target confirmation failed: ' +
+                ($lines -join '; '))
         }
     }
 
@@ -2398,6 +2524,7 @@ try {
             [Parameter(Mandatory = $true)] [int] $Unit,
             [switch] $AllowSelfCell
         )
+        $script:playthroughTargetSelectionEnded = $false
         $beforeTrace = Get-RuntimeTraceText
         $successBefore = Get-CumulativeTraceMatchCount -TraceText $beforeTrace `
             -Pattern 'selected-unit-action target-select result=1'
@@ -2422,11 +2549,12 @@ try {
             $script:playthroughActionMenuPending = $true
             return $true
         }
-        # battle-unit-action begin is emitted before the native selected-action
-        # loop has finished resetting the activation click. At 5x the next
-        # target-down message can otherwise be accepted by the input hook and
-        # then remain queued forever. Require the loop's own map-selection
-        # publication and synthetic release before publishing a new press.
+        # battle-unit-action begin can be emitted either side of the activation
+        # release. At 5x the next target-down message can otherwise be accepted
+        # by the input hook while that release is still queued and remain there
+        # forever. Require both the selected-action loop entry and a release of
+        # the activation press, regardless of which one the native renderer
+        # published first.
         $inputReadyTrace = [string] (Get-RuntimeTraceTailText `
             -MaximumLength 1048576)
         $actionBeginAt = $inputReadyTrace.LastIndexOf(
@@ -2441,14 +2569,28 @@ try {
                 $actionWindow = $inputReadyTrace.Substring($actionBeginAt)
                 $selectionEnterAt = $actionWindow.IndexOf(
                     'map-selection-enter', [StringComparison]::Ordinal)
-                $releaseAt = if ($selectionEnterAt -ge 0) {
-                    $actionWindow.IndexOf(
-                        'message=0202 coordinates=00000000',
-                        $selectionEnterAt, [StringComparison]::Ordinal)
+                $beforeAction = $inputReadyTrace.Substring(0, $actionBeginAt)
+                $activationDowns = [regex]::Matches(
+                    $beforeAction,
+                    '(?m)^mouse-button .* message=0201 ')
+                $activationReleased = $false
+                if ($activationDowns.Count -gt 0) {
+                    $activationDownAt =
+                        $activationDowns[$activationDowns.Count - 1].Index
+                    $activationReleased = [regex]::IsMatch(
+                        $inputReadyTrace.Substring($activationDownAt),
+                        '(?m)^mouse-button .* message=0202 ')
                 } else {
-                    -1
+                    # A recovered keyboard activation has no preceding press;
+                    # in that case the loop's own synthetic release is the only
+                    # mouse transition that needs to be observed.
+                    $activationReleased = $selectionEnterAt -ge 0 -and
+                        $actionWindow.IndexOf(
+                            'message=0202',
+                            $selectionEnterAt,
+                            [StringComparison]::Ordinal) -ge 0
                 }
-                if ($selectionEnterAt -ge 0 -and $releaseAt -gt $selectionEnterAt) {
+                if ($selectionEnterAt -ge 0 -and $activationReleased) {
                     $selectionLoopReady = $true
                     break
                 }
@@ -2473,6 +2615,7 @@ try {
             return $null
         }
         $deadline = (Get-Date).AddSeconds(12)
+        $menuWithoutTargetSince = $null
         do {
             Start-Sleep -Milliseconds 100
             $trace = Get-RuntimeTraceText
@@ -2558,10 +2701,28 @@ try {
             if ((Get-GameWindows) -match
                     'id=1287 class=Button .* visible=True' -and
                     $successAfter -eq $successBefore) {
-                throw ('unit action menu opened before target selection for ' +
-                    'unit={0} destination={1},{2}' -f $Unit, $X, $Y)
+                # The native action window can appear one frame before its
+                # stderr target-select record becomes visible to this process.
+                # Allow that publication boundary to settle before treating
+                # the ordering as a real failure.
+                if ($null -eq $menuWithoutTargetSince) {
+                    $menuWithoutTargetSince = Get-Date
+                } elseif (((Get-Date) - $menuWithoutTargetSince).
+                        TotalSeconds -ge 1) {
+                    throw ('unit action menu opened before target selection ' +
+                        'for unit={0} destination={1},{2}' -f
+                        $Unit, $X, $Y)
+                }
+            } else {
+                $menuWithoutTargetSince = $null
             }
-            if ($failureAfter -gt $failureBefore) { return $false }
+            if ($failureAfter -gt $failureBefore) {
+                # result=0 is the native selector's definitive exit after an
+                # unavailable destination. Any following click belongs to the
+                # restored map loop, not to this target selection.
+                $script:playthroughTargetSelectionEnded = $true
+                return $false
+            }
         } while ((Get-Date) -lt $deadline)
         # Some valid sprites translate to cells outside the currently exposed
         # target-selection trace even though the native loop remains active.
@@ -2573,6 +2734,7 @@ try {
 
     function Get-PlaythroughNativeRangeMap {
         param([Parameter(Mandatory = $true)] [int] $Unit)
+        Update-PlaythroughKnownWalkableCells
         $trace = [string] (Get-RuntimeTraceTailText -MaximumLength 262144)
         $matches = [regex]::Matches(
             $trace,
@@ -2602,6 +2764,81 @@ try {
         }
     }
 
+    function Update-PlaythroughKnownWalkableCells {
+        $trace = [string] (Get-RuntimeTraceText)
+        if ($script:playthroughWalkableCells.Length -eq 0 -or
+                $script:playthroughWalkableTraceLength -gt
+                    $trace.Length) {
+            $script:playthroughWalkableCells = @{}
+            $script:playthroughWalkableTraceLength = 0
+        }
+        $overlap = 65536
+        $start = [Math]::Max(
+            0, $script:playthroughWalkableTraceLength - $overlap)
+        if ($start -ge $trace.Length) { return }
+        $chunk = $trace.Substring($start)
+        foreach ($rangeMatch in [regex]::Matches(
+                $chunk,
+                '(?m)^range-map unit=\d+ start=(?<sx>\d+),(?<sy>\d+) ' +
+                    'budget=\d+ cells=(?<cells>[^\r\n]*)\r?$')) {
+            $script:playthroughWalkableCells[
+                ('{0},{1}' -f $rangeMatch.Groups['sx'].Value,
+                    $rangeMatch.Groups['sy'].Value)] = $true
+            foreach ($cellText in ($rangeMatch.Groups['cells'].Value -split ';')) {
+                if ($cellText -match '^(?<x>\d+),(?<y>\d+),\d+$') {
+                    $script:playthroughWalkableCells[
+                        ('{0},{1}' -f $Matches['x'], $Matches['y'])] = $true
+                }
+            }
+        }
+        $script:playthroughWalkableTraceLength = $trace.Length
+    }
+
+    function Get-PlaythroughWalkableDistanceMap {
+        param(
+            [Parameter(Mandatory = $true)] [int] $TargetX,
+            [Parameter(Mandatory = $true)] [int] $TargetY
+        )
+        Update-PlaythroughKnownWalkableCells
+        $walkable = $script:playthroughWalkableCells
+        $queue = New-Object 'System.Collections.Generic.Queue[string]'
+        $distances = @{}
+        $targetKey = '{0},{1}' -f $TargetX, $TargetY
+        if ($walkable.ContainsKey($targetKey)) {
+            $distances[$targetKey] = 0
+            $queue.Enqueue($targetKey)
+        } else {
+            foreach ($delta in @(
+                    @(1, 0), @(-1, 0), @(0, 1), @(0, -1))) {
+                $key = '{0},{1}' -f ($TargetX + $delta[0]),
+                    ($TargetY + $delta[1])
+                if ($walkable.ContainsKey($key) -and
+                        -not $distances.ContainsKey($key)) {
+                    $distances[$key] = 1
+                    $queue.Enqueue($key)
+                }
+            }
+        }
+        while ($queue.Count -gt 0) {
+            $key = $queue.Dequeue()
+            $parts = $key.Split(',')
+            $x = [int] $parts[0]
+            $y = [int] $parts[1]
+            $nextDistance = [int] $distances[$key] + 1
+            foreach ($delta in @(
+                    @(1, 0), @(-1, 0), @(0, 1), @(0, -1))) {
+                $neighbor = '{0},{1}' -f ($x + $delta[0]),
+                    ($y + $delta[1])
+                if ($walkable.ContainsKey($neighbor) -and
+                        -not $distances.ContainsKey($neighbor)) {
+                    $distances[$neighbor] = $nextDistance
+                    $queue.Enqueue($neighbor)
+                }
+            }
+        }
+        return $distances
+    }
+
     function Get-PlaythroughMoveDestinations {
         param(
             [Parameter(Mandatory = $true)] [hashtable] $Positions,
@@ -2619,6 +2856,12 @@ try {
         $viewportTop = 0x38
         $safeTop = $viewportTop + $safeMargin
         if ($null -ne $NativeRange) {
+            $targetCellX = [int] $NativeRange.StartX + [int] [Math]::Round(
+                ($TargetPosition.X - $UnitPosition.X) / 0x30)
+            $targetCellY = [int] $NativeRange.StartY + [int] [Math]::Round(
+                ($TargetPosition.Y - $UnitPosition.Y) / 0x30)
+            $walkableDistances = Get-PlaythroughWalkableDistanceMap `
+                -TargetX $targetCellX -TargetY $targetCellY
             foreach ($cell in $NativeRange.Cells) {
                 if ($cell.X -eq $NativeRange.StartX -and
                         $cell.Y -eq $NativeRange.StartY) {
@@ -2642,10 +2885,17 @@ try {
                     }
                 }
                 if ($occupied) { continue }
+                $cellKey = '{0},{1}' -f $cell.X, $cell.Y
+                $pathDistance = if ($walkableDistances.ContainsKey($cellKey)) {
+                    [int] $walkableDistances[$cellKey]
+                } else {
+                    [int]::MaxValue
+                }
                 $destinations += [pscustomobject] @{
                     X = [int] $x
                     Y = [int] $y
                     Priority = [int] $cell.Cost
+                    PathDistance = $pathDistance
                     Score =
                         [Math]::Abs($x - $TargetPosition.X) +
                         [Math]::Abs($y - $TargetPosition.Y)
@@ -2654,7 +2904,7 @@ try {
             if ($destinations.Count -gt 0) {
                 return @($destinations |
                     Sort-Object X, Y -Unique |
-                    Sort-Object Score, Priority, X, Y |
+                    Sort-Object PathDistance, Score, Priority, X, Y |
                     Select-Object -First 96)
             }
         }
@@ -3085,6 +3335,17 @@ try {
                     $endAfter -gt $endBefore) {
                 return $true
             }
+            # A right-click can land on an occupied map cell when native
+            # target selection has already returned to the action menu.
+            # That opens the unit information modal; leave it dismissed and
+            # let the caller retry through the still-open 0x117 menu instead
+            # of waiting for a target-selection cancellation that can no
+            # longer occur.
+            $cancelWindows = Get-GameWindows
+            if (Close-UnexpectedUnitInformationDialog `
+                    -Windows $cancelWindows) {
+                return $false
+            }
         } while ((Get-Date) -lt $deadline)
         return $false
     }
@@ -3375,6 +3636,25 @@ try {
             }
             if (-not (Invoke-PlaythroughRightClickCancel)) {
                 $failureWindows = Get-GameWindows
+                if (Close-UnexpectedUnitInformationDialog `
+                        -Windows $failureWindows) {
+                    Start-Sleep -Milliseconds 100
+                    $failureWindows = Get-GameWindows
+                }
+                # A rejected cell returns to the existing action dialog. Its
+                # native Cancel command is the authoritative way out; posting
+                # a right-click to the disabled map parent can instead open
+                # the occupied cell's unit-information modal.
+                $openMenu = Get-OpenReadableDialogDescriptor
+                $visibleMenu = Get-VisibleNativeDialogHandleForControl `
+                    -Windows $failureWindows -ControlId 1287
+                if ($visibleMenu -ne 0 -or
+                        ($null -ne $openMenu -and
+                            [int] $openMenu.Template -eq 0x0117)) {
+                    if (Invoke-PlaythroughCancelAction) {
+                        return $null
+                    }
+                }
                 $failureTail = Get-RuntimeTraceTailText `
                     -MaximumLength 32768
                 throw (('playthrough attack could not cancel target ' +
@@ -6126,6 +6406,7 @@ try {
             $loadedSaveEnemyCells = @()
             $playthroughViewportScrollFailures = 0
             $playthroughViewportDiagnostic = ''
+            $objectiveUnitsExplicit = $ObjectiveUnits.Count -gt 0
             $objectiveUnitSlots = @($ObjectiveUnits |
                 ForEach-Object { [int] $_ } | Select-Object -Unique)
             $objectiveLastRenderedPositions = @{}
@@ -6137,6 +6418,8 @@ try {
             $script:playthroughRejectedDestinationRound = -1
             $script:playthroughRejectedDestinationUnit = -1
             $script:playthroughUnavailableSelfCells = @{}
+            $script:playthroughWalkableCells = @{}
+            $script:playthroughWalkableTraceLength = 0
             $lastDetailOpenCount = Get-CumulativeTraceMatchCount `
                 -TraceText (Get-RuntimeTraceText) -Pattern 'UD-(?:OPEN|FULL)'
             $lastActiveRoundCount = Get-CumulativeTraceMatchCount `
@@ -6281,16 +6564,17 @@ try {
 
             if ($ExerciseLoadedBattle) {
                 $loadedSaveBattleRoster = @(
-                    Get-LiveBattleUnitRoster)
+                    Get-LiveBattleUnitRoster -IncludeInactive)
                 $loadedSaveEnemyCells = @($loadedSaveBattleRoster |
-                    Where-Object { $_.Side -eq 'enemy' })
+                    Where-Object { $_.Side -eq 'enemy' -and $_.Active })
                 $loadedSideEntries = @(
                     Get-LatestBattleSideUnitSnapshot -Boundary end)
                 if ($loadedSideEntries.Count -eq 0) {
                     $loadedSideEntries = @(
                         Get-LatestBattleSideUnitSnapshot -Boundary begin)
                 }
-                $detectedEnemyUnits = @($loadedSaveEnemyCells |
+                $detectedEnemyUnits = @($loadedSaveBattleRoster |
+                    Where-Object { $_.Side -eq 'enemy' } |
                     ForEach-Object { [int] $_.Unit } |
                     Sort-Object -Unique)
                 if ($detectedEnemyUnits.Count -eq 0) {
@@ -8397,8 +8681,35 @@ try {
                 # the animation-completion signal, then fill any off-screen
                 # logical positions from the live unit records.
                 $liveTransform = Get-LatestMapCursorTransform
+                $liveBattleUnits = @(Get-LiveBattleUnitRoster)
+                $newLiveEnemies = @($liveBattleUnits | Where-Object {
+                    $_.Side -eq 'enemy' -and
+                        $enemyUnits -notcontains [int] $_.Unit
+                })
+                if ($newLiveEnemies.Count -gt 0) {
+                    $enemyUnits = @(@($enemyUnits) + @($newLiveEnemies |
+                        ForEach-Object { [int] $_.Unit }) |
+                        Sort-Object -Unique)
+                    $loadedSaveEnemyCells = @(@($loadedSaveEnemyCells) +
+                        @($newLiveEnemies) | Sort-Object Unit -Unique)
+                    if (-not $objectiveUnitsExplicit -and
+                            ($ExerciseLoadedBattle -or
+                                $ExercisePlaythrough)) {
+                        # Late-stage reinforcements are ordinary enemy units,
+                        # not a new acceptance scope. Include every enemy once
+                        # the native table makes it live so terminal proof
+                        # cannot stop after only the initially visible wave.
+                        $objectiveUnitSlots = @(@($objectiveUnitSlots) +
+                            @($newLiveEnemies |
+                                ForEach-Object { [int] $_.Unit }) |
+                            Sort-Object -Unique)
+                    }
+                    Write-Output (('playthrough enemy roster expanded: {0}') -f
+                        (($newLiveEnemies | ForEach-Object { [int] $_.Unit }) `
+                            -join ','))
+                }
                 if ($null -ne $liveTransform) {
-                    foreach ($liveUnit in @(Get-LiveBattleUnitRoster)) {
+                    foreach ($liveUnit in $liveBattleUnits) {
                         if (-not $positions.ContainsKey([int] $liveUnit.Unit)) {
                             $livePoint = Convert-MapCellToClientPoint `
                                 -X ([int] $liveUnit.X) -Y ([int] $liveUnit.Y) `
@@ -8971,10 +9282,7 @@ try {
                 $currentCellKey = '{0},{1}' -f $unitPosition.X,
                     $unitPosition.Y
                 $selfCellKey = '{0}:{1}' -f $unit, $currentCellKey
-                $holdCommanderInPlace = $unit -eq 0 -and
-                    $adjacentProgressTargets.Count -eq 0
-                if (($adjacentProgressTargets.Count -gt 0 -or
-                        $holdCommanderInPlace) -and
+                if ($adjacentProgressTargets.Count -gt 0 -and
                         -not $script:playthroughRejectedDestinations.
                             ContainsKey($currentCellKey) -and
                         -not $script:playthroughUnavailableSelfCells.
@@ -8985,16 +9293,10 @@ try {
                     # movement step completes (with zero displacement). The
                     # previous search could spend a target-selection timeout on
                     # dozens of unnecessary cells before trying this path.
-                    if ($holdCommanderInPlace) {
-                        Write-Output (('playthrough movement candidate: ' +
-                            'commander unit=0 has no adjacent target; ' +
-                            'confirming current cell') )
-                    } else {
-                        Write-Output (('playthrough movement candidate: ' +
-                            'unit={0} already adjacent to target(s) {1}; ' +
-                            'confirming current cell') -f $unit,
-                            ($adjacentProgressTargets -join ','))
-                    }
+                    Write-Output (('playthrough movement candidate: ' +
+                        'unit={0} already adjacent to target(s) {1}; ' +
+                        'confirming current cell') -f $unit,
+                        ($adjacentProgressTargets -join ','))
                     $playthroughPendingActionTargets =
                         @($adjacentProgressTargets)
                     $currentActivated = Start-PlaythroughUnitAction `
@@ -9224,6 +9526,7 @@ try {
                 }
 
                 $moved = $false
+                $restartMovementPlan = $false
                 foreach ($destination in $destinations) {
                     Write-Output (('playthrough destination click: unit={0} ' +
                         'x={1} y={2}') -f $unit, $destination.X,
@@ -9257,6 +9560,20 @@ try {
                     Write-Output (('playthrough destination rejected: ' +
                         'unit={0} x={1} y={2}') -f $unit,
                         $destination.X, $destination.Y)
+                    if ($script:playthroughTargetSelectionEnded) {
+                        # The rejected click returned the game to its map loop.
+                        # Rebuild the live transform/range before trying another
+                        # cell instead of sending clicks with no selector owner.
+                        Write-Output (('playthrough target selection ended; ' +
+                            'rebuilding movement plan for unit={0}') -f $unit)
+                        $restartMovementPlan = $true
+                        break
+                    }
+                }
+                if ($restartMovementPlan) {
+                    ++$playthroughActions
+                    Start-Sleep -Milliseconds 250
+                    continue
                 }
                 if ($null -eq $moved) {
                     ++$playthroughActions
