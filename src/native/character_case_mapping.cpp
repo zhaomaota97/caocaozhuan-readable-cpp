@@ -2,6 +2,7 @@
 
 #include <caocao/native/ansi_character_type.hpp>
 #include <caocao/native/ansi_string_case_mapping.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
 #include <cstdint>
@@ -10,6 +11,10 @@ namespace caocao::native {
 namespace {
 
 CharacterCaseMappingState state = {nullptr, 0, nullptr};
+
+constexpr std::uintptr_t kNativeLocale = 0x004BCCC0U;
+constexpr std::uintptr_t kNativeCodePageVersion = 0x0049179CU;
+constexpr std::uintptr_t kNativeAnsiFlags = 0x00491590U;
 
 std::uint16_t __cdecl lookup_default_flags(
     std::uint32_t index) noexcept {
@@ -61,7 +66,28 @@ CharacterCaseMappingState& character_case_mapping_state() noexcept {
 }
 
 void reset_character_case_mapping_state() noexcept {
-  state = {nullptr, 0, nullptr};
+  if (!native_image_is_mapped()) state = {nullptr, 0, nullptr};
+}
+
+void*& character_case_mapping_locale() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeLocale);
+  }
+  return state.locale;
+}
+
+std::int32_t& character_case_mapping_code_page_version() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::int32_t*>(kNativeCodePageVersion);
+  }
+  return state.code_page_version;
+}
+
+const std::uint16_t*& character_case_mapping_ansi_flags() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<const std::uint16_t**>(kNativeAnsiFlags);
+  }
+  return state.ansi_character_flags;
 }
 
 CharacterCaseMappingDependencies&
@@ -76,16 +102,17 @@ void reset_character_case_mapping_dependencies() noexcept {
 std::uint32_t __cdecl lookup_ansi_character_flags(
     std::uint32_t character, std::uint32_t flags) noexcept {
   auto& hooks = dependencies;
+  auto* const ansi_flags = character_case_mapping_ansi_flags();
   if (character + 1U <= 0x100U) {
-    if (state.ansi_character_flags == nullptr) return 0U;
+    if (ansi_flags == nullptr) return 0U;
     return static_cast<std::uint32_t>(
-        state.ansi_character_flags[character]) & flags;
+        ansi_flags[character]) & flags;
   }
 
   const auto high_byte = (character >> 8) & 0xFFU;
-  const auto high_flags = state.ansi_character_flags == nullptr
+  const auto high_flags = ansi_flags == nullptr
       ? static_cast<std::uint16_t>(0U)
-      : state.ansi_character_flags[high_byte];
+      : ansi_flags[high_byte];
   std::array<char, 3> input{};
   std::int32_t input_length = 1;
   if ((high_flags & 0x8000U) != 0U) {
@@ -107,7 +134,8 @@ std::uint32_t __cdecl lookup_ansi_character_flags(
 
 std::uint32_t __cdecl lowercase_narrow_character(
     std::uint32_t character) noexcept {
-  if (state.locale == nullptr) {
+  auto* const locale = character_case_mapping_locale();
+  if (locale == nullptr) {
     const auto signed_character = static_cast<std::int32_t>(character);
     if (signed_character >= 0x41 && signed_character <= 0x5A) {
       return character + 0x20U;
@@ -117,7 +145,7 @@ std::uint32_t __cdecl lowercase_narrow_character(
 
   auto& hooks = dependencies;
   if (static_cast<std::int32_t>(character) < 0x100) {
-    const auto classification = state.code_page_version <= 1
+    const auto classification = character_case_mapping_code_page_version() <= 1
         ? static_cast<std::uint32_t>(hooks.lookup_flags(character) & 1U)
         : hooks.classify_character(character, 1U);
     if (classification == 0U) return character;
@@ -136,7 +164,7 @@ std::uint32_t __cdecl lowercase_narrow_character(
 
   std::uint32_t mapped = 0U;
   const auto mapped_length = hooks.map_case(
-      state.locale, 0x100U, input.data(), input_length, &mapped, 3U, 0U, 1U);
+      locale, 0x100U, input.data(), input_length, &mapped, 3U, 0U, 1U);
   if (mapped_length == 0) return character;
   if (mapped_length == 1) return mapped & 0xFFU;
   return ((mapped >> 8) & 0xFFU) << 8 | (mapped & 0xFFU);

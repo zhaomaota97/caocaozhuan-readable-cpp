@@ -33,6 +33,9 @@ struct CharacterCaseMappingDependencies {
 
 CharacterCaseMappingState& character_case_mapping_state() noexcept;
 void reset_character_case_mapping_state() noexcept;
+void*& character_case_mapping_locale() noexcept;
+std::int32_t& character_case_mapping_code_page_version() noexcept;
+const std::uint16_t*& character_case_mapping_ansi_flags() noexcept;
 CharacterCaseMappingDependencies& character_case_mapping_dependencies() noexcept;
 void reset_character_case_mapping_dependencies() noexcept;
 

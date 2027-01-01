@@ -96,7 +96,7 @@ std::int32_t __cdecl map_ansi_character_type(
     if (effective_locale == 0U) {
       effective_locale = static_cast<LCID>(
           reinterpret_cast<std::uintptr_t>(
-              character_case_mapping_state().locale));
+              character_case_mapping_locale()));
     }
     return hooks.lookup_ansi(
         static_cast<std::uint32_t>(effective_locale), character_type,
