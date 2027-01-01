@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
+#include <caocao/native/autodll_thread_cleanup.hpp>
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_crt_init.hpp>
 #include <caocao/native/koeicda_dll_main_crt_startup.hpp>
@@ -201,6 +202,7 @@ bool verify_autodll_state() {
   store_value<std::uint32_t>(kSupportBase + 0x9068U, 0x55U);
   reset_autodll_runtime_dependencies();
   reset_autodll_lock_dependencies();
+  reset_autodll_thread_cleanup_dependencies();
   reset_autodll_crt_startup_dependencies();
 
   if (resolve_autodll_new_handler_mode(
@@ -239,7 +241,24 @@ int main() {
   caocao::native::reset_koeicda_dll_main_crt_startup_dependencies();
   caocao::native::reset_autodll_runtime_dependencies();
   caocao::native::reset_autodll_lock_dependencies();
+  caocao::native::reset_autodll_thread_cleanup_dependencies();
   caocao::native::reset_autodll_crt_startup_dependencies();
+  if (caocao::native::autodll_crt_startup_dependencies().state.thread_slot !=
+          caocao::native::autodll_fls_index_fallback_storage() ||
+      caocao::native::autodll_thread_cleanup_dependencies().fls_index !=
+          caocao::native::autodll_fls_index_fallback_storage()) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL FLS fallback storage is not shared\n";
+    return 1;
+  }
+  *caocao::native::autodll_thread_cleanup_dependencies().fls_index = 0x33;
+  if (caocao::native::resolve_autodll_lock_fls_index(
+          caocao::native::autodll_crt_startup_dependencies()
+              .state.thread_slot) != 0x33) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL FLS fallback read/write mismatch\n";
+    return 1;
+  }
   ::VirtualFree(support, 0, MEM_RELEASE);
 
   if (!koeicda_ok || !autodll_ok) {

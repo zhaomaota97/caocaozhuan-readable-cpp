@@ -164,6 +164,10 @@ void reset_autodll_lock_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
+std::int32_t* autodll_fls_index_fallback_storage() noexcept {
+  return &default_fls_index;
+}
+
 std::int32_t& resolve_autodll_lock_fls_index(
     std::int32_t* configured) noexcept {
   return fls_index_value(configured);

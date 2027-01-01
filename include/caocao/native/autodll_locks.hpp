@@ -76,6 +76,7 @@ struct AutoDllLockDependencies {
 
 AutoDllLockDependencies& autodll_lock_dependencies() noexcept;
 void reset_autodll_lock_dependencies() noexcept;
+std::int32_t* autodll_fls_index_fallback_storage() noexcept;
 std::int32_t& resolve_autodll_lock_fls_index(
     std::int32_t* configured) noexcept;
 
