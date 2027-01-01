@@ -188,19 +188,18 @@ void release_heap_region_pointer(void* metadata) noexcept {
 }
 
 void ensure_static_metadata() noexcept {
-  static const bool initialized = [] {
-    auto& storage = static_metadata_storage();
-    store_u32(storage.data(), 0x00, kStaticMetadataAddress);
-    store_u32(storage.data(), 0x04, kStaticMetadataAddress);
-    store_u32(storage.data(), 0x08, kStaticMetadataAddress + 0x18);
-    store_u32(storage.data(), 0x0c, kStaticMetadataAddress + 0x98);
-    store_u32(storage.data(), 0x10, kUninitializedRegion);
-    current_metadata_storage() = kStaticMetadataAddress;
-    reclaim_count_storage() = 0;
-    retry_flag_storage() = 0;
-    return true;
-  }();
-  (void)initialized;
+  auto& storage = static_metadata_storage();
+  static const void* initialized_storage = nullptr;
+  if (initialized_storage == storage.data()) return;
+  store_u32(storage.data(), 0x00, kStaticMetadataAddress);
+  store_u32(storage.data(), 0x04, kStaticMetadataAddress);
+  store_u32(storage.data(), 0x08, kStaticMetadataAddress + 0x18);
+  store_u32(storage.data(), 0x0c, kStaticMetadataAddress + 0x98);
+  store_u32(storage.data(), 0x10, kUninitializedRegion);
+  current_metadata_storage() = kStaticMetadataAddress;
+  reclaim_count_storage() = 0;
+  retry_flag_storage() = 0;
+  initialized_storage = storage.data();
 }
 
 void release_dynamic_metadata(void* metadata) noexcept {
