@@ -1,5 +1,8 @@
 #include <caocao/native/lzss.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
+#include <array>
 #include <cstring>
 
 namespace caocao::native {
@@ -7,8 +10,67 @@ namespace {
 
 constexpr std::uint32_t kEndOfInput = 0xFFFFFFFFU;
 constexpr char kFileOpenError[] = "File%sOpenErr";
+constexpr std::uintptr_t kNativeBitCache = 0x00497AE4U;
+constexpr std::uintptr_t kNativeBitCount = 0x00497AE8U;
+constexpr std::uintptr_t kNativeCursor = 0x00497AECU;
+constexpr std::uintptr_t kNativeBuffer = 0x00497AF0U;
+constexpr std::uintptr_t kNativeRemaining = 0x00497AF4U;
 
 LzssInputState input_state{};
+
+std::uint8_t& bit_cache() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t*>(kNativeBitCache);
+  }
+  return input_state.bit_cache;
+}
+
+std::uint8_t& bit_count() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t*>(kNativeBitCount);
+  }
+  return input_state.bit_count;
+}
+
+std::uint32_t& remaining_bytes() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeRemaining);
+  }
+  return input_state.remaining;
+}
+
+std::uint8_t* load_pointer(std::uintptr_t address) noexcept {
+  std::uint8_t* value = nullptr;
+  std::memcpy(&value, reinterpret_cast<const void*>(address), sizeof(value));
+  return value;
+}
+
+void store_pointer(std::uintptr_t address, std::uint8_t* value) noexcept {
+  std::memcpy(reinterpret_cast<void*>(address), &value, sizeof(value));
+}
+
+std::uint8_t* input_buffer() noexcept {
+  if (native_image_is_mapped()) {
+    return load_pointer(kNativeBuffer);
+  }
+  return input_state.buffer.data();
+}
+
+std::uint8_t* input_cursor() noexcept {
+  if (native_image_is_mapped()) {
+    return load_pointer(kNativeCursor);
+  }
+  return input_state.buffer.data() + input_state.cursor;
+}
+
+void store_input_cursor(std::uint8_t* cursor) noexcept {
+  if (native_image_is_mapped()) {
+    store_pointer(kNativeCursor, cursor);
+    return;
+  }
+  input_state.cursor = static_cast<std::uint32_t>(
+      cursor - input_state.buffer.data());
+}
 
 bool __fastcall open_resource_failed(
     void*, void*, const char*, std::int32_t) noexcept {
@@ -96,27 +158,25 @@ const LzssInputState& lzss_input_state() noexcept {
 }
 
 void reset_lzss_input_state() noexcept {
-  input_state.buffer.fill(0);
-  input_state.remaining = 0;
-  input_state.cursor = 0;
-  input_state.bit_count = 0;
-  input_state.bit_cache = 0;
+  if (!native_image_is_mapped()) input_state = {};
 }
 
 std::uint32_t read_lzss_byte(void* resource) noexcept {
-  if (input_state.remaining == 0U) {
-    input_state.remaining = get_lzss_read_entry()(
-        resource, nullptr, input_state.buffer.data(),
+  if (remaining_bytes() == 0U) {
+    auto* const buffer = input_buffer();
+    remaining_bytes() = get_lzss_read_entry()(
+        resource, nullptr, buffer,
         static_cast<std::uint32_t>(input_state.buffer.size()));
-    if (static_cast<std::int32_t>(input_state.remaining) < 1) {
+    if (static_cast<std::int32_t>(remaining_bytes()) < 1) {
       return kEndOfInput;
     }
-    input_state.cursor = 0;
+    store_input_cursor(buffer);
   }
 
-  --input_state.remaining;
-  const auto value = input_state.buffer[input_state.cursor];
-  ++input_state.cursor;
+  --remaining_bytes();
+  auto* const cursor = input_cursor();
+  const auto value = *cursor;
+  store_input_cursor(cursor + 1);
   return value;
 }
 
@@ -127,17 +187,16 @@ std::int32_t read_lzss_bits(
     const auto original_count = count;
     --count;
     if (original_count == 0) return static_cast<std::int32_t>(result);
-    if (input_state.bit_count == 0U) {
+    if (bit_count() == 0U) {
       const auto value = read_lzss_byte(resource);
       if (value == kEndOfInput) return -1;
-      input_state.bit_cache = static_cast<std::uint8_t>(value);
-      input_state.bit_count = 8;
+      bit_cache() = static_cast<std::uint8_t>(value);
+      bit_count() = 8;
     }
-    --input_state.bit_count;
+    --bit_count();
     result = result * 2U +
-             ((input_state.bit_cache & 0x80U) != 0U ? 1U : 0U);
-    input_state.bit_cache =
-        static_cast<std::uint8_t>(input_state.bit_cache << 1U);
+             ((bit_cache() & 0x80U) != 0U ? 1U : 0U);
+    bit_cache() = static_cast<std::uint8_t>(bit_cache() << 1U);
   }
 }
 
@@ -208,9 +267,13 @@ bool load_lzss_window(
 std::uint32_t decompress_lzss_resource(
     void* resource, std::int32_t index, std::uint8_t* output) noexcept {
   std::uint8_t header[12]{};
-  input_state.remaining = 0;
-  input_state.bit_count = 0;
-  input_state.bit_cache = 0;
+  std::array<std::uint8_t, 0x400> native_buffer{};
+  if (native_image_is_mapped()) {
+    store_pointer(kNativeBuffer, native_buffer.data());
+  }
+  remaining_bytes() = 0U;
+  bit_count() = 0U;
+  bit_cache() = 0U;
 
   get_lzss_seek_entry()(
       resource, nullptr, index * 0x0C + 0x110, 0);
