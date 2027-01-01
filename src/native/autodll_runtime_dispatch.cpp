@@ -1,11 +1,33 @@
 #include <caocao/native/autodll_runtime_dispatch.hpp>
 
+#include <caocao/native/autodll_runtime_diagnostics.hpp>
+#include <caocao/native/autodll_runtime_doexit.hpp>
+
 #include <cstdint>
 
 namespace caocao::native {
 namespace {
 
-AutoDllRuntimeDispatchDependencies dependencies{};
+std::uint32_t __cdecl default_notify_thread_event(
+    void* payload, std::uint32_t terminate_quickly,
+    std::uint32_t retain_caller) noexcept {
+  do_exit_autodll_runtime(
+      static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(payload)),
+      static_cast<std::int32_t>(terminate_quickly),
+      static_cast<std::int32_t>(retain_caller));
+  return 0U;
+}
+
+std::uint32_t __cdecl default_handle_cxx_exception(
+    std::uint32_t exception_code, void* exception_record) noexcept {
+  return static_cast<std::uint32_t>(
+      filter_autodll_structured_exception(exception_code, exception_record));
+}
+
+AutoDllRuntimeDispatchDependencies dependencies = {
+    &default_notify_thread_event,
+    &default_handle_cxx_exception,
+};
 
 }  // namespace
 
@@ -15,7 +37,8 @@ autodll_runtime_dispatch_dependencies() noexcept {
 }
 
 void reset_autodll_runtime_dispatch_dependencies() noexcept {
-  dependencies = {};
+  dependencies = {&default_notify_thread_event,
+                  &default_handle_cxx_exception};
 }
 
 std::uint32_t __cdecl notify_autodll_thread_with_payload(

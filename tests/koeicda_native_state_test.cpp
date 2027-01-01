@@ -13,6 +13,7 @@
 #include <caocao/native/autodll_runtime_banner.hpp>
 #include <caocao/native/autodll_runtime_allocator.hpp>
 #include <caocao/native/autodll_runtime_diagnostics.hpp>
+#include <caocao/native/autodll_runtime_dispatch.hpp>
 #include <caocao/native/autodll_runtime_heap.hpp>
 #include <caocao/native/autodll_runtime_queries.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
@@ -1070,6 +1071,33 @@ int main() {
   reset_autodll_autosave_hook_dependencies();
   reset_autodll_hook_worker_dependencies();
   reset_autodll_process_notification_dependencies();
+  reset_autodll_runtime_dispatch_dependencies();
+  auto& autodll_dispatch = autodll_runtime_dispatch_dependencies();
+  if (autodll_dispatch.notify_thread_event == nullptr ||
+      autodll_dispatch.handle_cxx_exception == nullptr) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL runtime dispatch defaults are missing\n";
+    return 1;
+  }
+  reset_autodll_onexit_dependencies();
+  reset_autodll_runtime_doexit_dependencies();
+  auto& autodll_default_exit = autodll_runtime_doexit_dependencies();
+  autodll_default_exit.lock = &ignore_lock;
+  autodll_default_exit.unlock = &ignore_lock;
+  autodll_default_exit.run_callback_table = &ignore_callback_table;
+  autodll_default_exit.exit_process = &ignore_exit_process;
+  autodll_default_exit.terminate_current_process =
+      &ignore_terminate_process;
+  std::array<AutoDllExitHandlerEntry, 1> autodll_empty_onexit{nullptr};
+  autodll_onexit_allocation_fallback() = autodll_empty_onexit.data();
+  autodll_onexit_cursor_fallback() = autodll_empty_onexit.data() + 1U;
+  if (notify_autodll_empty_thread() != 0U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL empty-thread dispatch did not use runtime exit\n";
+    return 1;
+  }
+  reset_autodll_runtime_dispatch_dependencies();
+  reset_autodll_runtime_doexit_dependencies();
   reset_autodll_onexit_dependencies();
   reset_autodll_runtime_doexit_dependencies();
   std::array<AutoDllExitHandlerEntry, 2> autodll_onexit_table{
