@@ -96,14 +96,22 @@ AutoDllRuntimeDoexitDependencies make_default_dependencies() noexcept {
       &default_run_callback_table,
       &default_unlock,
       &exit_autodll_process_through_runtime,
-      address_handler(autodll_native_address(0x1000901CU)),
-      address_handler(autodll_native_address(0x10009020U)),
-      address_handler(autodll_native_address(0x10009024U)),
-      address_handler(autodll_native_address(0x10009028U)),
+      nullptr,
+      nullptr,
+      nullptr,
+      nullptr,
   };
 }
 
 AutoDllRuntimeDoexitDependencies dependencies = make_default_dependencies();
+
+AutoDllExitHandlerEntry* table_entry(
+    AutoDllExitHandlerEntry* configured, std::uintptr_t preferred) noexcept {
+  if (configured == nullptr && native_image_is_mapped()) {
+    return address_handler(autodll_native_address(preferred));
+  }
+  return configured;
+}
 
 }  // namespace
 
@@ -139,10 +147,14 @@ void __cdecl do_exit_autodll_runtime(
       if (cursor < begin) break;
       if (*cursor != nullptr) (*cursor)();
     }
-    hooks.run_callback_table(hooks.first_table_begin, hooks.first_table_end);
+    hooks.run_callback_table(
+        table_entry(hooks.first_table_begin, 0x1000901CU),
+        table_entry(hooks.first_table_end, 0x10009020U));
   }
 
-  hooks.run_callback_table(hooks.second_table_begin, hooks.second_table_end);
+  hooks.run_callback_table(
+      table_entry(hooks.second_table_begin, 0x10009024U),
+      table_entry(hooks.second_table_end, 0x10009028U));
 
   if (retain_caller != 0) {
     hooks.unlock(8);

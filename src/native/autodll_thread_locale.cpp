@@ -21,13 +21,11 @@ struct DefaultLocaleStateInitializer {
 DefaultLocaleStateInitializer default_locale_state_initializer{};
 
 AutoDllThreadLocaleDependencies make_default_dependencies() noexcept {
-  auto* const static_locale = reinterpret_cast<AutoDllLocaleInfo*>(
-      autodll_native_address(kStaticLocaleInformationPreferredAddress));
   return {
       &get_or_create_autodll_thread_record,
       &release_autodll_locale_information,
-      &default_locale_storage,
-      static_locale,
+      nullptr,
+      nullptr,
   };
 }
 
@@ -61,12 +59,22 @@ void increment_locale_references(AutoDllLocaleInfo* locale) noexcept {
 
 AutoDllLocaleInfo* default_locale_information(
     const AutoDllThreadLocaleDependencies& hooks) noexcept {
-  if (hooks.default_locale_information == &default_locale_storage &&
+  if (hooks.default_locale_information == nullptr &&
       native_image_is_mapped()) {
     return *reinterpret_cast<AutoDllLocaleInfo**>(autodll_native_address(
         kDefaultLocaleInformationPreferredAddress));
   }
   return hooks.default_locale_information;
+}
+
+AutoDllLocaleInfo* static_locale_information(
+    const AutoDllThreadLocaleDependencies& hooks) noexcept {
+  if (hooks.static_locale_information == nullptr &&
+      native_image_is_mapped()) {
+    return reinterpret_cast<AutoDllLocaleInfo*>(autodll_native_address(
+        kStaticLocaleInformationPreferredAddress));
+  }
+  return hooks.static_locale_information;
 }
 
 }  // namespace
@@ -94,7 +102,7 @@ AutoDllLocaleInfo* __cdecl restore_autodll_thread_locale() noexcept {
   increment_locale_references(replacement);
 
   if (old_locale != nullptr && old_locale->reference_count == 0U &&
-      old_locale != dependencies.static_locale_information) {
+      old_locale != static_locale_information(dependencies)) {
     dependencies.release_locale(old_locale);
   }
   return record->locale_information;

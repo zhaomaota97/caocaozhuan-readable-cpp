@@ -44,11 +44,20 @@ AutoDllThreadRecordDependencies make_default_dependencies() noexcept {
       reinterpret_cast<AutoDllThreadTlsSetEntry>(&::TlsSetValue),
       reinterpret_cast<AutoDllGetCurrentThreadIdEntry>(&::GetCurrentThreadId),
       reinterpret_cast<AutoDllSetLastErrorEntry>(&::SetLastError),
-      reinterpret_cast<void*>(std::uintptr_t{autodll_native_address(kDefaultExceptionRecordsPreferredAddress)}),
+      nullptr,
   };
 }
 
 AutoDllThreadRecordDependencies dependencies = make_default_dependencies();
+
+void* default_exception_records(
+    const AutoDllThreadRecordDependencies& hooks) noexcept {
+  if (hooks.exception_records == nullptr && native_image_is_mapped()) {
+    return reinterpret_cast<void*>(autodll_native_address(
+        kDefaultExceptionRecordsPreferredAddress));
+  }
+  return hooks.exception_records;
+}
 
 void __cdecl lock_record_reference(int index) noexcept {
   acquire_autodll_lock(static_cast<std::uint32_t>(index));
@@ -59,24 +68,50 @@ void __cdecl unlock_record_reference(int index) noexcept {
 }
 
 AutoDllThreadRecordReleaseDependencies make_default_release_dependencies() noexcept {
-  auto* const static_locale = reinterpret_cast<AutoDllLocaleInfo*>(
-      autodll_native_address(kStaticLocaleInformationPreferredAddress));
   return {
       &free_autodll_block,
       &lock_record_reference,
       &unlock_record_reference,
       &release_autodll_locale_information,
-      reinterpret_cast<void*>(
-          autodll_native_address(kDefaultExceptionRecordsPreferredAddress)),
-      reinterpret_cast<std::uint32_t*>(
-          autodll_native_address(kStaticTemporaryReferencePreferredAddress)),
-      &default_locale_storage,
-      static_locale,
+      nullptr,
+      nullptr,
+      nullptr,
+      nullptr,
   };
 }
 
 AutoDllThreadRecordReleaseDependencies release_dependencies =
     make_default_release_dependencies();
+
+void* default_initializer_address(
+    const AutoDllThreadRecordReleaseDependencies& hooks) noexcept {
+  if (hooks.default_initializer_address == nullptr &&
+      native_image_is_mapped()) {
+    return reinterpret_cast<void*>(autodll_native_address(
+        kDefaultExceptionRecordsPreferredAddress));
+  }
+  return hooks.default_initializer_address;
+}
+
+std::uint32_t* static_temporary_reference(
+    const AutoDllThreadRecordReleaseDependencies& hooks) noexcept {
+  if (hooks.static_temporary_reference == nullptr &&
+      native_image_is_mapped()) {
+    return reinterpret_cast<std::uint32_t*>(autodll_native_address(
+        kStaticTemporaryReferencePreferredAddress));
+  }
+  return hooks.static_temporary_reference;
+}
+
+AutoDllLocaleInfo* static_locale_information(
+    const AutoDllThreadRecordReleaseDependencies& hooks) noexcept {
+  if (hooks.static_locale_information == nullptr &&
+      native_image_is_mapped()) {
+    return reinterpret_cast<AutoDllLocaleInfo*>(autodll_native_address(
+        kStaticLocaleInformationPreferredAddress));
+  }
+  return hooks.static_locale_information;
+}
 
 void release_optional(void* pointer) noexcept {
   if (pointer != nullptr) release_dependencies.free_memory(pointer);
@@ -90,7 +125,7 @@ void release_temporary_reference(AutoDllThreadRecord* record) noexcept {
   auto* reference = record->temporary_reference;
   if (reference == nullptr) return;
   if (--*reference != 0U) return;
-  if (reference == release_dependencies.static_temporary_reference) return;
+  if (reference == static_temporary_reference(release_dependencies)) return;
   release_dependencies.free_memory(reference);
 }
 
@@ -106,14 +141,13 @@ void release_locale_reference(AutoDllThreadRecord* record) noexcept {
   --locale->time_reference->reference_marker;
 
   const auto* const default_locale =
-      release_dependencies.default_locale_information ==
-                  &default_locale_storage &&
+      release_dependencies.default_locale_information == nullptr &&
               native_image_is_mapped()
           ? *reinterpret_cast<AutoDllLocaleInfo**>(autodll_native_address(
                 kDefaultLocaleInformationPreferredAddress))
           : release_dependencies.default_locale_information;
   if (locale == default_locale) return;
-  if (locale == release_dependencies.static_locale_information) return;
+  if (locale == static_locale_information(release_dependencies)) return;
   if (locale->reference_count != 0U) return;
   release_dependencies.release_locale_information(locale);
 }
@@ -158,7 +192,7 @@ AutoDllThreadRecord* __cdecl get_or_create_autodll_thread_record() noexcept {
         hooks.set_tls_value(index, record) == 0U) {
       hooks.report_runtime_error(kNotEnoughThreadData);
     } else {
-      record->exception_records = hooks.exception_records;
+      record->exception_records = default_exception_records(hooks);
       record->random_seed = 1U;
       record->thread_handle |= 0xFFFFFFFFU;
       record->thread_id = hooks.get_current_thread_id();
@@ -179,7 +213,7 @@ void __stdcall release_autodll_thread_record(AutoDllThreadRecord* record) noexce
   release_optional(record->owned_44);
   release_optional(record->owned_48);
   if (record->exception_records !=
-      release_dependencies.default_initializer_address) {
+      default_initializer_address(release_dependencies)) {
     release_dependencies.free_memory(record->exception_records);
   }
 
