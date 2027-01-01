@@ -10,6 +10,11 @@
 #include <cstdlib>
 #include <cstring>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 namespace caocao::native {
 namespace {
 
@@ -82,6 +87,14 @@ std::uint32_t expected_cookie_value(AutoDllRuntimeQueryState* state) noexcept {
                           autodll_native_address(kNativeExpectedCookiePreferredAddress));
 }
 
+std::uint32_t& expected_cookie_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(
+        autodll_native_address(kNativeExpectedCookiePreferredAddress));
+  }
+  return default_state.expected_cookie;
+}
+
 std::uint32_t object_vtable_value(std::uint32_t configured) noexcept {
   if (configured == 0U) {
     return static_cast<std::uint32_t>(
@@ -127,6 +140,29 @@ void reset_autodll_runtime_query_dependencies() noexcept {
       &default_cookie_failure_reporter,
       0,
   };
+}
+
+std::uint32_t& autodll_expected_cookie_fallback() noexcept {
+  return default_state.expected_cookie;
+}
+
+std::uint32_t __cdecl initialize_autodll_security_cookie() noexcept {
+  auto& cookie = expected_cookie_storage();
+  if (cookie != 0U && cookie != 0xBB40E64EU) return 0U;
+
+  FILETIME system_time{};
+  ::GetSystemTimeAsFileTime(&system_time);
+  std::uint32_t value = system_time.dwLowDateTime ^ system_time.dwHighDateTime;
+  value ^= ::GetCurrentThreadId();
+  value ^= ::GetCurrentProcessId();
+  LARGE_INTEGER counter{};
+  ::QueryPerformanceCounter(&counter);
+  value ^= static_cast<std::uint32_t>(counter.LowPart);
+  value ^= static_cast<std::uint32_t>(counter.HighPart);
+  value ^= ::GetTickCount();
+  if (value == 0U) value = 0xBB40E64EU;
+  cookie = value;
+  return 0U;
 }
 
 std::uint32_t __cdecl select_autodll_startup_mode() noexcept {

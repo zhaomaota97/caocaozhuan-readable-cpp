@@ -32,6 +32,8 @@ struct AutoDllRuntimeQueryDependencies {
 
 AutoDllRuntimeQueryDependencies& autodll_runtime_query_dependencies() noexcept;
 void reset_autodll_runtime_query_dependencies() noexcept;
+std::uint32_t& autodll_expected_cookie_fallback() noexcept;
+std::uint32_t __cdecl initialize_autodll_security_cookie() noexcept;
 
 std::uint32_t __cdecl select_autodll_startup_mode() noexcept;
 void __cdecl initialize_autodll_object(void* object) noexcept;

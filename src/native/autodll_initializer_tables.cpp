@@ -1,7 +1,9 @@
 #include <caocao/native/autodll_initializer_tables.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
+#include <caocao/native/autodll_onexit.hpp>
 #include <caocao/native/autodll_runtime_queries.hpp>
+#include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 namespace caocao::native {
@@ -11,7 +13,16 @@ constexpr std::uint32_t kExceptionStatusToken = 0x1000224AU;
 constexpr std::uintptr_t kNativeArgumentInitializerPreferredAddress = 0x1000A950U;
 constexpr std::uintptr_t kNativeFirstInitializersPreferredAddress = 0x1000900CU;
 constexpr std::uintptr_t kNativeSecondInitializersPreferredAddress = 0x10009000U;
-AutoDllInitializerTableState default_state{};
+AutoDllInitializerTableState make_default_state() noexcept {
+  return {
+      nullptr,
+      {&initialize_autodll_onexit_table,
+       &initialize_autodll_character_state, nullptr},
+      {&initialize_autodll_security_cookie, nullptr},
+  };
+}
+
+AutoDllInitializerTableState default_state = make_default_state();
 
 std::uint32_t __cdecl default_convert_exception_status(
     std::uint32_t exception_code) noexcept {
@@ -58,7 +69,7 @@ autodll_initializer_table_dependencies() noexcept {
 }
 
 void reset_autodll_initializer_table_dependencies() noexcept {
-  default_state = AutoDllInitializerTableState{};
+  default_state = make_default_state();
   dependencies = {&default_state, &default_convert_exception_status};
 }
 

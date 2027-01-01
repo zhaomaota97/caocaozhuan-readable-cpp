@@ -3,6 +3,7 @@
 
 #include <caocao/native/autodll_realloc.hpp>
 #include <caocao/native/autodll_runtime_heap.hpp>
+#include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <algorithm>
@@ -59,6 +60,17 @@ void*& autodll_onexit_cursor_fallback() noexcept {
 
 void*& autodll_onexit_allocation_fallback() noexcept {
   return default_state.allocation;
+}
+
+std::uint32_t __cdecl initialize_autodll_onexit_table() noexcept {
+  auto& hooks = dependencies;
+  auto& state = *hooks.state;
+  void* allocation = allocate_autodll_with_new_handler(0x80U);
+  if (allocation == nullptr) return 0x18U;
+  *static_cast<std::uint32_t*>(allocation) = 0U;
+  allocation_value(&state) = allocation;
+  cursor_value(&state) = allocation;
+  return 0U;
 }
 
 std::uint32_t __cdecl append_autodll_onexit_handler(

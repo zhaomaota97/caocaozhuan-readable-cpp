@@ -25,6 +25,10 @@ void reset_autodll_onexit_dependencies() noexcept;
 void*& autodll_onexit_cursor_fallback() noexcept;
 void*& autodll_onexit_allocation_fallback() noexcept;
 
+// Native entry 0x10002A45: allocate the initial 0x80-byte exit-handler
+// table, zero its first word, and publish allocation and cursor globals.
+std::uint32_t __cdecl initialize_autodll_onexit_table() noexcept;
+
 // Native entry 0x100029C5. Append one four-byte exit handler. When the current
 // table has no room, grow by the smaller of its present size and 0x800 bytes,
 // then retry with sixteen extra bytes if that reallocation fails. A successful

@@ -5,6 +5,7 @@
 #include <caocao/native/autodll_code_page.hpp>
 #include <caocao/native/autodll_environment.hpp>
 #include <caocao/native/autodll_hook_worker.hpp>
+#include <caocao/native/autodll_initializer_tables.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_locale.hpp>
 #include <caocao/native/autodll_onexit.hpp>
@@ -685,6 +686,59 @@ int main() {
     std::cerr << "AutoDLL runtime initialized state was not shared\n";
     return 1;
   }
+  reset_autodll_initializer_table_dependencies();
+  const auto& autodll_default_initializers =
+      *autodll_initializer_table_dependencies().state;
+  if (autodll_default_initializers.first_initializers[0] !=
+          &initialize_autodll_onexit_table ||
+      autodll_default_initializers.first_initializers[1] !=
+          &initialize_autodll_character_state ||
+      autodll_default_initializers.first_initializers[2] != nullptr ||
+      autodll_default_initializers.second_initializers[0] !=
+          &initialize_autodll_security_cookie ||
+      autodll_default_initializers.second_initializers[1] != nullptr) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL default initializer table is incomplete\n";
+    return 1;
+  }
+  reset_autodll_runtime_query_dependencies();
+  if (initialize_autodll_security_cookie() != 0U ||
+      autodll_expected_cookie_fallback() == 0U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL security cookie initializer did not set cookie\n";
+    return 1;
+  }
+  const auto autodll_cookie = autodll_expected_cookie_fallback();
+  (void)initialize_autodll_security_cookie();
+  if (autodll_expected_cookie_fallback() != autodll_cookie) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL security cookie initializer overwrote cookie\n";
+    return 1;
+  }
+  reset_autodll_runtime_dependencies();
+  reset_autodll_runtime_heap_dependencies();
+  reset_autodll_runtime_allocator_dependencies();
+  reset_autodll_onexit_dependencies();
+  autodll_runtime_heap_mode_fallback() = 1U;
+  autodll_runtime_heap_fallback() =
+      reinterpret_cast<void*>(std::uintptr_t{0x1234U});
+  autodll_runtime_allocator_dependencies().heap_allocate =
+      &allocate_autodll_heap_block;
+  autodll_heap_storage.fill(0xA5U);
+  autodll_heap_allocate_count = 0U;
+  if (initialize_autodll_onexit_table() != 0U ||
+      autodll_heap_allocate_count != 1U ||
+      autodll_onexit_allocation_fallback() != autodll_heap_storage.data() ||
+      autodll_onexit_cursor_fallback() != autodll_heap_storage.data() ||
+      *reinterpret_cast<std::uint32_t*>(autodll_heap_storage.data()) != 0U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL onexit table initializer failed\n";
+    return 1;
+  }
+  reset_autodll_onexit_dependencies();
+  reset_autodll_runtime_allocator_dependencies();
+  reset_autodll_runtime_heap_dependencies();
+  reset_autodll_runtime_dependencies();
   reset_autodll_record_arena_dependencies();
   reset_autodll_runtime_heap_dependencies();
   reset_autodll_runtime_allocator_dependencies();
