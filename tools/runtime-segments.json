@@ -62,6 +62,82 @@
       "evidence": "verification/scenario41-round12-movement-cancel-segment.json",
       "budgetSeconds": 45,
       "default": true
+    },
+    {
+      "name": "scenario1-attack-checkpoint-ready",
+      "scenario": 1,
+      "boundary": "loaded-battle-ready",
+      "nativeDirectory": "build-win32/runtime-sandboxes/3fbf42c321bb4638bc3184d912346107/native",
+      "arguments": [
+        "-ExerciseLoadedBattle",
+        "-LoadedCheckpointOnly",
+        "-LoadSlotIndex",
+        "0",
+        "-TimeoutSeconds",
+        "120",
+        "-LoadedCheckpointWaitSeconds",
+        "3"
+      ],
+      "evidence": "verification/scenario1-attack-checkpoint-ready-segment.json",
+      "budgetSeconds": 35,
+      "default": true
+    },
+    {
+      "name": "scenario1-single-attack",
+      "scenario": 1,
+      "boundary": "single-native-attack",
+      "nativeDirectory": "build-win32/runtime-sandboxes/3fbf42c321bb4638bc3184d912346107/native",
+      "arguments": [
+        "-ExerciseLoadedBattle",
+        "-LoadedBattleAttackOnly",
+        "-LoadSlotIndex",
+        "0",
+        "-TimeoutSeconds",
+        "180",
+        "-LoadedBattleReadyTimeoutSeconds",
+        "90"
+      ],
+      "evidence": "verification/scenario1-single-attack-segment.json",
+      "budgetSeconds": 45,
+      "default": true
+    },
+    {
+      "name": "scenario1-movement-cancel",
+      "scenario": 1,
+      "boundary": "movement-commit-and-cancel-restore",
+      "nativeDirectory": "build-win32/runtime-sandboxes/3fbf42c321bb4638bc3184d912346107/native",
+      "arguments": [
+        "-ExerciseLoadedBattle",
+        "-LoadedBattleMovementCancelOnly",
+        "-LoadSlotIndex",
+        "0",
+        "-TimeoutSeconds",
+        "180",
+        "-LoadedBattleReadyTimeoutSeconds",
+        "90"
+      ],
+      "evidence": "verification/scenario1-movement-cancel-segment.json",
+      "budgetSeconds": 45,
+      "default": true
+    },
+    {
+      "name": "scenario1-unit-action-wait",
+      "scenario": 1,
+      "boundary": "unit-action-menu-and-wait",
+      "nativeDirectory": "build-win32/runtime-sandboxes/3fbf42c321bb4638bc3184d912346107/native",
+      "arguments": [
+        "-ExerciseLoadedBattle",
+        "-LoadedBattleUnitActionOnly",
+        "-LoadSlotIndex",
+        "0",
+        "-TimeoutSeconds",
+        "180",
+        "-LoadedBattleReadyTimeoutSeconds",
+        "90"
+      ],
+      "evidence": "verification/scenario1-unit-action-segment.json",
+      "budgetSeconds": 45,
+      "default": true
     }
   ]
 }
