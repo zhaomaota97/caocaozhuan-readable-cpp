@@ -4,6 +4,7 @@
 #include <caocao/native/autodll_calloc.hpp>
 #include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_runtime_error.hpp>
+#include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/autodll_thread_cleanup.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_locale_release.hpp>
@@ -103,10 +104,12 @@ void* default_initializer_address(
 
 std::uint32_t* static_temporary_reference(
     const AutoDllThreadRecordReleaseDependencies& hooks) noexcept {
-  if (hooks.static_temporary_reference == nullptr &&
-      native_image_is_mapped()) {
-    return reinterpret_cast<std::uint32_t*>(autodll_native_address(
-        kStaticTemporaryReferencePreferredAddress));
+  if (hooks.static_temporary_reference == nullptr) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<std::uint32_t**>(autodll_native_address(
+          kStaticTemporaryReferencePreferredAddress));
+    }
+    return autodll_character_cache_block_fallback();
   }
   return hooks.static_temporary_reference;
 }

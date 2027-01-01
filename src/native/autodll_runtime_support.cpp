@@ -19,6 +19,7 @@ constexpr std::uintptr_t kNativeCharacterWordsPreferredAddress = 0x1000A710U;
 constexpr std::uintptr_t kNativeRuntimeInitializedPreferredAddress = 0x1000A94CU;
 AutoDllRuntimeState default_state{};
 std::uint32_t default_new_handler_mode = 0;
+std::uint32_t* default_character_cache_block = nullptr;
 
 template <typename T>
 T& runtime_state_value(
@@ -109,12 +110,38 @@ void reset_autodll_runtime_dependencies() noexcept {
   if (!native_image_is_mapped()) {
     default_state = AutoDllRuntimeState{};
     default_new_handler_mode = 0U;
+    default_character_cache_block = nullptr;
   }
   dependencies = make_default_dependencies();
 }
 
 std::uint32_t& autodll_runtime_initialized_fallback() noexcept {
   return default_state.runtime_initialized;
+}
+
+std::uint32_t& autodll_character_locale_fallback() noexcept {
+  return default_state.character_state_word_0;
+}
+
+std::uint32_t& autodll_character_multibyte_fallback() noexcept {
+  return default_state.character_state_word_1;
+}
+
+std::uint8_t* autodll_character_classification_fallback() noexcept {
+  return default_state.character_state_table.data();
+}
+
+std::uint32_t& autodll_character_code_page_fallback() noexcept {
+  return default_state.character_state_word_2;
+}
+
+std::uint8_t* autodll_character_metadata_fallback() noexcept {
+  return reinterpret_cast<std::uint8_t*>(
+      default_state.character_state_words.data());
+}
+
+std::uint32_t*& autodll_character_cache_block_fallback() noexcept {
+  return default_character_cache_block;
 }
 
 std::uint32_t& resolve_autodll_new_handler_mode(

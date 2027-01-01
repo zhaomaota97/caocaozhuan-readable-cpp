@@ -34,15 +34,25 @@ bool uses_native_state(AutoDllCodePageState* state) noexcept {
 }
 
 std::uint8_t* classification_data(AutoDllCodePageState* state) noexcept {
-  return uses_native_state(state)
-             ? reinterpret_cast<std::uint8_t*>(autodll_native_address(kNativeClassificationPreferredAddress))
-             : state->classification.data();
+  if (uses_native_state(state)) {
+    return reinterpret_cast<std::uint8_t*>(
+        autodll_native_address(kNativeClassificationPreferredAddress));
+  }
+  if (state == &default_state) {
+    return autodll_character_classification_fallback();
+  }
+  return state->classification.data();
 }
 
 std::uint8_t* metadata_data(AutoDllCodePageState* state) noexcept {
-  return uses_native_state(state)
-             ? reinterpret_cast<std::uint8_t*>(autodll_native_address(kNativeMetadataPreferredAddress))
-             : state->metadata.data();
+  if (uses_native_state(state)) {
+    return reinterpret_cast<std::uint8_t*>(
+        autodll_native_address(kNativeMetadataPreferredAddress));
+  }
+  if (state == &default_state) {
+    return autodll_character_metadata_fallback();
+  }
+  return state->metadata.data();
 }
 
 std::uint8_t* upper_lower_map_data(AutoDllCodePageState* state) noexcept {
@@ -52,21 +62,36 @@ std::uint8_t* upper_lower_map_data(AutoDllCodePageState* state) noexcept {
 }
 
 std::uint32_t& locale_value(AutoDllCodePageState* state) noexcept {
-  return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeLocalePreferredAddress))
-             : state->locale;
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint32_t*>(
+        autodll_native_address(kNativeLocalePreferredAddress));
+  }
+  if (state == &default_state) {
+    return autodll_character_locale_fallback();
+  }
+  return state->locale;
 }
 
 std::uint32_t& code_page_value(AutoDllCodePageState* state) noexcept {
-  return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeCodePagePreferredAddress))
-             : state->code_page;
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint32_t*>(
+        autodll_native_address(kNativeCodePagePreferredAddress));
+  }
+  if (state == &default_state) {
+    return autodll_character_code_page_fallback();
+  }
+  return state->code_page;
 }
 
 std::uint32_t& multibyte_value(AutoDllCodePageState* state) noexcept {
-  return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeMultibytePreferredAddress))
-             : state->multibyte;
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint32_t*>(
+        autodll_native_address(kNativeMultibytePreferredAddress));
+  }
+  if (state == &default_state) {
+    return autodll_character_multibyte_fallback();
+  }
+  return state->multibyte;
 }
 
 std::uint32_t& automatic_code_page_value(
@@ -89,9 +114,15 @@ std::uint32_t& process_code_page_value(
 }
 
 std::uint8_t*& cache_block_value(AutoDllCodePageState* state) noexcept {
-  return uses_native_state(state)
-             ? *reinterpret_cast<std::uint8_t**>(autodll_native_address(kNativeCacheBlockPreferredAddress))
-             : state->cache.block;
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint8_t**>(
+        autodll_native_address(kNativeCacheBlockPreferredAddress));
+  }
+  if (state == &default_state) {
+    return reinterpret_cast<std::uint8_t*&>(
+        autodll_character_cache_block_fallback());
+  }
+  return state->cache.block;
 }
 
 struct AutoDllBuiltInCodePage {

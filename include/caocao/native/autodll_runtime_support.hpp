@@ -31,6 +31,12 @@ struct AutoDllRuntimeDependencies {
 AutoDllRuntimeDependencies& autodll_runtime_dependencies() noexcept;
 void reset_autodll_runtime_dependencies() noexcept;
 std::uint32_t& autodll_runtime_initialized_fallback() noexcept;
+std::uint32_t& autodll_character_locale_fallback() noexcept;
+std::uint32_t& autodll_character_multibyte_fallback() noexcept;
+std::uint8_t* autodll_character_classification_fallback() noexcept;
+std::uint32_t& autodll_character_code_page_fallback() noexcept;
+std::uint8_t* autodll_character_metadata_fallback() noexcept;
+std::uint32_t*& autodll_character_cache_block_fallback() noexcept;
 std::uint32_t& resolve_autodll_new_handler_mode(
     std::uint32_t* configured) noexcept;
 

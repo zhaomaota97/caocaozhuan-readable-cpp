@@ -55,7 +55,11 @@ int autodll_onexit_count = 0;
 int autodll_runtime_initializer_count = 0;
 int autodll_banner_message_count = 0;
 int autodll_locale_release_count = 0;
+int autodll_record_free_count = 0;
+void* autodll_record_freed_pointer = nullptr;
+std::uint32_t autodll_code_page_lock_count = 0U;
 std::array<std::uint32_t, 2> autodll_banner_messages{};
+std::array<std::uint8_t, 0x220> autodll_code_page_cache{};
 caocao::native::AutoDllThreadRecord autodll_locale_test_record{};
 std::uint32_t autosave_slot_seen = 0U;
 std::uint32_t unhooked_handle_seen = 0U;
@@ -153,6 +157,40 @@ get_autodll_locale_test_record() noexcept {
 void __cdecl record_autodll_locale_release(
     caocao::native::AutoDllLocaleInfo*) noexcept {
   ++autodll_locale_release_count;
+}
+
+int __stdcall ignore_autodll_cp_info(
+    std::uint32_t, caocao::native::KoeicdaCodePageInfo*) noexcept {
+  return 0;
+}
+
+int __cdecl ignore_autodll_string_type(
+    std::uint32_t, const char*, int, std::uint16_t*, std::uint32_t,
+    std::uint32_t, int) noexcept {
+  return 0;
+}
+
+int __cdecl ignore_autodll_string_map(
+    std::uint32_t, std::uint32_t, const char*, int, char*, int,
+    std::uint32_t, int) noexcept {
+  return 0;
+}
+
+void* __cdecl allocate_autodll_code_page_cache(std::uint32_t size) noexcept {
+  return size == autodll_code_page_cache.size()
+             ? autodll_code_page_cache.data()
+             : nullptr;
+}
+
+void __cdecl ignore_autodll_code_page_free(void*) noexcept {}
+
+void __cdecl count_autodll_code_page_lock(std::uint32_t) noexcept {
+  ++autodll_code_page_lock_count;
+}
+
+void __cdecl free_autodll_record(void* pointer) noexcept {
+  ++autodll_record_free_count;
+  autodll_record_freed_pointer = pointer;
 }
 
 bool verify_koeicda_state() {
@@ -499,6 +537,64 @@ int main() {
     std::cerr << "AutoDLL locale/code-page fallback read mismatch\n";
     return 1;
   }
+  reset_autodll_runtime_dependencies();
+  reset_autodll_code_page_dependencies();
+  autodll_default_code_page_fallback() = 936U;
+  autodll_code_page_cache.fill(0xA5U);
+  autodll_code_page_lock_count = 0U;
+  auto& autodll_code_page = autodll_code_page_dependencies();
+  autodll_code_page.get_code_page_info = &ignore_autodll_cp_info;
+  autodll_code_page.get_string_type = &ignore_autodll_string_type;
+  autodll_code_page.map_string = &ignore_autodll_string_map;
+  autodll_code_page.allocate_memory = &allocate_autodll_code_page_cache;
+  autodll_code_page.free_memory = &ignore_autodll_code_page_free;
+  autodll_code_page.acquire_lock = &count_autodll_code_page_lock;
+  autodll_code_page.release_lock = &count_autodll_code_page_lock;
+  if (set_autodll_multibyte_code_page(-4) != 0 ||
+      autodll_character_code_page_fallback() != 936U ||
+      autodll_character_locale_fallback() != 0x804U ||
+      autodll_character_multibyte_fallback() != 1U ||
+      autodll_character_cache_block_fallback() !=
+          reinterpret_cast<std::uint32_t*>(
+              autodll_code_page_cache.data()) ||
+      autodll_code_page_lock_count != 2U ||
+      *reinterpret_cast<std::uint32_t*>(
+          autodll_character_metadata_fallback()) != 0xA3DAA3C1U ||
+      (autodll_character_classification_fallback()[0x82] & 0x0CU) != 0x0CU ||
+      *reinterpret_cast<std::uint32_t*>(
+          autodll_code_page_cache.data() + 4U) != 936U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL code-page character state is not shared\n";
+    return 1;
+  }
+  autodll_locale_test_record = {};
+  autodll_locale_test_record.exception_records =
+      reinterpret_cast<void*>(0x100090A0U);
+  autodll_locale_test_record.temporary_reference =
+      autodll_character_cache_block_fallback();
+  *autodll_character_cache_block_fallback() = 1U;
+  autodll_record_free_count = 0;
+  autodll_record_freed_pointer = nullptr;
+  reset_autodll_thread_record_release_dependencies();
+  auto& autodll_record_release =
+      autodll_thread_record_release_dependencies();
+  autodll_record_release.free_memory = &free_autodll_record;
+  autodll_record_release.lock = &ignore_lock;
+  autodll_record_release.unlock = &ignore_lock;
+  autodll_record_release.release_locale_information =
+      &record_autodll_locale_release;
+  autodll_locale_release_count = 0;
+  release_autodll_thread_record(&autodll_locale_test_record);
+  if (autodll_record_free_count != 1 ||
+      autodll_record_freed_pointer != &autodll_locale_test_record ||
+      autodll_locale_release_count != 0) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL record release misread cache block pointer\n";
+    return 1;
+  }
+  reset_autodll_code_page_dependencies();
+  reset_autodll_runtime_dependencies();
+  reset_autodll_thread_record_release_dependencies();
   reset_autodll_thread_record_dependencies();
   reset_autodll_thread_record_release_dependencies();
   auto* const autodll_static_locale =
