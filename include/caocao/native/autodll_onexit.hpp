@@ -22,6 +22,8 @@ struct AutoDllOnexitDependencies {
 
 AutoDllOnexitDependencies& autodll_onexit_dependencies() noexcept;
 void reset_autodll_onexit_dependencies() noexcept;
+void*& autodll_onexit_cursor_fallback() noexcept;
+void*& autodll_onexit_allocation_fallback() noexcept;
 
 // Native entry 0x100029C5. Append one four-byte exit handler. When the current
 // table has no room, grow by the smaller of its present size and 0x800 bytes,

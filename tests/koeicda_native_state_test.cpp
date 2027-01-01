@@ -3,8 +3,10 @@
 #include <caocao/native/autodll_autosave_hook.hpp>
 #include <caocao/native/autodll_hook_worker.hpp>
 #include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/autodll_onexit.hpp>
 #include <caocao/native/autodll_process_notification.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
+#include <caocao/native/autodll_runtime_doexit.hpp>
 #include <caocao/native/autodll_thread_cleanup.hpp>
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_crt_init.hpp>
@@ -39,6 +41,7 @@ int critical_section_count = 0;
 int record_free_count = 0;
 void* record_freed_pointer = nullptr;
 int onexit_handler_count = 0;
+int autodll_onexit_count = 0;
 std::uint32_t autosave_slot_seen = 0U;
 std::uint32_t unhooked_handle_seen = 0U;
 
@@ -100,6 +103,20 @@ std::uint32_t __stdcall record_unhook(std::uint32_t hook) noexcept {
   unhooked_handle_seen = hook;
   return 1U;
 }
+
+void __cdecl autodll_onexit_handler() noexcept {
+  ++autodll_onexit_count;
+}
+
+std::uint32_t __cdecl ignore_callback_table(
+    caocao::native::AutoDllExitHandlerEntry*,
+    caocao::native::AutoDllExitHandlerEntry*) noexcept {
+  return 1U;
+}
+
+void __cdecl ignore_exit_process(std::uint32_t) noexcept {}
+
+void __cdecl ignore_terminate_process(std::int32_t) noexcept {}
 
 bool verify_koeicda_state() {
   using namespace caocao::native;
@@ -453,6 +470,33 @@ int main() {
   reset_autodll_autosave_hook_dependencies();
   reset_autodll_hook_worker_dependencies();
   reset_autodll_process_notification_dependencies();
+  reset_autodll_onexit_dependencies();
+  reset_autodll_runtime_doexit_dependencies();
+  std::array<AutoDllExitHandlerEntry, 2> autodll_onexit_table{
+      &autodll_onexit_handler, &autodll_onexit_handler};
+  autodll_onexit_allocation_fallback() = autodll_onexit_table.data();
+  autodll_onexit_cursor_fallback() =
+      autodll_onexit_table.data() + autodll_onexit_table.size();
+  auto& autodll_exit = autodll_runtime_doexit_dependencies();
+  autodll_exit.lock = &ignore_lock;
+  autodll_exit.unlock = &ignore_lock;
+  autodll_exit.run_callback_table = &ignore_callback_table;
+  autodll_exit.exit_process = &ignore_exit_process;
+  autodll_exit.terminate_current_process = &ignore_terminate_process;
+  autodll_onexit_count = 0;
+  do_exit_autodll_runtime(0, 0, 1);
+  if (autodll_onexit_count != 2 ||
+      reinterpret_cast<std::uintptr_t>(
+          autodll_onexit_cursor_fallback()) +
+              sizeof(AutoDllExitHandlerEntry) !=
+          reinterpret_cast<std::uintptr_t>(
+              autodll_onexit_table.data())) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL exit did not consume shared onexit table\n";
+    return 1;
+  }
+  reset_autodll_onexit_dependencies();
+  reset_autodll_runtime_doexit_dependencies();
   ::VirtualFree(support, 0, MEM_RELEASE);
 
   if (!koeicda_ok || !autodll_ok) {

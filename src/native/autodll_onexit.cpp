@@ -49,8 +49,16 @@ AutoDllOnexitDependencies& autodll_onexit_dependencies() noexcept {
 }
 
 void reset_autodll_onexit_dependencies() noexcept {
-  default_state = {};
+  if (!native_image_is_mapped()) default_state = {};
   dependencies = make_default_dependencies();
+}
+
+void*& autodll_onexit_cursor_fallback() noexcept {
+  return default_state.cursor;
+}
+
+void*& autodll_onexit_allocation_fallback() noexcept {
+  return default_state.allocation;
 }
 
 std::uint32_t __cdecl append_autodll_onexit_handler(

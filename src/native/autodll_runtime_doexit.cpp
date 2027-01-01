@@ -4,6 +4,7 @@
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_runtime_dispatch.hpp>
 #include <caocao/native/autodll_runtime_exit.hpp>
+#include <caocao/native/autodll_onexit.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #ifndef NOMINMAX
@@ -36,14 +37,28 @@ T& state_value(AutoDllExitState* configured,
 
 AutoDllExitHandlerEntry*& handler_cursor_value(
     AutoDllExitState* configured) noexcept {
-  return state_value(configured, &AutoDllExitState::handler_cursor,
-                     autodll_native_address(kNativeHandlerCursorPreferredAddress));
+  if (uses_native_state(configured)) {
+    return *reinterpret_cast<AutoDllExitHandlerEntry**>(
+        autodll_native_address(kNativeHandlerCursorPreferredAddress));
+  }
+  if (configured == &state) {
+    return reinterpret_cast<AutoDllExitHandlerEntry*&>(
+        autodll_onexit_cursor_fallback());
+  }
+  return configured->handler_cursor;
 }
 
 AutoDllExitHandlerEntry*& handler_begin_value(
     AutoDllExitState* configured) noexcept {
-  return state_value(configured, &AutoDllExitState::handler_begin,
-                     autodll_native_address(kNativeHandlerBeginPreferredAddress));
+  if (uses_native_state(configured)) {
+    return *reinterpret_cast<AutoDllExitHandlerEntry**>(
+        autodll_native_address(kNativeHandlerBeginPreferredAddress));
+  }
+  if (configured == &state) {
+    return reinterpret_cast<AutoDllExitHandlerEntry*&>(
+        autodll_onexit_allocation_fallback());
+  }
+  return configured->handler_begin;
 }
 
 std::int32_t& already_exiting_value(
