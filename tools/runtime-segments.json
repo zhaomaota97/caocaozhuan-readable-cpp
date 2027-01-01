@@ -80,7 +80,7 @@
       ],
       "evidence": "verification/scenario1-attack-checkpoint-ready-segment.json",
       "budgetSeconds": 35,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario1-single-attack",
@@ -99,7 +99,7 @@
       ],
       "evidence": "verification/scenario1-single-attack-segment.json",
       "budgetSeconds": 45,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario1-movement-cancel",
@@ -118,7 +118,7 @@
       ],
       "evidence": "verification/scenario1-movement-cancel-segment.json",
       "budgetSeconds": 45,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario1-unit-action-wait",
@@ -137,7 +137,7 @@
       ],
       "evidence": "verification/scenario1-unit-action-segment.json",
       "budgetSeconds": 45,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario2-slot10-ready",
@@ -156,7 +156,7 @@
       ],
       "evidence": "verification/scenario2-slot10-ready-current.json",
       "budgetSeconds": 35,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario41-slot2-ready",
@@ -166,7 +166,7 @@
       "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "1", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
       "evidence": "verification/native-slot2-ready-segment.json",
       "budgetSeconds": 35,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario41-slot2-battle-ready",
@@ -176,7 +176,7 @@
       "arguments": ["-ExerciseLoadedBattle", "-LoadedBattleReadyOnly", "-LoadSlotIndex", "1", "-TimeoutSeconds", "180", "-LoadedBattleReadyTimeoutSeconds", "90"],
       "evidence": "verification/scenario41-slot2-battle-ready-segment.json",
       "budgetSeconds": 45,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario36-slot3-ready",
@@ -186,7 +186,7 @@
       "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "2", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
       "evidence": "verification/native-slot3-ready-segment.json",
       "budgetSeconds": 35,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario45-slot4-ready",
@@ -196,7 +196,7 @@
       "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "3", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
       "evidence": "verification/native-slot4-ready-segment.json",
       "budgetSeconds": 35,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario43-slot5-ready",
@@ -206,7 +206,7 @@
       "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "4", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
       "evidence": "verification/native-slot5-ready-segment.json",
       "budgetSeconds": 35,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario36-slot6-ready",
@@ -216,7 +216,7 @@
       "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "5", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
       "evidence": "verification/native-slot6-ready-segment.json",
       "budgetSeconds": 35,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario45-slot8-ready",
@@ -226,7 +226,7 @@
       "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "7", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
       "evidence": "verification/native-slot8-ready-segment.json",
       "budgetSeconds": 35,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario31-slot9-ready",
@@ -236,7 +236,7 @@
       "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "8", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
       "evidence": "verification/native-slot9-ready-segment.json",
       "budgetSeconds": 35,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario31-slot9-battle-ready",
@@ -246,7 +246,7 @@
       "arguments": ["-ExerciseLoadedBattle", "-LoadedBattleReadyOnly", "-LoadSlotIndex", "8", "-TimeoutSeconds", "180", "-LoadedBattleReadyTimeoutSeconds", "90"],
       "evidence": "verification/scenario31-slot9-battle-ready-segment.json",
       "budgetSeconds": 45,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario31-slot9-movement-cancel",
@@ -256,7 +256,7 @@
       "arguments": ["-ExerciseLoadedBattle", "-LoadedBattleMovementCancelOnly", "-LoadSlotIndex", "8", "-TimeoutSeconds", "180", "-LoadedBattleReadyTimeoutSeconds", "90"],
       "evidence": "verification/scenario31-slot9-movement-cancel-segment.json",
       "budgetSeconds": 45,
-      "default": true
+      "default": false
     },
     {
       "name": "scenario41-round12-enemy-round-overlap",

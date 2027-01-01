@@ -16,6 +16,14 @@ Run the default short segments:
 python tools\run-runtime-segments.py
 ```
 
+The default set is intentionally small: the three scenario 41 core boundaries
+finish in about one minute. Run every catalog entry, including save-slot and
+longer regression gates, only when the changed area needs that breadth:
+
+```powershell
+python tools\run-runtime-segments.py --all
+```
+
 Run selected segments only:
 
 ```powershell

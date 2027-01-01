@@ -47,10 +47,14 @@ def load_manifest(path: Path) -> dict[str, Any]:
 
 
 def select_segments(
-    document: dict[str, Any], requested: list[str]
+    document: dict[str, Any], requested: list[str], select_all: bool = False
 ) -> list[dict[str, Any]]:
     segments = document["segments"]
-    if not requested:
+    if select_all and requested:
+        raise ValueError("--all and --segment are mutually exclusive")
+    if select_all:
+        selected = list(segments)
+    elif not requested:
         selected = [segment for segment in segments if segment.get("default", True)]
     else:
         by_name = {segment["name"]: segment for segment in segments}
@@ -148,6 +152,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--segment", action="append", default=[])
+    parser.add_argument("--all", action="store_true")
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--executable")
     parser.add_argument("--native-directory")
@@ -165,7 +170,7 @@ def main() -> int:
                     f"budget={segment['budgetSeconds']}s"
                 )
             return 0
-        selected = select_segments(document, args.segment)
+        selected = select_segments(document, args.segment, args.all)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
