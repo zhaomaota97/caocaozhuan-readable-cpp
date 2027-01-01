@@ -1,4 +1,5 @@
 #include <caocao/native/exit_dispatch.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -32,6 +33,14 @@ constexpr ExitDispatchDependencies kDefaultDependencies = {
 ExitDispatchState dispatch_state;
 ExitDispatchDependencies dependencies = kDefaultDependencies;
 
+constexpr std::uintptr_t kNativeInitialized = 0x004BCC94U;
+constexpr std::uintptr_t kNativeStarted = 0x004BCC90U;
+constexpr std::uintptr_t kNativeMode = 0x004BCC8CU;
+constexpr std::uintptr_t kNativeDynamicBegin = 0x004BD890U;
+constexpr std::uintptr_t kNativeDynamicEnd = 0x004BD88CU;
+constexpr std::uintptr_t kNativeFirstCallbacks = 0x0048B130U;
+constexpr std::uintptr_t kNativeSecondCallbacks = 0x0048B138U;
+
 void invoke_callback(std::uintptr_t callback) noexcept {
   if (callback == 0U) return;
   const auto entry = reinterpret_cast<ExitCallback>(callback);
@@ -45,7 +54,58 @@ ExitDispatchState& exit_dispatch_state() noexcept {
 }
 
 void reset_exit_dispatch_state() noexcept {
-  dispatch_state = {};
+  if (!native_image_is_mapped()) dispatch_state = {};
+}
+
+std::uint32_t& exit_dispatch_initialized() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeInitialized);
+  }
+  return dispatch_state.exit_initialized;
+}
+
+std::uint32_t& exit_dispatch_started() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeStarted);
+  }
+  return dispatch_state.shutdown_started;
+}
+
+std::uint8_t& exit_dispatch_shutdown_mode() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t*>(kNativeMode);
+  }
+  return dispatch_state.shutdown_mode;
+}
+
+std::uintptr_t& exit_dispatch_dynamic_begin() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uintptr_t*>(kNativeDynamicBegin);
+  }
+  return dispatch_state.dynamic_storage_begin;
+}
+
+std::uintptr_t& exit_dispatch_dynamic_end() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uintptr_t*>(kNativeDynamicEnd);
+  }
+  return dispatch_state.dynamic_storage_end;
+}
+
+std::array<std::uintptr_t, 1>& exit_dispatch_first_callbacks() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uintptr_t, 1>*>(
+        kNativeFirstCallbacks);
+  }
+  return dispatch_state.first_registered_callbacks;
+}
+
+std::array<std::uintptr_t, 2>& exit_dispatch_second_callbacks() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uintptr_t, 2>*>(
+        kNativeSecondCallbacks);
+  }
+  return dispatch_state.second_registered_callbacks;
 }
 
 ExitDispatchDependencies& exit_dispatch_dependencies() noexcept {
@@ -73,37 +133,35 @@ void __cdecl call_exit_callback_range(
 void __cdecl exit_process_dispatch(
     std::uint32_t code, std::uint32_t second,
     std::uint32_t third) noexcept {
-  auto& state = dispatch_state;
   auto& hooks = dependencies;
-  if (state.exit_initialized == 1U) {
+  if (exit_dispatch_initialized() == 1U) {
     const auto process = hooks.get_current_process();
     (void)hooks.terminate_process(process, code);
   }
 
-  state.shutdown_started = 1U;
-  state.shutdown_mode = static_cast<std::uint8_t>(third);
+  exit_dispatch_started() = 1U;
+  exit_dispatch_shutdown_mode() = static_cast<std::uint8_t>(third);
   if (second == 0U) {
-    auto storage_begin = state.dynamic_storage_begin;
+    auto storage_begin = exit_dispatch_dynamic_begin();
     if (storage_begin != 0U) {
-      auto cursor = state.dynamic_storage_end - sizeof(std::uintptr_t);
+      auto cursor = exit_dispatch_dynamic_end() - sizeof(std::uintptr_t);
       while (cursor >= storage_begin) {
         const auto callback = *reinterpret_cast<const std::uintptr_t*>(cursor);
         invoke_callback(callback);
-        storage_begin = state.dynamic_storage_begin;
+        storage_begin = exit_dispatch_dynamic_begin();
         cursor -= sizeof(std::uintptr_t);
       }
     }
+    auto& first = exit_dispatch_first_callbacks();
     call_exit_callback_range(
-        state.first_registered_callbacks.data(),
-        state.first_registered_callbacks.data() +
-            state.first_registered_callbacks.size());
+        first.data(), first.data() + first.size());
   }
+  auto& second_callbacks = exit_dispatch_second_callbacks();
   call_exit_callback_range(
-      state.second_registered_callbacks.data(),
-      state.second_registered_callbacks.data() +
-          state.second_registered_callbacks.size());
+      second_callbacks.data(),
+      second_callbacks.data() + second_callbacks.size());
   if (third == 0U) {
-    state.exit_initialized = 1U;
+    exit_dispatch_initialized() = 1U;
     (void)hooks.exit_process(code);
   }
 }

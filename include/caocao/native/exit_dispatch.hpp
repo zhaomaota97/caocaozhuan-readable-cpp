@@ -31,6 +31,13 @@ struct ExitDispatchDependencies {
 
 ExitDispatchState& exit_dispatch_state() noexcept;
 void reset_exit_dispatch_state() noexcept;
+std::uint32_t& exit_dispatch_initialized() noexcept;
+std::uint32_t& exit_dispatch_started() noexcept;
+std::uint8_t& exit_dispatch_shutdown_mode() noexcept;
+std::uintptr_t& exit_dispatch_dynamic_begin() noexcept;
+std::uintptr_t& exit_dispatch_dynamic_end() noexcept;
+std::array<std::uintptr_t, 1>& exit_dispatch_first_callbacks() noexcept;
+std::array<std::uintptr_t, 2>& exit_dispatch_second_callbacks() noexcept;
 
 ExitDispatchDependencies& exit_dispatch_dependencies() noexcept;
 void reset_exit_dispatch_dependencies() noexcept;
