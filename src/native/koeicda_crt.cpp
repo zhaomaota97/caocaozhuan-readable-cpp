@@ -18,17 +18,6 @@
 namespace caocao::native {
 namespace {
 
-void sync_runtime_heap_state() noexcept {
-  if (native_image_is_mapped()) return;
-  auto& crt = koeicda_crt_dependencies();
-  auto& runtime = koeicda_runtime_dependencies();
-  runtime.runtime_heap = crt.heap_handle;
-  runtime.runtime_heap_mode = crt.heap_mode;
-  runtime.small_blocks = {
-      crt.small_block_heap.region_count,
-      static_cast<const std::uint8_t*>(crt.small_block_heap.allocation)};
-}
-
 constexpr int kFileIoLock = 8;
 constexpr int kLock12 = 12;
 constexpr int kLock13 = 13;
@@ -457,6 +446,18 @@ void reset_koeicda_crt_dependencies() noexcept {
   reset_exception_validation_state();
 }
 
+void*& koeicda_crt_heap_handle_fallback() noexcept {
+  return dependencies.heap_handle;
+}
+
+std::uint32_t& koeicda_crt_heap_mode_fallback() noexcept {
+  return dependencies.heap_mode;
+}
+
+KoeicdaSmallBlockHeapState& koeicda_crt_small_block_heap_fallback() noexcept {
+  return dependencies.small_block_heap;
+}
+
 std::array<void*, 64>& koeicda_crt_io_blocks_fallback() noexcept {
   return dependencies.io_blocks;
 }
@@ -720,7 +721,6 @@ std::uint32_t __cdecl initialize_small_block_heap(
   heap.current_group = heap.allocation;
   heap.region_size = region_size;
   heap.group_capacity = 0x10;
-  sync_runtime_heap_state();
   return 1;
 }
 
@@ -738,7 +738,6 @@ void* __cdecl allocate_small_block_region() noexcept {
     if (allocation == nullptr) return nullptr;
     heap.group_capacity += 0x10U;
     heap.allocation = allocation;
-    sync_runtime_heap_state();
   }
 
   const auto entry_offset = heap.region_count * 0x14U;
@@ -761,7 +760,6 @@ void* __cdecl allocate_small_block_region() noexcept {
   std::memset(entry, 0, 8);
   ++heap.region_count;
   std::memcpy(descriptor, &missing, sizeof(missing));
-  sync_runtime_heap_state();
   return entry;
 }
 
@@ -1207,7 +1205,6 @@ int __cdecl initialize_runtime_heap(int reserve_flag) noexcept {
     dependencies.destroy_heap(heap_handle);
     return 0;
   }
-  sync_runtime_heap_state();
   return 1;
 }
 
@@ -1234,12 +1231,6 @@ void __cdecl terminate_runtime_heap() noexcept {
         heap_handle, 0, heap.allocation);
   }
   dependencies.destroy_heap(heap_handle);
-  if (!native_image_is_mapped()) {
-    auto& runtime = koeicda_runtime_dependencies();
-    runtime.runtime_heap = nullptr;
-    runtime.runtime_heap_mode = 0U;
-    runtime.small_blocks = {};
-  }
 }
 
 // 0x100015FE preserves GetLastError around TLS lookup, allocates a zeroed

@@ -432,8 +432,15 @@ KoeicdaBannerCallback banner_callback_value() noexcept {
 }
 
 std::uint32_t& small_block_count_value() noexcept {
-  return native_scalar(dependencies.small_blocks.count,
-                       kNativeSmallBlockCountPreferredAddress);
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(kNativeSmallBlockCountPreferredAddress));
+  }
+  if (dependencies.small_blocks.blocks != nullptr ||
+      dependencies.small_blocks.count != 0U) {
+    return dependencies.small_blocks.count;
+  }
+  return koeicda_crt_small_block_heap_fallback().region_count;
 }
 
 const std::uint8_t* small_block_blocks_value() noexcept {
@@ -441,7 +448,12 @@ const std::uint8_t* small_block_blocks_value() noexcept {
     return *reinterpret_cast<const std::uint8_t**>(
         koeicda_native_address(kNativeSmallBlockBlocksPreferredAddress));
   }
-  return dependencies.small_blocks.blocks;
+  if (dependencies.small_blocks.blocks != nullptr ||
+      dependencies.small_blocks.count != 0U) {
+    return dependencies.small_blocks.blocks;
+  }
+  return static_cast<const std::uint8_t*>(
+      koeicda_crt_small_block_heap_fallback().allocation);
 }
 
 char*& environment_strings_value() noexcept {
@@ -1284,10 +1296,17 @@ int __cdecl koeicda_ascii_compare_case_insensitive_bounded(
 // descriptor hit reports the stored allocation length minus the nine-byte
 // native small-block header. Misses and other heap modes query HeapSize.
 std::uint32_t __cdecl koeicda_memory_size(const void* memory) noexcept {
-  auto& runtime_heap_mode = native_scalar(
-      dependencies.runtime_heap_mode,
-      kNativeRuntimeHeapModePreferredAddress);
-  if (runtime_heap_mode == 3U) {
+  std::uint32_t* runtime_heap_mode = nullptr;
+  if (native_image_is_mapped()) {
+    runtime_heap_mode = reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(kNativeRuntimeHeapModePreferredAddress));
+  } else if (dependencies.runtime_heap != nullptr ||
+             dependencies.runtime_heap_mode != 0U) {
+    runtime_heap_mode = &dependencies.runtime_heap_mode;
+  } else {
+    runtime_heap_mode = &koeicda_crt_heap_mode_fallback();
+  }
+  if (*runtime_heap_mode == 3U) {
     dependencies.lock(4);
     void* block = find_small_block_containing(
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(memory)));
@@ -1300,10 +1319,14 @@ std::uint32_t __cdecl koeicda_memory_size(const void* memory) noexcept {
     }
     dependencies.unlock(4);
   }
-  void* runtime_heap = dependencies.runtime_heap;
+  void* runtime_heap = nullptr;
   if (native_image_is_mapped()) {
     runtime_heap = *reinterpret_cast<void**>(
         koeicda_native_address(kNativeRuntimeHeapPreferredAddress));
+  } else if (dependencies.runtime_heap != nullptr) {
+    runtime_heap = dependencies.runtime_heap;
+  } else {
+    runtime_heap = koeicda_crt_heap_handle_fallback();
   }
   return dependencies.heap_size(runtime_heap, 0, memory);
 }

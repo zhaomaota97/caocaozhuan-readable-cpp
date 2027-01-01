@@ -61,6 +61,8 @@ int autodll_locale_release_count = 0;
 int autodll_record_free_count = 0;
 void* autodll_record_freed_pointer = nullptr;
 std::uint32_t autodll_code_page_lock_count = 0U;
+std::uint32_t koeicda_heap_size_call_count = 0U;
+void* koeicda_seen_runtime_heap = nullptr;
 std::uint32_t autodll_heap_allocate_count = 0U;
 std::uint32_t autodll_special_allocate_count = 0U;
 std::uint32_t autodll_allocator_lock_count = 0U;
@@ -221,6 +223,13 @@ void* __stdcall allocate_autodll_heap_block(
 
 void __cdecl count_autodll_allocator_lock(std::uint32_t) noexcept {
   ++autodll_allocator_lock_count;
+}
+
+std::uint32_t __stdcall record_koeicda_heap_size(
+    void* heap, std::uint32_t, const void*) noexcept {
+  ++koeicda_heap_size_call_count;
+  koeicda_seen_runtime_heap = heap;
+  return 0x1234U;
 }
 
 caocao::native::KoeicdaThreadData* __cdecl
@@ -481,6 +490,44 @@ int main() {
       koeicda_static_locale->time_reference->reference_marker != 1U) {
     ::VirtualFree(support, 0, MEM_RELEASE);
     std::cerr << "Koeicda locale update did not install static locale\n";
+    return 1;
+  }
+  reset_koeicda_runtime_dependencies();
+  reset_koeicda_crt_dependencies();
+  auto& koeicda_heap_runtime = koeicda_runtime_dependencies();
+  koeicda_heap_runtime.heap_size = &record_koeicda_heap_size;
+  koeicda_heap_runtime.lock = &ignore_lock;
+  koeicda_heap_runtime.unlock = &ignore_lock;
+  koeicda_crt_heap_handle_fallback() =
+      reinterpret_cast<void*>(std::uintptr_t{0x2468U});
+  koeicda_crt_heap_mode_fallback() = 2U;
+  koeicda_heap_size_call_count = 0U;
+  koeicda_seen_runtime_heap = nullptr;
+  std::uint32_t koeicda_dummy_memory = 0U;
+  if (koeicda_memory_size(&koeicda_dummy_memory) != 0x1234U ||
+      koeicda_heap_size_call_count != 1U ||
+      koeicda_seen_runtime_heap !=
+          reinterpret_cast<void*>(std::uintptr_t{0x2468U})) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda runtime heap did not read CRT fallback\n";
+    return 1;
+  }
+  std::array<std::uint8_t, 0x200> koeicda_small_buffer{};
+  const auto koeicda_small_base = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(koeicda_small_buffer.data()));
+  std::array<std::uint8_t, 0x14> koeicda_small_descriptor{};
+  std::memcpy(koeicda_small_descriptor.data() + 0x0CU,
+              &koeicda_small_base, sizeof(koeicda_small_base));
+  std::uint32_t koeicda_stored_size = 0x30U;
+  std::memcpy(koeicda_small_buffer.data() + 0x100U,
+              &koeicda_stored_size, sizeof(koeicda_stored_size));
+  auto& koeicda_small_heap = koeicda_crt_small_block_heap_fallback();
+  koeicda_small_heap.region_count = 1U;
+  koeicda_small_heap.allocation = koeicda_small_descriptor.data();
+  koeicda_crt_heap_mode_fallback() = 3U;
+  if (koeicda_memory_size(koeicda_small_buffer.data() + 0x104U) != 0x27U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda runtime did not read CRT small-block state\n";
     return 1;
   }
   reset_koeicda_runtime_dependencies();

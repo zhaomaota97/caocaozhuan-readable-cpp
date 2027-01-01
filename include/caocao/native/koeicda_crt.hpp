@@ -192,6 +192,9 @@ struct KoeicdaCrtDependencies {
 
 KoeicdaCrtDependencies& koeicda_crt_dependencies() noexcept;
 void reset_koeicda_crt_dependencies() noexcept;
+void*& koeicda_crt_heap_handle_fallback() noexcept;
+std::uint32_t& koeicda_crt_heap_mode_fallback() noexcept;
+KoeicdaSmallBlockHeapState& koeicda_crt_small_block_heap_fallback() noexcept;
 std::array<void*, 64>& koeicda_crt_io_blocks_fallback() noexcept;
 std::uint32_t& resolve_koeicda_crt_tls_index(
     std::uint32_t* configured) noexcept;
