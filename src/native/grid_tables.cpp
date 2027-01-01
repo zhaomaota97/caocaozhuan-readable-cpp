@@ -30,6 +30,14 @@ constexpr std::uintptr_t kNativeMapGridAliasSlot1 =
     0x0049CEA8U;
 constexpr std::uintptr_t kNativeMapGridAliasSlot2 =
     0x0049CEACU;
+constexpr std::uintptr_t kNativeMapFlags = 0x0049F1C0U;
+constexpr std::uintptr_t kNativeMapStateWord1 = 0x00498050U;
+constexpr std::uintptr_t kNativeMapStateWord2 = 0x00498054U;
+constexpr std::uintptr_t kNativeMapTileDrawOrigin = 0x0049CEF0U;
+constexpr std::uintptr_t kNativeMapGridRowAdvance = 0x0049CEB0U;
+constexpr std::uintptr_t kNativeMapGridValue1 = 0x0049CEB2U;
+constexpr std::uintptr_t kNativeMapGridValue2 = 0x0049CEB8U;
+constexpr std::uintptr_t kNativeMapGridValue3 = 0x0049CEBAU;
 
 // The native native_data_grid_tables pointer targets 0x13C4 words into the map extent
 // returned at byte offset 0x9C50 from the native_data_entry container data.
@@ -59,6 +67,72 @@ void publish_native_map_grid_pointer(
   std::memcpy(reinterpret_cast<void*>(address), &value, sizeof(value));
 }
 
+std::uint32_t read_native_pointer(std::uintptr_t address) noexcept {
+  std::uint32_t value = 0U;
+  std::memcpy(&value, reinterpret_cast<const void*>(address), sizeof(value));
+  return value;
+}
+
+std::array<std::uint16_t, kMapGridWords>& map_flags_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint16_t, kMapGridWords>*>(
+        kNativeMapFlags);
+  }
+  return map_grid_flags;
+}
+
+std::uint16_t& mapped_word(
+    std::uintptr_t address, std::uint16_t& fallback) noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint16_t*>(address);
+  }
+  return fallback;
+}
+
+std::uint16_t& map_state_word_1() noexcept {
+  return mapped_word(kNativeMapStateWord1,
+                     map_state_word_reset_map_grid_state_slot_1);
+}
+
+std::uint16_t& map_state_word_2() noexcept {
+  return mapped_word(kNativeMapStateWord2,
+                     map_state_word_reset_map_grid_state_slot_2);
+}
+
+std::uint16_t& map_tile_draw_origin_storage() noexcept {
+  return mapped_word(kNativeMapTileDrawOrigin, map_tile_draw_origin);
+}
+
+std::uint16_t& map_grid_row_advance_storage() noexcept {
+  return mapped_word(kNativeMapGridRowAdvance,
+                     map_grid_row_advance_value);
+}
+
+std::uint16_t& map_grid_value_1() noexcept {
+  return mapped_word(kNativeMapGridValue1,
+                     map_grid_value_reset_map_grid_state_slot_1);
+}
+
+std::uint16_t& map_grid_value_2() noexcept {
+  return mapped_word(kNativeMapGridValue2,
+                     map_grid_value_reset_map_grid_state_slot_2);
+}
+
+std::uint16_t& map_grid_value_3() noexcept {
+  return mapped_word(kNativeMapGridValue3,
+                     map_grid_value_reset_map_grid_state_slot_3);
+}
+
+std::uint8_t* map_extent_base() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+        container_extent_pointer(
+            reinterpret_cast<void*>(kNativeMapResourceContainer),
+            kMapContainerGridOffsetBytes, 0U, 4U)));
+  }
+  return map_grid_storage.data() + kMapContainerGridOffsetBytes;
+}
+
 std::uint8_t default_grid_width() noexcept {
   return global_state_snapshot().value_default_map_width;
 }
@@ -85,11 +159,19 @@ constexpr GridCellDependencies kDefaultGridCellDependencies = {
 GridCellDependencies grid_dependencies = kDefaultGridCellDependencies;
 
 std::uint16_t* current_map_grid() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(
+        read_native_pointer(kNativeCurrentMapGridPointer)));
+  }
   return reinterpret_cast<std::uint16_t*>(
       map_grid_storage.data()) + map_grid_pointer_offset_reset_map_grid_state_slot_2;
 }
 
 const std::uint16_t* current_map_grid_const() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<const std::uint16_t*>(static_cast<std::uintptr_t>(
+        read_native_pointer(kNativeCurrentMapGridPointer)));
+  }
   return reinterpret_cast<const std::uint16_t*>(
       map_grid_storage.data()) + map_grid_pointer_offset_reset_map_grid_state_slot_2;
 }
@@ -147,31 +229,32 @@ void initialize_map_grid() noexcept {
 }
 
 void reset_map_grid_state() noexcept {
+  auto& flags = map_flags_storage();
   fill_byte(
-      reinterpret_cast<std::uint8_t*>(map_grid_flags.data()),
+      reinterpret_cast<std::uint8_t*>(flags.data()),
       0x1F40U, 0U);
-  map_state_word_reset_map_grid_state_slot_2 = 0U;
-  map_state_word_reset_map_grid_state_slot_1 = 0U;
-  map_tile_draw_origin = 0U;
+  map_state_word_2() = 0U;
+  map_state_word_1() = 0U;
+  map_tile_draw_origin_storage() = 0U;
 
-  auto* const grid_base = reinterpret_cast<std::uint16_t*>(
-      map_grid_storage.data() + kMapContainerGridOffsetBytes);
+  auto* const grid_base =
+      reinterpret_cast<std::uint16_t*>(map_extent_base());
   fill_word(grid_base, kNativeMapContainerWords, 0U);
 
-  map_grid_row_advance_value = 0x00C8U;
-  map_grid_value_reset_map_grid_state_slot_1 = 0x0078U;
-  map_grid_value_reset_map_grid_state_slot_2 = 0x0032U;
+  map_grid_row_advance_storage() = 0x00C8U;
+  map_grid_value_1() = 0x0078U;
+  map_grid_value_2() = 0x0032U;
   set_map_view_origin(0x003CU, 0x0019U);
 
   map_grid_pointer_offset_reset_map_grid_state_slot_1 = kMapContainerGridOffsetWords;
   map_grid_pointer_offset_reset_map_grid_state_slot_2 = kMapContainerGridOffsetWords +
       kDefaultRelativeMapGridPointerOffset;
-  map_grid_value_reset_map_grid_state_slot_3 = 1U;
+  map_grid_value_3() = 1U;
   map_grid_pointer_offset_reset_map_grid_state_slot_4 = map_grid_pointer_offset_reset_map_grid_state_slot_2;
   map_grid_pointer_offset_reset_map_grid_state_slot_3 = map_grid_pointer_offset_reset_map_grid_state_slot_2;
 
-  auto* const native_extent = reinterpret_cast<std::uint16_t*>(
-      map_grid_storage.data() + kMapContainerGridOffsetBytes);
+  auto* const native_extent =
+      reinterpret_cast<std::uint16_t*>(map_extent_base());
   auto* const native_grid =
       native_extent + kDefaultRelativeMapGridPointerOffset;
   publish_native_map_grid_pointer(kNativeMapExtentPointer, native_extent);
@@ -188,12 +271,13 @@ void or_map_grid_rectangle(
   const auto rectangle_width = static_cast<std::uint16_t>(width);
   const auto rectangle_height = static_cast<std::uint16_t>(height);
   const auto word_value = static_cast<std::uint16_t>(value);
+  auto& flags = map_flags_storage();
   for (std::uint16_t row = 0; row < rectangle_height; ++row) {
     const auto start = static_cast<std::size_t>(
         (static_cast<std::uint32_t>(start_y) + row) * kMapGridColumns +
         start_x);
     for (std::uint16_t column = 0; column < rectangle_width; ++column) {
-      map_grid_flags[start + column] |= word_value;
+      flags[start + column] |= word_value;
     }
   }
 }
@@ -413,29 +497,42 @@ MapGridSnapshot map_grid_snapshot() noexcept {
 }
 
 MapGridSnapshot map_grid_flags_snapshot() noexcept {
-  return map_grid_flags;
+  return map_flags_storage();
 }
 
 MapGridStateSnapshot map_grid_state_snapshot() noexcept {
   MapGridStateSnapshot snapshot{};
-  snapshot.flags = map_grid_flags;
+  snapshot.flags = map_flags_storage();
   std::memcpy(snapshot.storage.data(),
-              map_grid_storage.data() + kMapContainerGridOffsetBytes,
+              map_extent_base(),
               snapshot.storage.size());
-  snapshot.value_map_grid_state_snapshot_slot_3 = map_state_word_reset_map_grid_state_slot_1;
-  snapshot.value_map_grid_state_snapshot_slot_4 = map_state_word_reset_map_grid_state_slot_2;
-  snapshot.value_map_grid_state_snapshot_slot_5 = map_tile_draw_origin;
-  snapshot.value_map_grid_state_snapshot_slot_6 = map_grid_row_advance_value;
-  snapshot.value_map_grid_state_snapshot_slot_7 = map_grid_value_reset_map_grid_state_slot_1;
+  snapshot.value_map_grid_state_snapshot_slot_3 = map_state_word_1();
+  snapshot.value_map_grid_state_snapshot_slot_4 = map_state_word_2();
+  snapshot.value_map_grid_state_snapshot_slot_5 = map_tile_draw_origin_storage();
+  snapshot.value_map_grid_state_snapshot_slot_6 = map_grid_row_advance_storage();
+  snapshot.value_map_grid_state_snapshot_slot_7 = map_grid_value_1();
   const auto globals = global_state_snapshot();
   snapshot.value_map_grid_state_snapshot_slot_1 = globals.value_map_grid_state_snapshot_slot_1;
   snapshot.value_map_grid_state_snapshot_slot_2 = globals.value_map_grid_state_snapshot_slot_2;
-  snapshot.value_map_grid_state_snapshot_slot_8 = map_grid_value_reset_map_grid_state_slot_2;
-  snapshot.value_map_grid_state_snapshot_slot_9 = map_grid_value_reset_map_grid_state_slot_3;
-  snapshot.pointer_word_offset_map_grid_state_snapshot_slot_1 = map_grid_pointer_offset_reset_map_grid_state_slot_1;
-  snapshot.pointer_word_offset_map_grid_state_snapshot_slot_2 = map_grid_pointer_offset_reset_map_grid_state_slot_2;
-  snapshot.pointer_word_offset_map_grid_state_snapshot_slot_3 = map_grid_pointer_offset_reset_map_grid_state_slot_3;
-  snapshot.pointer_word_offset_map_grid_state_snapshot_slot_4 = map_grid_pointer_offset_reset_map_grid_state_slot_4;
+  snapshot.value_map_grid_state_snapshot_slot_8 = map_grid_value_2();
+  snapshot.value_map_grid_state_snapshot_slot_9 = map_grid_value_3();
+  if (native_image_is_mapped()) {
+    const auto base = static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(map_extent_base()));
+    snapshot.pointer_word_offset_map_grid_state_snapshot_slot_1 =
+        (read_native_pointer(kNativeMapExtentPointer) - base) / 2U;
+    snapshot.pointer_word_offset_map_grid_state_snapshot_slot_2 =
+        (read_native_pointer(kNativeCurrentMapGridPointer) - base) / 2U;
+    snapshot.pointer_word_offset_map_grid_state_snapshot_slot_3 =
+        (read_native_pointer(kNativeMapGridAliasSlot1) - base) / 2U;
+    snapshot.pointer_word_offset_map_grid_state_snapshot_slot_4 =
+        (read_native_pointer(kNativeMapGridAliasSlot2) - base) / 2U;
+  } else {
+    snapshot.pointer_word_offset_map_grid_state_snapshot_slot_1 = map_grid_pointer_offset_reset_map_grid_state_slot_1;
+    snapshot.pointer_word_offset_map_grid_state_snapshot_slot_2 = map_grid_pointer_offset_reset_map_grid_state_slot_2;
+    snapshot.pointer_word_offset_map_grid_state_snapshot_slot_3 = map_grid_pointer_offset_reset_map_grid_state_slot_3;
+    snapshot.pointer_word_offset_map_grid_state_snapshot_slot_4 = map_grid_pointer_offset_reset_map_grid_state_slot_4;
+  }
   return snapshot;
 }
 
@@ -454,21 +551,13 @@ std::uint16_t map_grid_word_from_current_pointer(
                              sizeof(std::uint16_t);
 
   if (native_image_is_mapped()) {
-    std::uint32_t native_pointer = 0U;
-    std::memcpy(&native_pointer,
-                reinterpret_cast<const void*>(kNativeCurrentMapGridPointer),
-                sizeof(native_pointer));
-    const auto storage_begin = reinterpret_cast<std::uintptr_t>(
-        map_grid_storage.data() + kMapContainerGridOffsetBytes);
-    const auto storage_end = reinterpret_cast<std::uintptr_t>(
-        map_grid_storage.data() + map_grid_storage.size());
-    const auto address = static_cast<std::uintptr_t>(native_pointer) +
-                         word_offset * sizeof(std::uint16_t);
-    if (native_pointer >= storage_begin && address <= storage_end &&
-        address >= static_cast<std::uintptr_t>(native_pointer)) {
-      static_assert(sizeof(std::uint16_t) == 2U);
-      return *reinterpret_cast<const std::uint16_t*>(address);
-    }
+    const auto native_pointer =
+        read_native_pointer(kNativeCurrentMapGridPointer);
+    if (native_pointer == 0U) return 0U;
+    static_assert(sizeof(std::uint16_t) == 2U);
+    return *reinterpret_cast<const std::uint16_t*>(
+        static_cast<std::uintptr_t>(native_pointer) +
+        word_offset * sizeof(std::uint16_t));
   }
 
   if (map_grid_pointer_offset_reset_map_grid_state_slot_2 >= storage_words ||
@@ -479,21 +568,20 @@ std::uint16_t map_grid_word_from_current_pointer(
 }
 
 std::uint16_t map_grid_flag_word(std::size_t word_index) noexcept {
-  return word_index < map_grid_flags.size()
-             ? map_grid_flags[word_index]
-             : 0U;
+  const auto& flags = map_flags_storage();
+  return word_index < flags.size() ? flags[word_index] : 0U;
 }
 
 void fill_map_grid_flags(std::uint16_t value) noexcept {
-  map_grid_flags.fill(value);
+  map_flags_storage().fill(value);
 }
 
 std::uint16_t map_tile_draw_origin_x() noexcept {
-  return map_tile_draw_origin;
+  return map_tile_draw_origin_storage();
 }
 
 std::uint16_t map_grid_row_advance() noexcept {
-  return map_grid_row_advance_value;
+  return map_grid_row_advance_storage();
 }
 
 void set_differential_map_tile_globals(
