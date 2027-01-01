@@ -55,8 +55,7 @@ KoeicdaLocaleInfo* resolved_default_locale(
 
 void* resolved_default_initializer(
     const KoeicdaThreadRecordDependencies& hooks) noexcept {
-  if (hooks.default_initializer_address == nullptr &&
-      native_image_is_mapped()) {
+  if (hooks.default_initializer_address == nullptr) {
     return default_initializer_address();
   }
   return hooks.default_initializer_address;

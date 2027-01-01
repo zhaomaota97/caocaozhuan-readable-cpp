@@ -116,6 +116,9 @@ void __cdecl record_free(void* pointer) noexcept {
 
 void __cdecl ignore_lock(int) noexcept {}
 
+void __cdecl ignore_koeicda_locale(
+    caocao::native::KoeicdaLocaleInfo*) noexcept {}
+
 void __cdecl onexit_handler() noexcept {
   ++onexit_handler_count;
 }
@@ -482,6 +485,25 @@ int main() {
   }
   reset_koeicda_runtime_dependencies();
   reset_koeicda_crt_dependencies();
+  reset_koeicda_thread_record_dependencies();
+  auto& koeicda_thread_hooks = koeicda_thread_record_dependencies();
+  koeicda_thread_hooks.free_memory = &record_free;
+  koeicda_thread_hooks.lock = &ignore_lock;
+  koeicda_thread_hooks.unlock = &ignore_lock;
+  koeicda_thread_hooks.release_locale_information = &ignore_koeicda_locale;
+  KoeicdaThreadRecord koeicda_unmapped_record{};
+  koeicda_unmapped_record.initializer_address = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(0x10008070U));
+  record_free_count = 0;
+  record_freed_pointer = nullptr;
+  release_thread_record(&koeicda_unmapped_record);
+  if (record_free_count != 1 ||
+      record_freed_pointer != &koeicda_unmapped_record) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda thread record freed default initializer\n";
+    return 1;
+  }
+  reset_koeicda_thread_record_dependencies();
   if (caocao::native::autodll_crt_startup_dependencies().state.thread_slot !=
           caocao::native::autodll_fls_index_fallback_storage() ||
       caocao::native::autodll_thread_cleanup_dependencies().fls_index !=
