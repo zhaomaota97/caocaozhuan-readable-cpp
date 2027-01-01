@@ -354,6 +354,11 @@ the check instead of silently falling back to a full-suite run.
 Use the following acceptance ladder. Do not jump to a slower gate merely to
 feel more certain about an isolated change.
 
+For the normal development loop, run the short native-checkpoint segment
+catalog instead of starting a full battle. See `docs/runtime-segments.md` and
+`tools/runtime-segments.json`; the runner enforces a small wall-clock budget
+per boundary and keeps longer checks explicit.
+
 Before selecting the next runtime fix, generate the stage matrix instead of
 starting a playthrough to discover coverage:
 
