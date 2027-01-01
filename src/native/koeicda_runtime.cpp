@@ -480,14 +480,16 @@ KoeicdaLocaleDefaults koeicda_locale_defaults() noexcept {
     return reinterpret_cast<const void*>(
         koeicda_native_address(preferred));
   };
-  if (defaults.shared == nullptr) defaults.shared = address(0x10008C60U);
-  if (defaults.numeric == nullptr) defaults.numeric = address(0x10008DACU);
-  if (defaults.monetary == nullptr) defaults.monetary = address(0x10008DA8U);
-  if (defaults.category == nullptr) defaults.category = address(0x10008DA4U);
-  if (defaults.time == nullptr) defaults.time = address(0x10008C5CU);
+  const auto slot = [&address](std::uintptr_t preferred) noexcept {
+    return *reinterpret_cast<const void* const*>(address(preferred));
+  };
+  if (defaults.shared == nullptr) defaults.shared = slot(0x10008C60U);
+  if (defaults.numeric == nullptr) defaults.numeric = slot(0x10008DACU);
+  if (defaults.monetary == nullptr) defaults.monetary = slot(0x10008DA8U);
+  if (defaults.category == nullptr) defaults.category = slot(0x10008DA4U);
+  if (defaults.time == nullptr) defaults.time = slot(0x10008C5CU);
   if (defaults.thread == nullptr) {
-    defaults.thread = *reinterpret_cast<const void* const*>(
-        koeicda_native_address(0x1000830CU));
+    defaults.thread = slot(0x1000830CU);
   }
   if (defaults.static_thread == nullptr) {
     defaults.static_thread = address(0x100082B8U);
