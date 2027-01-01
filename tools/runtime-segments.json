@@ -227,6 +227,26 @@
       "evidence": "verification/native-slot9-ready-segment.json",
       "budgetSeconds": 35,
       "default": true
+    },
+    {
+      "name": "scenario31-slot9-battle-ready",
+      "scenario": 31,
+      "boundary": "player-controlled-battle-input",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": ["-ExerciseLoadedBattle", "-LoadedBattleReadyOnly", "-LoadSlotIndex", "8", "-TimeoutSeconds", "180", "-LoadedBattleReadyTimeoutSeconds", "90"],
+      "evidence": "verification/scenario31-slot9-battle-ready-segment.json",
+      "budgetSeconds": 45,
+      "default": true
+    },
+    {
+      "name": "scenario31-slot9-movement-cancel",
+      "scenario": 31,
+      "boundary": "movement-commit-and-cancel-restore",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": ["-ExerciseLoadedBattle", "-LoadedBattleMovementCancelOnly", "-LoadSlotIndex", "8", "-TimeoutSeconds", "180", "-LoadedBattleReadyTimeoutSeconds", "90"],
+      "evidence": "verification/scenario31-slot9-movement-cancel-segment.json",
+      "budgetSeconds": 45,
+      "default": true
     }
   ]
 }
