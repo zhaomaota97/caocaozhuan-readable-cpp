@@ -365,6 +365,7 @@ constexpr std::uintptr_t kNativeBannerCallbackPreferredAddress = 0x10008A84U;
 constexpr std::uintptr_t kNativeSmallBlockCountPreferredAddress = 0x10008DB4U;
 constexpr std::uintptr_t kNativeSmallBlockBlocksPreferredAddress = 0x10008DB8U;
 constexpr std::uintptr_t kNativeSecurityCookiePreferredAddress = 0x10008550U;
+constexpr std::uintptr_t kNativeNewHandlerModePreferredAddress = 0x10008BECU;
 constexpr std::uintptr_t kNativeProcessCodePagePreferredAddress = 0x10008CA0U;
 constexpr std::uintptr_t kNativeMultibyteCachePreferredAddress = 0x10008DD0U;
 constexpr std::uintptr_t kNativeGlobalUnwindContinuationPreferredAddress =
@@ -575,14 +576,18 @@ void* __cdecl allocate_with_new_handler(
 
 // 0x10003C92 supplies the DLL's global new-handler mode to 0x10003C66.
 void* __cdecl malloc_with_runtime_new_mode(std::uint32_t size) noexcept {
-  return allocate_with_new_handler(size, dependencies.new_handler_mode);
+  auto& new_handler_mode = native_scalar(
+      dependencies.new_handler_mode, kNativeNewHandlerModePreferredAddress);
+  return allocate_with_new_handler(size, new_handler_mode);
 }
 
 // 0x100046E5 compares the fastcall cookie with the process cookie and tail
 // transfers to the failure reporter only when they differ.
 void __fastcall verify_security_cookie(void* cookie) noexcept {
+  auto& expected_cookie = native_scalar(
+      dependencies.expected_cookie, kNativeSecurityCookiePreferredAddress);
   if (reinterpret_cast<std::uintptr_t>(cookie) !=
-      static_cast<std::uintptr_t>(dependencies.expected_cookie)) {
+      static_cast<std::uintptr_t>(expected_cookie)) {
     dependencies.report_cookie_failure();
   }
 }
