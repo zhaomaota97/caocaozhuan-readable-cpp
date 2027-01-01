@@ -8,6 +8,7 @@
 #include <caocao/native/autodll_initializer_tables.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_locale.hpp>
+#include <caocao/native/autodll_locale_cleanup.hpp>
 #include <caocao/native/autodll_onexit.hpp>
 #include <caocao/native/autodll_process_notification.hpp>
 #include <caocao/native/autodll_record_arena.hpp>
@@ -60,6 +61,8 @@ int autodll_onexit_count = 0;
 int autodll_runtime_initializer_count = 0;
 int autodll_banner_message_count = 0;
 int autodll_locale_release_count = 0;
+int autodll_cleanup_free_count = 0;
+void* autodll_cleanup_freed_pointer = nullptr;
 int autodll_record_free_count = 0;
 void* autodll_record_freed_pointer = nullptr;
 std::uint32_t autodll_code_page_lock_count = 0U;
@@ -178,6 +181,11 @@ get_autodll_locale_test_record() noexcept {
 void __cdecl record_autodll_locale_release(
     caocao::native::AutoDllLocaleInfo*) noexcept {
   ++autodll_locale_release_count;
+}
+
+void __cdecl record_autodll_cleanup_free(void* pointer) noexcept {
+  ++autodll_cleanup_free_count;
+  autodll_cleanup_freed_pointer = pointer;
 }
 
 int __stdcall ignore_autodll_cp_info(
@@ -1005,6 +1013,41 @@ int main() {
     std::cerr << "AutoDLL static/default locale fallback is not wired\n";
     return 1;
   }
+  reset_autodll_locale_cleanup_dependencies();
+  auto& autodll_cleanup = autodll_locale_cleanup_dependencies();
+  if (autodll_cleanup.state->default_numeric[0] == nullptr ||
+      autodll_cleanup.state->static_numeric[0] !=
+          autodll_cleanup.state->default_numeric[0] ||
+      std::strcmp(static_cast<const char*>(
+                      autodll_cleanup.state->static_numeric[0]),
+                  ".") != 0 ||
+      std::strcmp(static_cast<const char*>(
+                      autodll_cleanup.state->static_numeric[1]),
+                  "") != 0 ||
+      autodll_cleanup.state->default_monetary[6] == nullptr ||
+      std::strcmp(static_cast<const char*>(
+                      autodll_cleanup.state->default_monetary[6]),
+                  "") != 0) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL static locale cleanup tables were not restored\n";
+    return 1;
+  }
+  autodll_cleanup.free_memory = &record_autodll_cleanup_free;
+  std::array<const void*, 3> autodll_cleanup_numeric{
+      autodll_cleanup.state->static_numeric[0],
+      autodll_cleanup.state->static_numeric[1],
+      reinterpret_cast<const void*>(std::uintptr_t{0x1234U})};
+  autodll_cleanup_free_count = 0;
+  autodll_cleanup_freed_pointer = nullptr;
+  release_autodll_locale_numeric_data(autodll_cleanup_numeric.data());
+  if (autodll_cleanup_free_count != 1 ||
+      autodll_cleanup_freed_pointer !=
+          reinterpret_cast<void*>(std::uintptr_t{0x1234U})) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL locale cleanup did not preserve static aliases\n";
+    return 1;
+  }
+  reset_autodll_locale_cleanup_dependencies();
   std::array<std::uint8_t, 0x60> autodll_object{};
   reset_autodll_runtime_query_dependencies();
   initialize_autodll_object(autodll_object.data());

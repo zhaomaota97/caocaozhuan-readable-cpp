@@ -9,7 +9,20 @@
 namespace caocao::native {
 namespace {
 
-AutoDllLocaleCleanupState default_state{};
+constexpr char kLocaleNumericDot[] = ".";
+constexpr char kLocaleEmptyString[] = "";
+
+AutoDllLocaleCleanupState make_default_state() noexcept {
+  AutoDllLocaleCleanupState state{};
+  state.default_numeric = {
+      kLocaleNumericDot, kLocaleEmptyString, kLocaleEmptyString};
+  state.static_numeric = state.default_numeric;
+  state.default_monetary.fill(kLocaleEmptyString);
+  state.static_monetary = state.default_monetary;
+  return state;
+}
+
+AutoDllLocaleCleanupState default_state = make_default_state();
 
 constexpr std::uintptr_t kNativeDefaultLocalePreferredAddress = 0x100097ECU;
 constexpr std::uintptr_t kNativeStaticNumericPreferredAddress = 0x100097BCU;
@@ -53,7 +66,7 @@ autodll_locale_cleanup_dependencies() noexcept {
 }
 
 void reset_autodll_locale_cleanup_dependencies() noexcept {
-  default_state = AutoDllLocaleCleanupState{};
+  default_state = make_default_state();
   dependencies = kDefaultDependencies;
 }
 
