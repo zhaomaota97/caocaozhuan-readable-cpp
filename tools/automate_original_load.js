@@ -23,6 +23,10 @@ const getDlgCtrlID = new NativeFunction(
   user32.getExportByName('GetDlgCtrlID'),
   'int', ['pointer'],
 );
+const getClientRect = new NativeFunction(
+  user32.getExportByName('GetClientRect'),
+  'int', ['pointer', 'pointer'],
+);
 const getDlgItem = new NativeFunction(
   user32.getExportByName('GetDlgItem'),
   'pointer', ['pointer', 'int'],
@@ -108,6 +112,9 @@ function windowClass(window) {
 }
 
 function describe(window, child = false) {
+  const client = Memory.alloc(16);
+  client.writeByteArray(new Array(16).fill(0));
+  const hasClient = safeRead(() => getClientRect(window, client), 0) !== 0;
   return {
     handle: window.toString(),
     child,
@@ -117,6 +124,8 @@ function describe(window, child = false) {
     className: windowClass(window),
     text: windowText(window),
     textBytes: windowTextBytes(window),
+    width: hasClient ? client.add(8).readS32() : 0,
+    height: hasClient ? client.add(12).readS32() : 0,
   };
 }
 
@@ -539,7 +548,17 @@ rpc.exports = {
     if (popup.isNull()) return { error: 'load-dialog-not-found' };
     return activateSelection(popup);
   },
+  activateselection() {
+    const popup = findLoadPopup();
+    if (popup.isNull()) return { error: 'load-dialog-not-found' };
+    return activateSelection(popup);
+  },
   activateExisting(item) {
+    const popup = findLoadPopup();
+    if (popup.isNull()) return { error: 'load-dialog-not-found' };
+    return activateExistingSelection(popup, item >>> 0);
+  },
+  activateexisting(item) {
     const popup = findLoadPopup();
     if (popup.isNull()) return { error: 'load-dialog-not-found' };
     return activateExistingSelection(popup, item >>> 0);
@@ -573,6 +592,51 @@ rpc.exports = {
     const popup = findLoadPopup();
     if (popup.isNull()) return { error: 'load-dialog-not-found' };
     return clickRow(popup, item >>> 0);
+  },
+  doubleclick(item) {
+    const popup = findLoadPopup();
+    if (popup.isNull()) return { error: 'load-dialog-not-found' };
+    const list = getDlgItem(popup, 0x05cf);
+    if (list.isNull()) return { error: 'list-not-found' };
+    showWindow(popup, 5);
+    showWindow(list, 5);
+    const itemRect = Memory.alloc(16);
+    itemRect.writeByteArray(new Array(16).fill(0));
+    sendMessageA(list, 0x100e, ptr(item >>> 0), itemRect);
+    const x = Math.trunc((itemRect.readS32() + itemRect.add(8).readS32()) / 2);
+    const y = Math.trunc((itemRect.add(4).readS32() + itemRect.add(12).readS32()) / 2);
+    const point = ptr(((y & 0xffff) << 16) | (x & 0xffff));
+    setFocus(list);
+    sendMessageA(list, 0x102b, ptr(item >>> 0), ptr(0));
+    const down1 = sendMessageA(list, 0x0201, ptr(1), point);
+    const up1 = sendMessageA(list, 0x0202, ptr(0), point);
+    const down2 = sendMessageA(list, 0x0203, ptr(1), point);
+    const up2 = sendMessageA(list, 0x0202, ptr(0), point);
+    return { list: list.toString(), item, x, y, down1, up1, down2, up2 };
+  },
+  postdoubleclick(item) {
+    const popup = findLoadPopup();
+    if (popup.isNull()) return { error: 'load-dialog-not-found' };
+    const list = getDlgItem(popup, 0x05cf);
+    if (list.isNull()) return { error: 'list-not-found' };
+    const state = Memory.alloc(20);
+    state.writeByteArray(new Array(20).fill(0));
+    state.writeU32(8);
+    state.add(4).writeS32(item >>> 0);
+    state.add(12).writeU32(3);
+    state.add(16).writeU32(3);
+    const selected = sendMessageA(list, 0x102b, ptr(item >>> 0), state);
+    const itemRect = Memory.alloc(16);
+    itemRect.writeByteArray(new Array(16).fill(0));
+    sendMessageA(list, 0x100e, ptr(item >>> 0), itemRect);
+    const x = Math.trunc((itemRect.readS32() + itemRect.add(8).readS32()) / 2);
+    const y = Math.trunc((itemRect.add(4).readS32() + itemRect.add(12).readS32()) / 2);
+    const point = ptr(((y & 0xffff) << 16) | (x & 0xffff));
+    const down1 = postMessageA(list, 0x0201, ptr(1), point);
+    const up1 = postMessageA(list, 0x0202, ptr(0), point);
+    const down2 = postMessageA(list, 0x0203, ptr(1), point);
+    const up2 = postMessageA(list, 0x0202, ptr(0), point);
+    return { list: list.toString(), item, x, y, selected, down1, up1, down2, up2 };
   },
   skipAudioStop() {
     const branch = Process.getModuleByName('Ekd5.exe')

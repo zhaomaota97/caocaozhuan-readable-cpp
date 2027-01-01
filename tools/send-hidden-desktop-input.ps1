@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory = $true)]
     [int] $ProcessId,
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Click', 'DoubleClick', 'Key')]
+    [ValidateSet('Click', 'RightClick', 'DoubleClick', 'Key')]
     [string] $Action,
     [string] $DesktopName,
     [int] $X = 320,
@@ -21,6 +21,8 @@ using System.Runtime.InteropServices;
 public static class HiddenDesktopInput {
     private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
     private const uint MOUSEEVENTF_LEFTUP = 0x0004;
+    private const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
+    private const uint MOUSEEVENTF_RIGHTUP = 0x0010;
     private const uint KEYEVENTF_KEYUP = 0x0002;
 
     [DllImport("user32.dll")]
@@ -48,6 +50,13 @@ public static class HiddenDesktopInput {
         return true;
     }
 
+    public static bool RightClick(int x, int y) {
+        if (!SetCursorPos(x, y)) return false;
+        mouse_event(MOUSEEVENTF_RIGHTDOWN, 0, 0, 0, UIntPtr.Zero);
+        mouse_event(MOUSEEVENTF_RIGHTUP, 0, 0, 0, UIntPtr.Zero);
+        return true;
+    }
+
     public static bool PressKey(byte key) {
         keybd_event(key, 0, 0, UIntPtr.Zero);
         keybd_event(key, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
@@ -57,6 +66,8 @@ public static class HiddenDesktopInput {
 '@
     if ($Action -eq 'Click') {
         $sent = [HiddenDesktopInput]::Click($X, $Y)
+    } elseif ($Action -eq 'RightClick') {
+        $sent = [HiddenDesktopInput]::RightClick($X, $Y)
     } elseif ($Action -eq 'DoubleClick') {
         $sent = [HiddenDesktopInput]::DoubleClick($X, $Y)
     } else {

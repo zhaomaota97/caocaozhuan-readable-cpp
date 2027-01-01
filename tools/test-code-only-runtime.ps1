@@ -66,6 +66,13 @@ param(
     # a scenario-specific pair of unit slots here silently turns a round-limit
     # defeat into an apparent success.
     [int[]] $ObjectiveUnits = @(),
+    # Some native victory conditions prove a positional objective instead of
+    # defeating a unit. These are native unit-table slots recovered from the
+    # scenario command stream, not UI names. Supplying one requires both.
+    [ValidateRange(-1, 0x72)]
+    [int] $AdjacentObjectiveActorUnit = -1,
+    [ValidateRange(-1, 0x72)]
+    [int] $AdjacentObjectiveTargetUnit = -1,
     [switch] $NoPersistentControlHost,
     [string] $EvidenceOutput
 )
@@ -347,6 +354,15 @@ if ($ExercisePlaythrough -and (
         $ExerciseLoadGame -or $ExerciseSaveGame -or
         $ExerciseInformationMenus -or $ExerciseApplicationMenuExtensions)) {
     throw 'ExercisePlaythrough is a separate full-stage acceptance gate'
+}
+if (($AdjacentObjectiveActorUnit -lt 0) -ne
+        ($AdjacentObjectiveTargetUnit -lt 0)) {
+    throw ('AdjacentObjectiveActorUnit and AdjacentObjectiveTargetUnit ' +
+        'must be supplied together')
+}
+if ($AdjacentObjectiveActorUnit -ge 0 -and
+        $AdjacentObjectiveActorUnit -eq $AdjacentObjectiveTargetUnit) {
+    throw 'adjacent objective actor and target must be different units'
 }
 if ($CaptureBattleCheckpoint -and -not (
         $ExercisePlaythrough -or $ExerciseLoadedBattle)) {
@@ -3297,17 +3313,258 @@ try {
         return $distances
     }
 
+    function Get-PlaythroughTerrainRouteDistanceMap {
+        param(
+            [Parameter(Mandatory = $true)] [int] $Unit,
+            [Parameter(Mandatory = $true)] [int] $TargetX,
+            [Parameter(Mandatory = $true)] [int] $TargetY,
+            [Parameter(Mandatory = $true)] [int] $Budget,
+            [Parameter(Mandatory = $true)] $NativeRange
+        )
+        # The observed range is only one turn. A distant objective requires
+        # choosing a frontier cell that makes progress along terrain the
+        # native unit can actually enter on a future turn. Read the same live
+        # tile table and class-cost row used by native range propagation; do
+        # not infer walkability from rendered sprites or screen distance.
+        $process = Get-Process -Id $gameProcessId -ErrorAction Stop
+        $module = $process.Modules | Where-Object {
+            $_.ModuleName -ieq [IO.Path]::GetFileName($process.Path)
+        } | Select-Object -First 1
+        if ($null -eq $module) {
+            throw ('game executable module is unavailable for pid {0}' -f
+                $gameProcessId)
+        }
+        $handle = [CaoCaoAcceptanceMemory]::OpenProcess(
+            0x0010, $false, $gameProcessId)
+        if ($handle -eq [IntPtr]::Zero) {
+            throw ('OpenProcess failed for pid {0}: {1}' -f
+                $gameProcessId,
+                [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+        }
+        try {
+            $moduleBase = $module.BaseAddress.ToInt64()
+            $dimensions = New-Object byte[] 2
+            $dimensionsRead = [UIntPtr]::Zero
+            if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
+                    $handle, [IntPtr] ($moduleBase + 0x0B422C),
+                    $dimensions, [UIntPtr]::new(2),
+                    [ref] $dimensionsRead)) {
+                throw ('ReadProcessMemory failed for terrain dimensions: ' +
+                    $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))
+            }
+            $width = [int] $dimensions[0]
+            $height = [int] $dimensions[1]
+            if ($width -le 0 -or $height -le 0) {
+                throw ('native terrain dimensions are invalid: {0}x{1}' -f
+                    $width, $height)
+            }
+
+            $baseBytes = New-Object byte[] 4
+            $baseRead = [UIntPtr]::Zero
+            if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
+                    $handle, [IntPtr] ($moduleBase + 0x0AEB44),
+                    $baseBytes, [UIntPtr]::new(4), [ref] $baseRead)) {
+                throw ('ReadProcessMemory failed for terrain container: ' +
+                    $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))
+            }
+            $mapBase = [BitConverter]::ToUInt32($baseBytes, 0)
+            if ($mapBase -eq 0) {
+                throw 'native terrain container has a null payload pointer'
+            }
+            $cellCount = $width * $height
+            $tiles = New-Object byte[] $cellCount
+            $tilesRead = [UIntPtr]::Zero
+            if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
+                    $handle, [IntPtr] ($mapBase + 0x0640), $tiles,
+                    [UIntPtr]::new($cellCount), [ref] $tilesRead)) {
+                throw ('ReadProcessMemory failed for terrain tiles: ' +
+                    $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))
+            }
+
+            $actionBytes = New-Object byte[] 4
+            $actionRead = [UIntPtr]::Zero
+            $unitAddress = $moduleBase + 0x0B2C50 + $Unit * 0x24
+            if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
+                    $handle, [IntPtr] $unitAddress, $actionBytes,
+                    [UIntPtr]::new($actionBytes.Length), [ref] $actionRead)) {
+                throw ('ReadProcessMemory failed for unit action identity: ' +
+                    $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))
+            }
+            # action_movement_cost receives the unit record and derives its
+            # class from the record table selected by the unit's first dword.
+            # Unit byte +0x0C is the configuration class and is not the terrain
+            # cost row. Using it made the multi-turn route treat the southern
+            # gate as impassable and repeatedly stop at the northern edge.
+            $actionIndex = [BitConverter]::ToUInt32($actionBytes, 0)
+            $actionStateBytes = New-Object byte[] 1
+            $actionStateRead = [UIntPtr]::Zero
+            $actionStateAddress = $moduleBase + 0x0A1B68 +
+                $actionIndex * 0x48 + 0x2B
+            if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
+                    $handle, [IntPtr] $actionStateAddress, $actionStateBytes,
+                    [UIntPtr]::new(1), [ref] $actionStateRead)) {
+                throw ('ReadProcessMemory failed for action class state: ' +
+                    $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))
+            }
+            $classState = [int] $actionStateBytes[0]
+            $terrainClass = if ($classState -le 0x26) {
+                [int] [Math]::Floor($classState / 3)
+            } elseif ($classState -lt 0x35) {
+                $classState - 0x1A
+            } else {
+                0x1B
+            }
+            if ($terrainClass -ge 0x1B) { return @{} }
+            $costRow = New-Object byte[] 0x3C
+            $costRead = [UIntPtr]::Zero
+            $costAddress = $moduleBase + 0x0AE4E0 + $terrainClass * 0x3C
+            if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
+                    $handle, [IntPtr] $costAddress, $costRow,
+                    [UIntPtr]::new($costRow.Length), [ref] $costRead)) {
+                throw ('ReadProcessMemory failed for class costs: ' +
+                    $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))
+            }
+            # action_movement_cost indexes class rows at +0x1E, not at the
+            # row base. Reading costRow[tile] directly treated the southern
+            # wall tile as walkable and hid the occupied gate cells from the
+            # multi-turn route.
+            $classCostOffset = 0x1E
+
+            # Some action records carry marker 0x22, which replaces every
+            # defined terrain cost with one in action_movement_cost. The live
+            # native range exposes that effective cost. Detect it from a cell
+            # whose path cost equals its Manhattan step count even though the
+            # class table gives it a higher cost; then use the same effective
+            # step cost for the multi-turn terrain route.
+            $movementCostIsUnit = $false
+            foreach ($cell in @($NativeRange.Cells)) {
+                if ($cell.X -lt 0 -or $cell.X -ge $width -or
+                        $cell.Y -lt 0 -or $cell.Y -ge $height) {
+                    continue
+                }
+                $tile = [int] $tiles[$cell.X + $cell.Y * $width]
+                $costIndex = $tile + $classCostOffset
+                if ($costIndex -lt 0 -or $costIndex -ge $costRow.Length) {
+                    continue
+                }
+                $classCost = [int] $costRow[$costIndex]
+                $steps = [Math]::Abs($cell.X - $NativeRange.StartX) +
+                    [Math]::Abs($cell.Y - $NativeRange.StartY)
+                if ($classCost -gt 1 -and $classCost -ne 0xFF -and
+                        [int] $cell.Cost -eq $steps) {
+                    $movementCostIsUnit = $true
+                    break
+                }
+            }
+
+            $passable = New-Object bool[] $cellCount
+            for ($index = 0; $index -lt $cellCount; ++$index) {
+                $tile = [int] $tiles[$index]
+                $costIndex = $tile + $classCostOffset
+                $effectiveCost = 0xFF
+                if ($costIndex -ge 0 -and $costIndex -lt $costRow.Length -and
+                        [int] $costRow[$costIndex] -ne 0xFF) {
+                    if ($movementCostIsUnit) {
+                        $effectiveCost = 1
+                    } elseif ([int] $costRow[$costIndex] -le $Budget) {
+                        $effectiveCost = [int] $costRow[$costIndex]
+                    }
+                }
+                $passable[$index] = $effectiveCost -ne 0xFF
+            }
+
+            $distance = New-Object int[] $cellCount
+            $visited = New-Object bool[] $cellCount
+            for ($index = 0; $index -lt $cellCount; ++$index) {
+                $distance[$index] = [int]::MaxValue
+            }
+            $sources = @()
+            if ($TargetX -ge 0 -and $TargetX -lt $width -and
+                    $TargetY -ge 0 -and $TargetY -lt $height) {
+                $sources += $TargetX + $TargetY * $width
+            }
+            foreach ($delta in @(@(1, 0), @(-1, 0), @(0, 1), @(0, -1))) {
+                $sourceX = $TargetX + $delta[0]
+                $sourceY = $TargetY + $delta[1]
+                if ($sourceX -ge 0 -and $sourceX -lt $width -and
+                        $sourceY -ge 0 -and $sourceY -lt $height) {
+                    $sources += $sourceX + $sourceY * $width
+                }
+            }
+            foreach ($source in $sources) {
+                $distance[$source] = 0
+            }
+
+            for ($step = 0; $step -lt $cellCount; ++$step) {
+                $current = -1
+                $currentDistance = [int]::MaxValue
+                for ($index = 0; $index -lt $cellCount; ++$index) {
+                    if (-not $visited[$index] -and
+                            $distance[$index] -lt $currentDistance) {
+                        $current = $index
+                        $currentDistance = $distance[$index]
+                    }
+                }
+                if ($current -lt 0) { break }
+                $visited[$current] = $true
+                $currentX = $current % $width
+                $currentY = [int] [Math]::Floor($current / $width)
+                $entryCost = if ($movementCostIsUnit) { 1 } else {
+                    [int] $costRow[
+                        ([int] $tiles[$current]) + $classCostOffset]
+                }
+                foreach ($delta in @(
+                        @(1, 0), @(-1, 0), @(0, 1), @(0, -1))) {
+                    $nextX = $currentX + $delta[0]
+                    $nextY = $currentY + $delta[1]
+                    if ($nextX -lt 0 -or $nextX -ge $width -or
+                            $nextY -lt 0 -or $nextY -ge $height) {
+                        continue
+                    }
+                    $next = $nextX + $nextY * $width
+                    if ($visited[$next] -or -not $passable[$next] -or
+                            -not $passable[$current]) {
+                        continue
+                    }
+                    $candidate = $currentDistance + $entryCost
+                    if ($candidate -lt $distance[$next]) {
+                        $distance[$next] = $candidate
+                    }
+                }
+            }
+
+            $distances = @{}
+            for ($index = 0; $index -lt $cellCount; ++$index) {
+                if (-not $passable[$index] -or
+                        $distance[$index] -eq [int]::MaxValue) {
+                    continue
+                }
+                $distances[('{0},{1}' -f ($index % $width),
+                    [int] [Math]::Floor($index / $width))] =
+                        [int] $distance[$index]
+            }
+            return $distances
+        } finally {
+            [void] [CaoCaoAcceptanceMemory]::CloseHandle($handle)
+        }
+    }
+
     function Get-PlaythroughMoveDestinations {
         param(
             [Parameter(Mandatory = $true)] [hashtable] $Positions,
             [Parameter(Mandatory = $true)] $UnitPosition,
             [Parameter(Mandatory = $true)] $TargetPosition,
+            [Parameter(Mandatory = $true)] [int] $TargetCellX,
+            [Parameter(Mandatory = $true)] [int] $TargetCellY,
             [Parameter(Mandatory = $true)] [int] $ClientWidth,
             [Parameter(Mandatory = $true)] [int] $ClientHeight,
             $NativeRange = $null,
+            $MapTransform = $null,
             [hashtable] $OccupiedCells = @{}
         )
         $destinations = @()
+        $currentDestination = $null
+        $currentRouteDistance = [int]::MaxValue
         # Clicking inside the map edge band intentionally scrolls the camera.
         # Acceptance destinations stay outside that band so native target
         # coordinates still refer to the cell selected in this camera frame.
@@ -3315,27 +3572,73 @@ try {
         $viewportTop = 0x38
         $safeTop = $viewportTop + $safeMargin
         if ($null -ne $NativeRange) {
-            $targetCellX = [int] $NativeRange.StartX + [int] [Math]::Round(
-                ($TargetPosition.X - $UnitPosition.X) / 0x30)
-            $targetCellY = [int] $NativeRange.StartY + [int] [Math]::Round(
-                ($TargetPosition.Y - $UnitPosition.Y) / 0x30)
             $walkableDistances = Get-PlaythroughWalkableDistanceMap `
-                -TargetX $targetCellX -TargetY $targetCellY
+                -TargetX $TargetCellX -TargetY $TargetCellY
+            $terrainDistances = Get-PlaythroughTerrainRouteDistanceMap `
+                -Unit $NativeRange.Unit -TargetX $TargetCellX `
+                -TargetY $TargetCellY -Budget $NativeRange.Budget `
+                -NativeRange $NativeRange
             foreach ($cell in $NativeRange.Cells) {
+                $cellKey = '{0},{1}' -f $cell.X, $cell.Y
+                $routeDistance = if ($terrainDistances.ContainsKey($cellKey)) {
+                    [int] $terrainDistances[$cellKey]
+                } else {
+                    [int]::MaxValue
+                }
                 if ($cell.X -eq $NativeRange.StartX -and
                         $cell.Y -eq $NativeRange.StartY) {
+                    # A turn can end at the current cell after selecting it in
+                    # the native movement menu. This is required when the
+                    # current cell is already this turn's closest reachable
+                    # point on the multi-turn terrain route. Choosing a less
+                    # optimal neighbour instead made the acceptance driver
+                    # oscillate between two frontier cells forever.
+                    $currentRouteDistance = $routeDistance
+                    $currentPoint = if ($null -ne $MapTransform) {
+                        Convert-MapCellToClientPoint `
+                            -X ([int] $cell.X) -Y ([int] $cell.Y) `
+                            -Transform $MapTransform
+                    } else {
+                        [pscustomobject] @{
+                            X = [int] $UnitPosition.X
+                            Y = [int] $UnitPosition.Y
+                        }
+                    }
+                    if ($currentPoint.X -ge $safeMargin -and
+                            $currentPoint.Y -ge $safeTop -and
+                            $currentPoint.X -lt ($ClientWidth - $safeMargin) -and
+                            $currentPoint.Y -lt ($ClientHeight - $safeMargin)) {
+                        $currentDestination = [pscustomobject] @{
+                            X = [int] $currentPoint.X
+                            Y = [int] $currentPoint.Y
+                            Priority = 0
+                            PathDistance = 0
+                            RouteDistance = $routeDistance
+                            Score =
+                                [Math]::Abs($currentPoint.X - $TargetPosition.X) +
+                                    [Math]::Abs($currentPoint.Y - $TargetPosition.Y)
+                            IsCurrentCell = $true
+                        }
+                    }
                     continue
                 }
-                $cellKey = '{0},{1}' -f $cell.X, $cell.Y
                 # Range propagation permits a path through same-side records,
                 # but a destination occupied by another unit is not a legal
                 # movement commit. Use the live logical roster rather than a
                 # viewport-culled render block that can briefly be stale.
                 if ($OccupiedCells.ContainsKey($cellKey)) { continue }
-                $x = [int] $UnitPosition.X +
-                    ([int] $cell.X - [int] $NativeRange.StartX) * 0x30
-                $y = [int] $UnitPosition.Y +
-                    ([int] $cell.Y - [int] $NativeRange.StartY) * 0x30
+                if ($null -ne $MapTransform) {
+                    $cellPoint = Convert-MapCellToClientPoint `
+                        -X ([int] $cell.X) -Y ([int] $cell.Y) `
+                        -Transform $MapTransform
+                    $x = [int] $cellPoint.X
+                    $y = [int] $cellPoint.Y
+                } else {
+                    $x = [int] $UnitPosition.X +
+                        ([int] $cell.X - [int] $NativeRange.StartX) * 0x30
+                    $y = [int] $UnitPosition.Y +
+                        ([int] $cell.Y - [int] $NativeRange.StartY) * 0x30
+                }
                 if ($x -lt $safeMargin -or $y -lt $safeTop -or
                         $x -ge ($ClientWidth - $safeMargin) -or
                         $y -ge ($ClientHeight - $safeMargin)) {
@@ -3351,15 +3654,32 @@ try {
                     Y = [int] $y
                     Priority = [int] $cell.Cost
                     PathDistance = $pathDistance
+                    RouteDistance = $routeDistance
                     Score =
                         [Math]::Abs($x - $TargetPosition.X) +
                         [Math]::Abs($y - $TargetPosition.Y)
+                    IsCurrentCell = $false
                 }
             }
             if ($destinations.Count -gt 0) {
+                $targetIsAdjacent =
+                    [Math]::Abs($NativeRange.StartX - $TargetCellX) +
+                        [Math]::Abs($NativeRange.StartY - $TargetCellY) -eq 1
+                if ($null -eq $currentDestination) { return @() }
+                if ($targetIsAdjacent) {
+                    $destinations += $currentDestination
+                }
                 return @($destinations |
                     Sort-Object X, Y -Unique |
-                    Sort-Object PathDistance, Score, Priority, X, Y |
+                    Sort-Object RouteDistance, PathDistance, Score, Priority, X, Y |
+                    Select-Object -First 96)
+            }
+            if ($null -ne $currentDestination -and
+                    $currentRouteDistance -lt [int]::MaxValue) {
+                $destinations += $currentDestination
+                return @($destinations |
+                    Sort-Object X, Y -Unique |
+                    Sort-Object RouteDistance, PathDistance, Score, Priority, X, Y |
                     Select-Object -First 96)
             }
             # Current native range is authoritative. Falling through to the
@@ -3421,6 +3741,7 @@ try {
                     Score =
                         [Math]::Abs($destination.X - $TargetPosition.X) +
                         [Math]::Abs($destination.Y - $TargetPosition.Y)
+                    RouteDistance = [int]::MaxValue
                 }
             }
         }
@@ -3461,6 +3782,7 @@ try {
                         Score =
                             [Math]::Abs($x - $TargetPosition.X) +
                             [Math]::Abs($y - $TargetPosition.Y)
+                        RouteDistance = [int]::MaxValue
                     }
                 }
             }
@@ -7017,8 +7339,19 @@ try {
             $loadedSaveEnemyCells = @()
             $playthroughViewportScrollFailures = 0
             $playthroughViewportDiagnostic = ''
-            $objectiveUnitsExplicit = $ObjectiveUnits.Count -gt 0
-            $objectiveUnitSlots = @($ObjectiveUnits |
+            $adjacentObjectiveEnabled =
+                $AdjacentObjectiveActorUnit -ge 0 -and
+                    $AdjacentObjectiveTargetUnit -ge 0
+            $adjacentObjectiveReached = $false
+            $objectiveUnitsExplicit = $ObjectiveUnits.Count -gt 0 -or
+                $adjacentObjectiveEnabled
+            $extraObjectiveUnits = if ($adjacentObjectiveEnabled) {
+                @($AdjacentObjectiveTargetUnit)
+            } else {
+                @()
+            }
+            $objectiveUnitSlots = @(@($ObjectiveUnits) +
+                @($extraObjectiveUnits) |
                 ForEach-Object { [int] $_ } | Select-Object -Unique)
             $objectiveLastRenderedPositions = @{}
             $playthroughUnitMoved = $false
@@ -9110,6 +9443,19 @@ try {
                         Start-Sleep -Milliseconds 250
                         continue
                     }
+                    if ($adjacentObjectiveEnabled -and
+                            $adjacentObjectiveReached -and
+                            $unit -eq $AdjacentObjectiveActorUnit) {
+                        if (-not (Invoke-PlaythroughWaitAction)) {
+                            throw ('adjacent objective actor could not finish ' +
+                                'its native action menu with Wait')
+                        }
+                        $playthroughPendingActionTargets = @()
+                        $script:playthroughActionMenuPending = $false
+                        ++$playthroughActions
+                        Start-Sleep -Milliseconds 250
+                        continue
+                    }
                     if ($adjacentEnemies.Count -gt 0) {
                         if ($CaptureLoadedAttackCheckpoint) {
                             $loadedAttackCheckpointEvidence =
@@ -9354,6 +9700,29 @@ try {
                     Write-Output (('playthrough enemy roster expanded: {0}') -f
                         (($newLiveEnemies | ForEach-Object { [int] $_.Unit }) `
                             -join ','))
+                }
+                if ($adjacentObjectiveEnabled) {
+                    $adjacentActorLive = @($liveBattleUnits | Where-Object {
+                        [int] $_.Unit -eq $AdjacentObjectiveActorUnit
+                    }) | Select-Object -First 1
+                    $adjacentTargetLive = @($liveBattleUnits | Where-Object {
+                        [int] $_.Unit -eq $AdjacentObjectiveTargetUnit
+                    }) | Select-Object -First 1
+                    if ($null -ne $adjacentActorLive -and
+                            $null -ne $adjacentTargetLive -and
+                            ([Math]::Abs($adjacentActorLive.X -
+                                    $adjacentTargetLive.X) +
+                                [Math]::Abs($adjacentActorLive.Y -
+                                    $adjacentTargetLive.Y)) -le 1 -and
+                            -not $adjacentObjectiveReached) {
+                        $adjacentObjectiveReached = $true
+                        Write-Output (('adjacent objective reached: actor={0} ' +
+                            'target={1} actor-cell={2},{3} target-cell={4},{5}') -f
+                            $AdjacentObjectiveActorUnit,
+                            $AdjacentObjectiveTargetUnit,
+                            $adjacentActorLive.X, $adjacentActorLive.Y,
+                            $adjacentTargetLive.X, $adjacentTargetLive.Y)
+                    }
                 }
                 if ($null -ne $liveTransform) {
                     foreach ($liveUnit in $liveBattleUnits) {
@@ -9644,6 +10013,31 @@ try {
                         $actionLiveUnitsBySlot[[int] $actionLiveUnit.Unit] =
                             $actionLiveUnit
                     }
+                    if ($adjacentObjectiveEnabled -and
+                            $actionLiveUnitsBySlot.ContainsKey(
+                                $AdjacentObjectiveActorUnit) -and
+                            $actionLiveUnitsBySlot.ContainsKey(
+                                $AdjacentObjectiveTargetUnit)) {
+                        $adjacentActorLive =
+                            $actionLiveUnitsBySlot[$AdjacentObjectiveActorUnit]
+                        $adjacentTargetLive =
+                            $actionLiveUnitsBySlot[$AdjacentObjectiveTargetUnit]
+                        if (([Math]::Abs($adjacentActorLive.X -
+                                    $adjacentTargetLive.X) +
+                                [Math]::Abs($adjacentActorLive.Y -
+                                    $adjacentTargetLive.Y)) -le 1 -and
+                                -not $adjacentObjectiveReached) {
+                            $adjacentObjectiveReached = $true
+                            Write-Output (('adjacent objective reached: ' +
+                                'actor={0} target={1} actor-cell={2},{3} ' +
+                                'target-cell={4},{5}') -f
+                                $AdjacentObjectiveActorUnit,
+                                $AdjacentObjectiveTargetUnit,
+                                $adjacentActorLive.X, $adjacentActorLive.Y,
+                                $adjacentTargetLive.X,
+                                $adjacentTargetLive.Y)
+                        }
+                    }
                     $unitPosition = $positions[$unit]
                     if ($actionLiveUnitsBySlot.ContainsKey([int] $unit)) {
                         $liveUnitPosition = $actionLiveUnitsBySlot[[int] $unit]
@@ -9722,6 +10116,19 @@ try {
                         if (-not (Invoke-PlaythroughWaitAction)) {
                             throw ('victory-edge checkpoint wait action did not ' +
                                 'close the native menu')
+                        }
+                        $playthroughPendingActionTargets = @()
+                        $script:playthroughActionMenuPending = $false
+                        ++$playthroughActions
+                        Start-Sleep -Milliseconds 250
+                        continue
+                    }
+                    if ($adjacentObjectiveEnabled -and
+                            $adjacentObjectiveReached -and
+                            $unit -eq $AdjacentObjectiveActorUnit) {
+                        if (-not (Invoke-PlaythroughWaitAction)) {
+                            throw ('adjacent objective actor could not finish ' +
+                                'its native action menu with Wait')
                         }
                         $playthroughPendingActionTargets = @()
                         $script:playthroughActionMenuPending = $false
@@ -9827,9 +10234,17 @@ try {
                                 [int] $_] -band 2) -eq 0)) -and
                         ((-not $liveFriendlyActionFlags.ContainsKey([int] $_)) -or
                             (([int] $liveFriendlyActionFlags[[int] $_] -band 8) -eq 0)) -and
-                        (-not $latestStatuses.ContainsKey($_) -or
-                            $latestStatuses[$_].Status -eq 7)
+                        (($adjacentObjectiveEnabled -and
+                            $_ -eq $AdjacentObjectiveActorUnit -and
+                            $assignedCandidateSnapshots.ContainsKey([int] $_) -and
+                            $assignedCandidateSnapshots[[int] $_].Status -eq 7) -or
+                            (-not $latestStatuses.ContainsKey($_) -or
+                                $latestStatuses[$_].Status -eq 7))
                 } | Sort-Object {
+                    if ($adjacentObjectiveEnabled -and
+                            $_ -eq $AdjacentObjectiveActorUnit) {
+                        return -1
+                    }
                     # Keep the commander for last.  The generic driver walks
                     # toward the nearest enemy and previously fed unit zero
                     # into the front line before the rest of the army acted,
@@ -9845,6 +10260,85 @@ try {
                             [Math]::Abs($targetPosition.Y - $candidatePosition.Y)
                     } | Measure-Object -Minimum).Minimum
                 })
+                if ($adjacentObjectiveEnabled) {
+                    if ($candidateUnits -contains
+                            $AdjacentObjectiveActorUnit) {
+                        $candidateUnits = @($AdjacentObjectiveActorUnit)
+                    } else {
+                        # The native active-unit list can temporarily publish
+                        # the actor while driver-side readiness flags or a
+                        # rendered position are still settling. It also drops
+                        # the actor as soon as target selection begins, before
+                        # the movement/action menu has finished. Neither state
+                        # means the turn may be skipped: doing so cancels the
+                        # pending move and made scenario 41 loop forever.
+                        $actorInNativeCandidates = $nativeCandidates -contains
+                            $AdjacentObjectiveActorUnit
+                        $actorActionBeginCount =
+                            Get-CumulativeTraceMatchCount -TraceText $trace `
+                                -Pattern (('(?m)^battle-unit-action begin ' +
+                                    'unit={0}\r?$') -f
+                                    $AdjacentObjectiveActorUnit)
+                        $actorActionEndCount =
+                            Get-CumulativeTraceMatchCount -TraceText $trace `
+                                -Pattern (('(?m)^battle-unit-action end ' +
+                                    'unit={0}\b') -f
+                                    $AdjacentObjectiveActorUnit)
+                        $actorActionInFlight =
+                            $actorActionBeginCount -gt $actorActionEndCount
+                        if ($actorActionInFlight) {
+                            Start-Sleep -Milliseconds 250
+                            continue
+                        }
+                        if ($actorInNativeCandidates) {
+                            # The native initial scan lists every eligible
+                            # friendly record, including records that the
+                            # selected-action entry will immediately reject.
+                            # Selection bit two is the recovered state-six
+                            # predicate; action bit eight is the state-five
+                            # predicate. Either one means this unit cannot act
+                            # in the current round and the player phase must be
+                            # advanced through the native end-of-round path.
+                            $actorSelectionBlocked =
+                                $liveFriendlySelectionFlags.ContainsKey(
+                                    $AdjacentObjectiveActorUnit) -and
+                                (([int] $liveFriendlySelectionFlags[
+                                    $AdjacentObjectiveActorUnit] -band 2) -ne 0)
+                            $actorActionBlocked =
+                                $liveFriendlyActionFlags.ContainsKey(
+                                    $AdjacentObjectiveActorUnit) -and
+                                (([int] $liveFriendlyActionFlags[
+                                    $AdjacentObjectiveActorUnit] -band 8) -ne 0)
+                            if (-not $actorSelectionBlocked -and
+                                    -not $actorActionBlocked) {
+                                # A missing rendered position or a lagging live
+                                # snapshot is transient; wait for the normal
+                                # candidate refresh instead of consuming the
+                                # actor's turn.
+                                Start-Sleep -Milliseconds 250
+                                continue
+                            }
+                        }
+                        # No other friendly unit can advance this positional
+                        # objective. With no action in flight, the actor either
+                        # completed its turn or is blocked by native selection
+                        # state. Advance the player phase through the same
+                        # native path a right-click would use.
+                        Write-Output (('adjacent objective: actor={0} cannot ' +
+                            'act in this phase; ending friendly round ' +
+                            '(native candidates={1})') -f
+                            $AdjacentObjectiveActorUnit,
+                            ($nativeCandidates -join ','))
+                        if (-not (Invoke-PlaythroughEndFriendlyRound)) {
+                            throw ('adjacent objective could not end the ' +
+                                'friendly round after actor={0} completed ' +
+                                'its action' -f
+                                $AdjacentObjectiveActorUnit)
+                        }
+                        Start-Sleep -Milliseconds 500
+                        continue
+                    }
+                }
                 if ($candidateUnits.Count -gt 0) {
                     $candidateFilteredEmptySince = $null
                     $stallUnit = [int] $candidateUnits[0]
@@ -10278,13 +10772,31 @@ try {
                 $targetUnit = $layeredTargetUnit
                 $targetPosition = $positions[$targetUnit]
                 $playthroughPendingActionTargets = @([int] $targetUnit)
+                $targetLiveCell = @($actionLiveUnits | Where-Object {
+                    [int] $_.Unit -eq [int] $targetUnit
+                }) | Select-Object -First 1
+                $targetCellX = if ($null -ne $targetLiveCell) {
+                    [int] $targetLiveCell.X
+                } else {
+                    [int] $nativeRange.StartX + [int] [Math]::Round(
+                        ($targetPosition.X - $unitPosition.X) / 0x30)
+                }
+                $targetCellY = if ($null -ne $targetLiveCell) {
+                    [int] $targetLiveCell.Y
+                } else {
+                    [int] $nativeRange.StartY + [int] [Math]::Round(
+                        ($targetPosition.Y - $unitPosition.Y) / 0x30)
+                }
                 $destinations = @(Get-PlaythroughMoveDestinations `
                     -Positions $positions `
                     -UnitPosition $unitPosition `
                     -TargetPosition $targetPosition `
+                    -TargetCellX $targetCellX `
+                    -TargetCellY $targetCellY `
                     -ClientWidth $gameClient.Width `
                     -ClientHeight $gameClient.Height `
                     -NativeRange $nativeRange `
+                    -MapTransform $actionTransform `
                     -OccupiedCells $actionOccupiedCells)
                 if ($script:playthroughRejectedDestinationUnit -ne $unit) {
                     # Rejections are keyed by screen cell and cleared only on a
@@ -10297,27 +10809,15 @@ try {
                     -not $script:playthroughRejectedDestinations.ContainsKey(
                         ('{0},{1}' -f $_.X, $_.Y))
                 })
-                if ($movementBudget -gt 0) {
-                    # Movement cost is at least one per orthogonal cell. Do not
-                    # spend seconds probing target-ordered cells that cannot
-                    # possibly be inside this unit's movement budget.
-                    $maximumPixelDistance =
-                        ($movementBudget + 1) * 0x30
-                    $destinations = @($destinations | Where-Object {
-                        ([Math]::Abs($_.X - $unitPosition.X) +
-                            [Math]::Abs($_.Y - $unitPosition.Y)) -le
-                                $maximumPixelDistance
-                    })
-                }
-                # Follow the native-grid connectivity before straight-line
-                # progress. The battlefield contains narrow corridors and
-                # blocker cells; sorting only by screen distance repeatedly
-                # chose apparently closer cells on the wrong side of a wall.
-                # PathDistance is derived from every walkable cell observed in
-                # prior native range maps, while the native selector remains
-                # authoritative and may still reject a stale candidate.
+                # Follow the live native terrain route before local observed
+                # connectivity and straight-line progress. This objective is
+                # several turns away and the current range can be a single
+                # corridor row; sorting local observations first repeatedly
+                # probes the wrong end of that corridor. The native selector
+                # remains authoritative and may still reject a stale cell.
                 $destinations = @($destinations | Sort-Object `
-                    PathDistance, Score, { [Math]::Abs($_.X - $unitPosition.X) +
+                    RouteDistance, PathDistance, Score,
+                    { [Math]::Abs($_.X - $unitPosition.X) +
                         [Math]::Abs($_.Y - $unitPosition.Y) }, X, Y)
                 Write-Output (('playthrough move plan: unit={0} start={1},{2} ' +
                     'target={3} target-pos={4},{5} destinations={6} ' +
@@ -10332,8 +10832,8 @@ try {
                     $previewDestinations = @($destinations |
                         Select-Object -First 6 |
                         ForEach-Object {
-                            '{0},{1},pd={2}' -f $_.X, $_.Y,
-                                $_.PathDistance
+                            '{0},{1},rd={2},pd={3}' -f $_.X, $_.Y,
+                                $_.RouteDistance, $_.PathDistance
                         })
                     Write-Output (('playthrough first destinations: {0}') -f
                         ($previewDestinations -join '; '))
@@ -10345,8 +10845,15 @@ try {
                     Write-Output (('playthrough destination click: unit={0} ' +
                         'x={1} y={2}') -f $unit, $destination.X,
                         $destination.Y)
+                    $destinationActionEndPattern =
+                        ('(?m)^battle-unit-action end unit={0}\b') -f $unit
+                    $destinationActionEndBefore =
+                        Get-CumulativeTraceMatchCount `
+                            -TraceText (Get-RuntimeTraceText) `
+                            -Pattern $destinationActionEndPattern
                     $destinationResult = Invoke-PlaythroughDestination `
-                            -X $destination.X -Y $destination.Y -Unit $unit
+                            -X $destination.X -Y $destination.Y -Unit $unit `
+                            -AllowSelfCell:([bool] $destination.IsCurrentCell)
                     if ($null -eq $destinationResult) {
                         # A stale/partial render snapshot can omit a unit that
                         # still occupies this cell. The native click then opens
@@ -10374,6 +10881,26 @@ try {
                     Write-Output (('playthrough destination rejected: ' +
                         'unit={0} x={1} y={2}') -f $unit,
                         $destination.X, $destination.Y)
+                    # result=0 and battle-unit-action-end are published just
+                    # after the selector tears down its mouse state. The trace
+                    # poll that observed the rejection can therefore return
+                    # before either record is visible. Sending the next click
+                    # immediately races the native message-reset and aborts the
+                    # harness. Wait for this action's end before deciding
+                    # whether the selection loop is still usable.
+                    $destinationSettleDeadline = (Get-Date).AddSeconds(3)
+                    do {
+                        Start-Sleep -Milliseconds 25
+                        $destinationActionEndAfter =
+                            Get-CumulativeTraceMatchCount `
+                                -TraceText (Get-RuntimeTraceText) `
+                                -Pattern $destinationActionEndPattern
+                        if ($destinationActionEndAfter -gt
+                                $destinationActionEndBefore) {
+                            $script:playthroughTargetSelectionEnded = $true
+                            break
+                        }
+                    } while ((Get-Date) -lt $destinationSettleDeadline)
                     if ($script:playthroughTargetSelectionEnded) {
                         # The rejected click returned the game to its map loop.
                         # Rebuild the live transform/range before trying another
@@ -10625,11 +11152,15 @@ try {
                 $playthroughPostEncounterCompleted
             $nativeTerminalAccepted = $nativeVictory -or
                 $postEncounterBoundary
+            $adjacentObjectiveSatisfied = $adjacentObjectiveEnabled -and
+                $adjacentObjectiveReached
+            $objectivesSatisfied = $missingObjectiveUnits.Count -eq 0 -or
+                $adjacentObjectiveSatisfied
             $failureKind = if ($playthroughTerminalState -eq 3) {
                 'native-terminal-not-victory'
             } elseif (-not $nativeTerminalAccepted) {
                 'native-victory-boundary-missing'
-            } elseif ($missingObjectiveUnits.Count -gt 0) {
+            } elseif (-not $objectivesSatisfied) {
                 'objective-not-defeated'
             } else {
                 ''
@@ -10746,7 +11277,16 @@ try {
                 phaseSeconds = $script:acceptancePhaseSeconds
                 objectiveUnits = @($objectiveUnitSlots)
                 defeatedObjectiveUnits = @($defeatedObjectiveUnits)
-                objectivesSatisfied = [bool] ($missingObjectiveUnits.Count -eq 0)
+                adjacentObjective = if ($adjacentObjectiveEnabled) {
+                    [ordered] @{
+                        actorUnit = $AdjacentObjectiveActorUnit
+                        targetUnit = $AdjacentObjectiveTargetUnit
+                        reached = [bool] $adjacentObjectiveReached
+                    }
+                } else {
+                    $null
+                }
+                objectivesSatisfied = [bool] $objectivesSatisfied
                 roundTransitions = $playthroughRounds
                 playerActions = $playthroughActions
                 attackCount = $playthroughAttacks.Count

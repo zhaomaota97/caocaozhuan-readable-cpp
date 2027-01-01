@@ -5,7 +5,8 @@ param(
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]] $GameArguments,
     [string] $WorkingDirectory,
-    [switch] $InteractiveDesktop
+    [switch] $InteractiveDesktop,
+    [switch] $Offscreen
 )
 
 $ErrorActionPreference = 'Stop'
@@ -161,11 +162,14 @@ Set-Content -LiteralPath $muteProcessIdFile -Value $process.Id -Encoding ASCII
 
 $windowWatcher = $null
 if ($InteractiveDesktop) {
-    $windowWatcher = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
+    $windowWatcherArguments = @(
         '-NoProfile', '-ExecutionPolicy', 'Bypass',
         '-File', (Join-Path $PSScriptRoot 'hide-process-windows.ps1'),
         '-ProcessId', $process.Id, '-PollMilliseconds', '25'
-    ) -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
+    )
+    if ($Offscreen) { $windowWatcherArguments += '-Offscreen' }
+    $windowWatcher = Start-Process -FilePath 'powershell.exe' -ArgumentList $windowWatcherArguments `
+        -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput $windowStdout -RedirectStandardError $windowStderr
 }
 

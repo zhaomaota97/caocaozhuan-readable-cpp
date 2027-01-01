@@ -158,6 +158,11 @@ def main() -> int:
         default='schedule',
     )
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument(
+        '--post-confirmation-trace-script',
+        type=Path,
+        help='load this trace script and call its arm() after save activation',
+    )
     args = parser.parse_args()
 
     native_directory = args.native_directory.resolve()
@@ -182,6 +187,7 @@ def main() -> int:
     hider = None
     session = None
     activation_session = None
+    post_confirmation_trace = None
     activity_lock = threading.Lock()
     activity = {
         'tracking': False,
@@ -300,6 +306,14 @@ def main() -> int:
         )
         automation.on('message', emit)
         automation.load()
+        if args.post_confirmation_trace_script is not None:
+            trace_path = args.post_confirmation_trace_script.resolve()
+            post_confirmation_trace = session.create_script(
+                trace_path.read_text(encoding='utf-8'),
+                name=trace_path.name,
+            )
+            post_confirmation_trace.on('message', emit)
+            post_confirmation_trace.load()
         with activity_lock:
             activity['tracking'] = True
         device.resume(pid)
@@ -410,6 +424,14 @@ def main() -> int:
                 pid, confirmation['handle'], 6, 0x00F5,
                 activate=True),
         })
+
+        if post_confirmation_trace is not None:
+            time.sleep(5)
+            emit({
+                'type': 'automation',
+                'action': 'arm-post-confirmation-trace',
+                'result': post_confirmation_trace.exports_sync.arm(),
+            })
 
         main_window = None
         if args.post_load_input_interval > 0:

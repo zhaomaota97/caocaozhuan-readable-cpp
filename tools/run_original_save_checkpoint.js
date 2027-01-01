@@ -333,9 +333,6 @@ rpc.exports = {
         // 0x0041AD06 is a method of the native-layout subobject at +0x0C.
         // Its HWND field is therefore outer+0x0C+0x0C, not outer+0x0C.
         const target = outer.add(0x0c);
-        const audioStopBranch = moduleBase.add(0x0041b100 - 0x400000);
-        const originalAudioStopBranch =
-          Array.from(new Uint8Array(audioStopBranch.readByteArray(5)));
         try {
           const globalBufferSlot =
             moduleBase.add(0x00496f60 - 0x400000);
@@ -355,8 +352,6 @@ rpc.exports = {
             slotText: safeLoad(() => target.add(0x78 + item * 0x32)
               .readAnsiString()),
           });
-          Memory.protect(audioStopBranch, 5, 'rwx');
-          audioStopBranch.writeByteArray([0xe9, 0x05, 0x00, 0x00, 0x00]);
           Interceptor.replace(confirmation, accepted);
           insideLoad = true;
           result = loadSelectedSave(target, item);
@@ -395,7 +390,6 @@ rpc.exports = {
           }
         } finally {
           insideLoad = false;
-          audioStopBranch.writeByteArray(originalAudioStopBranch);
           Interceptor.revert(confirmation);
         }
         send({

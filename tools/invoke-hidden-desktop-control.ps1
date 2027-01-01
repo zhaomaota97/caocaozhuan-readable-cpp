@@ -23,6 +23,10 @@ param(
     [ValidateRange(0, 2000)]
     [int] $MoveBeforeClickDelayMilliseconds = 0,
     [switch] $PhysicalClick,
+    [switch] $MapScroll,
+    [int] $ScrollInterruptLParam = 0,
+    [ValidateRange(50, 2000)]
+    [int] $ScrollInterruptDelayMilliseconds = 1200,
     [switch] $DoubleClick,
     [switch] $PrintResult,
     [switch] $AllowMissing,
@@ -232,6 +236,41 @@ public static class DesktopControlSender {
         return sent == IntPtr.Zero ? "send-failed" : "sent";
     }
 
+    public static string MapScroll(
+            uint processId, int controlId, int windowMatchControlId,
+            ulong windowHandle, IntPtr edgeLParam, IntPtr interruptLParam,
+            uint timeout, uint interruptDelayMilliseconds) {
+        var controls = FindControls(
+            processId, controlId, windowMatchControlId, windowHandle);
+        if (controls.Count == 0) return new string(new[] {
+            'c','o','n','t','r','o','l','-','n','o','t','-','f','o','u','n','d' });
+        var window = controls[0];
+        Activate(window);
+        PositionCursor(window, edgeLParam);
+        RecordCursor(window, edgeLParam, true);
+
+        var interrupt = new System.Threading.Thread(delegate() {
+            System.Threading.Thread.Sleep((int) interruptDelayMilliseconds);
+            PositionCursor(window, interruptLParam);
+            PostMessage(
+                window, 0x0204U, new UIntPtr(2), interruptLParam);
+            System.Threading.Thread.Sleep(20);
+            PostMessage(
+                window, 0x0205U, UIntPtr.Zero, interruptLParam);
+        });
+        interrupt.IsBackground = true;
+        interrupt.Start();
+
+        UIntPtr moveResult;
+        IntPtr moved = SendMessageTimeout(
+            window, 0x0200U, UIntPtr.Zero, edgeLParam,
+            SMTO_ABORTIFHUNG, timeout, out moveResult);
+        interrupt.Join((int) timeout + 1000);
+        return moved == IntPtr.Zero
+            ? new string(new[] {'s','e','n','d','-','f','a','i','l','e','d'})
+            : new string(new[] {'s','e','n','t'});
+    }
+
     public static string PhysicalClick(
         uint processId, int controlId, int windowMatchControlId,
         ulong windowHandle, IntPtr lParam, uint timeout,
@@ -357,6 +396,12 @@ public static class DesktopControlSender {
     if ($GetActive) {
         $workerResult = [DesktopControlSender]::ActiveWindow(
             [uint32] $ProcessId, $ControlId, $activateRequested)
+    } elseif ($MapScroll) {
+        $workerResult = [DesktopControlSender]::MapScroll(
+            [uint32] $ProcessId, $ControlId, $WindowMatchControlId,
+            $WindowHandle, [IntPtr] $LParam, [IntPtr] $ScrollInterruptLParam,
+            [uint32] $TimeoutMilliseconds,
+            [uint32] $ScrollInterruptDelayMilliseconds)
     } elseif ($PhysicalClick) {
         $workerResult = [DesktopControlSender]::PhysicalClick(
             [uint32] $ProcessId, $ControlId, $WindowMatchControlId,
@@ -433,6 +478,9 @@ if (-not [string]::IsNullOrWhiteSpace($persistentPipeName)) {
         MoveBeforeClick = $MoveBeforeClick.IsPresent
         PostMoveBeforeClick = $PostMoveBeforeClick.IsPresent
         PhysicalClick = $PhysicalClick.IsPresent
+        MapScroll = $MapScroll.IsPresent
+        ScrollInterruptLParam = $ScrollInterruptLParam
+        ScrollInterruptDelayMilliseconds = $ScrollInterruptDelayMilliseconds
         DoubleClick = $DoubleClick.IsPresent
         PrintResult = $PrintResult.IsPresent
         AllowMissing = $AllowMissing.IsPresent
@@ -504,7 +552,10 @@ try {
         '-WindowHandle', $WindowHandle,
         '-Message', $Message, '-WParam', $WParam, '-LParam', $LParam,
         '-TimeoutMilliseconds', $TimeoutMilliseconds,
-        '-ClickHoldMilliseconds', $ClickHoldMilliseconds
+        '-ClickHoldMilliseconds', $ClickHoldMilliseconds,
+        '-ScrollInterruptLParam', $ScrollInterruptLParam,
+        '-ScrollInterruptDelayMilliseconds',
+            $ScrollInterruptDelayMilliseconds
     )
     if (-not [string]::IsNullOrEmpty($ResultFile)) {
         $workerArguments += @('-ResultFile', $ResultFile)
@@ -522,6 +573,7 @@ try {
             $MoveBeforeClickDelayMilliseconds)
     }
     if ($PhysicalClick) { $workerArguments += '-PhysicalClick' }
+    if ($MapScroll) { $workerArguments += '-MapScroll' }
     if ($DoubleClick) { $workerArguments += '-DoubleClick' }
     if ($PrintResult) { $workerArguments += '-PrintResult' }
     if ($AllowMissing) { $workerArguments += '-AllowMissing' }
