@@ -31,6 +31,7 @@ constexpr std::uintptr_t kSurfaceColorAddress = 0x0048ece8U;
 constexpr std::uintptr_t kSurfaceTailColorAddress = 0x0048ececU;
 constexpr std::uintptr_t kSurfaceStateAddress = 0x0048ecf0U;
 constexpr std::uintptr_t kMaskedDrawEnabledAddress = 0x0048ecf4U;
+constexpr std::uintptr_t kNativeAsciiGlyphs = 0x0048ecf8U;
 
 std::uint32_t surface_state_fallback = 4U;
 std::uint32_t surface_color_fallback = 0xfU;
@@ -63,6 +64,13 @@ std::uint32_t& masked_draw_enabled_storage() noexcept {
     return *reinterpret_cast<std::uint32_t*>(kMaskedDrawEnabledAddress);
   }
   return masked_draw_enabled_fallback;
+}
+
+const std::uint8_t* ascii_glyph_table() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<const std::uint8_t*>(kNativeAsciiGlyphs);
+  }
+  return fixed_ascii_glyphs.data();
 }
 
 void __cdecl default_configure_character_glyph_surface(
@@ -393,7 +401,7 @@ void __fastcall draw_character_glyph(
     const std::uint32_t low_byte = character & 0xffU;
     if (low_byte >= 0x20U && low_byte <= 0x7fU) {
       const auto offset = (character - 0x20U) * 0x10U;
-      std::memcpy(glyph.data(), fixed_ascii_glyphs.data() + offset, 0x10U);
+      std::memcpy(glyph.data(), ascii_glyph_table() + offset, 0x10U);
       width = 8U;
     }
   }
