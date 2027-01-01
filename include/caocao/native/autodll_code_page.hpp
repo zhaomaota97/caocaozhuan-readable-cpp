@@ -59,6 +59,7 @@ struct AutoDllCodePageDependencies {
 
 AutoDllCodePageDependencies& autodll_code_page_dependencies() noexcept;
 void reset_autodll_code_page_dependencies() noexcept;
+std::uint32_t& autodll_code_page_process_code_page_value() noexcept;
 
 // Native entry 0x10002CB2: clear the classification, code-page, multibyte,
 // locale and metadata blocks while preserving the case map and cache pointer.

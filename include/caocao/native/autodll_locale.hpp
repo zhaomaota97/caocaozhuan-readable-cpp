@@ -36,6 +36,8 @@ void reset_autodll_convert_code_page_dependencies() noexcept;
 AutoDllLocaleParsingDependencies&
 autodll_locale_parsing_dependencies() noexcept;
 void reset_autodll_locale_parsing_dependencies() noexcept;
+std::uint32_t& autodll_default_locale_fallback() noexcept;
+std::uint32_t& autodll_default_code_page_fallback() noexcept;
 
 // Native entries 0x10004F48, 0x10005190 and 0x10005C3C retain the same
 // capability probing, code-page conversion and allocation contracts as the

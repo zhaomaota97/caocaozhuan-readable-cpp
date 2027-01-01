@@ -2,9 +2,11 @@
 #include <caocao/native/autodll_autosave_configuration.hpp>
 #include <caocao/native/autodll_autosave_hook.hpp>
 #include <caocao/native/autodll_command_line.hpp>
+#include <caocao/native/autodll_code_page.hpp>
 #include <caocao/native/autodll_environment.hpp>
 #include <caocao/native/autodll_hook_worker.hpp>
 #include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/autodll_locale.hpp>
 #include <caocao/native/autodll_onexit.hpp>
 #include <caocao/native/autodll_process_notification.hpp>
 #include <caocao/native/autodll_runtime_banner.hpp>
@@ -14,6 +16,8 @@
 #include <caocao/native/autodll_runtime_doexit.hpp>
 #include <caocao/native/autodll_stack_overflow.hpp>
 #include <caocao/native/autodll_thread_cleanup.hpp>
+#include <caocao/native/autodll_thread_locale.hpp>
+#include <caocao/native/autodll_thread_record.hpp>
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_crt_init.hpp>
 #include <caocao/native/koeicda_command_line.hpp>
@@ -50,7 +54,9 @@ int onexit_handler_count = 0;
 int autodll_onexit_count = 0;
 int autodll_runtime_initializer_count = 0;
 int autodll_banner_message_count = 0;
+int autodll_locale_release_count = 0;
 std::array<std::uint32_t, 2> autodll_banner_messages{};
+caocao::native::AutoDllThreadRecord autodll_locale_test_record{};
 std::uint32_t autosave_slot_seen = 0U;
 std::uint32_t unhooked_handle_seen = 0U;
 
@@ -137,6 +143,16 @@ void __cdecl record_autodll_banner_message(std::uint32_t message) noexcept {
     autodll_banner_messages[autodll_banner_message_count] = message;
   }
   ++autodll_banner_message_count;
+}
+
+caocao::native::AutoDllThreadRecord* __cdecl
+get_autodll_locale_test_record() noexcept {
+  return &autodll_locale_test_record;
+}
+
+void __cdecl record_autodll_locale_release(
+    caocao::native::AutoDllLocaleInfo*) noexcept {
+  ++autodll_locale_release_count;
 }
 
 bool verify_koeicda_state() {
@@ -455,6 +471,86 @@ int main() {
     std::cerr << "AutoDLL runtime initialized state was not shared\n";
     return 1;
   }
+  reset_autodll_get_string_type_dependencies();
+  reset_autodll_lcmap_string_dependencies();
+  reset_autodll_code_page_dependencies();
+  const auto& autodll_get_string = autodll_get_string_type_dependencies();
+  const auto& autodll_map_string = autodll_lcmap_string_dependencies();
+  if (autodll_get_string.default_locale !=
+          &autodll_default_locale_fallback() ||
+      autodll_map_string.default_locale !=
+          &autodll_default_locale_fallback() ||
+      autodll_get_string.default_code_page !=
+          &autodll_default_code_page_fallback() ||
+      autodll_map_string.default_code_page !=
+          &autodll_default_code_page_fallback()) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL locale fallback storage is not shared\n";
+    return 1;
+  }
+  autodll_default_locale_fallback() = 0x409U;
+  autodll_default_code_page_fallback() = 0x3A8U;
+  if (*autodll_get_string.default_locale != 0x409U ||
+      *autodll_map_string.default_locale != 0x409U ||
+      *autodll_get_string.default_code_page != 0x3A8U ||
+      *autodll_map_string.default_code_page != 0x3A8U ||
+      autodll_code_page_process_code_page_value() != 0x3A8U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL locale/code-page fallback read mismatch\n";
+    return 1;
+  }
+  reset_autodll_thread_record_dependencies();
+  reset_autodll_thread_record_release_dependencies();
+  auto* const autodll_static_locale =
+      autodll_static_locale_information_fallback();
+  if (autodll_static_locale == nullptr ||
+      autodll_default_locale_information_fallback() !=
+          autodll_static_locale ||
+      autodll_static_locale->reference_count != 1U ||
+      autodll_static_locale->time_reference == nullptr) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL static/default locale fallback is not wired\n";
+    return 1;
+  }
+  std::array<std::uint8_t, 0x60> autodll_object{};
+  reset_autodll_runtime_query_dependencies();
+  initialize_autodll_object(autodll_object.data());
+  std::uint32_t autodll_object_table = 0U;
+  std::memcpy(&autodll_object_table, autodll_object.data() + 0x54,
+              sizeof(autodll_object_table));
+  if (autodll_object_table != 0x100090A0U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL object initialization missed exception table\n";
+    return 1;
+  }
+  autodll_locale_test_record = {};
+  autodll_locale_release_count = 0;
+  reset_autodll_thread_locale_dependencies();
+  auto& autodll_locale_hooks = autodll_thread_locale_dependencies();
+  autodll_locale_hooks.get_thread_record =
+      &get_autodll_locale_test_record;
+  autodll_locale_hooks.release_locale = &record_autodll_locale_release;
+  auto* const autodll_restored_locale = restore_autodll_thread_locale();
+  if (autodll_restored_locale != autodll_static_locale ||
+      autodll_locale_test_record.locale_information !=
+          autodll_static_locale ||
+      autodll_static_locale->reference_count != 2U ||
+      autodll_static_locale->time_reference->reference_marker != 1U ||
+      autodll_locale_release_count != 0) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL thread locale did not restore static locale\n";
+    return 1;
+  }
+  (void)restore_autodll_thread_locale();
+  if (autodll_static_locale->reference_count != 2U ||
+      autodll_static_locale->time_reference->reference_marker != 1U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL default thread locale was counted twice\n";
+    return 1;
+  }
+  reset_autodll_thread_locale_dependencies();
+  reset_autodll_thread_record_dependencies();
+  reset_autodll_thread_record_release_dependencies();
   const auto& crt_init =
       caocao::native::koeicda_crt_init_dependencies();
   auto& runtime = caocao::native::koeicda_runtime_dependencies();

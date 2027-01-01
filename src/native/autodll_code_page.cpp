@@ -78,9 +78,14 @@ std::uint32_t& automatic_code_page_value(
 
 std::uint32_t& process_code_page_value(
     AutoDllCodePageState* state) noexcept {
-  return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeProcessCodePagePreferredAddress))
-             : state->cache.process_code_page;
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint32_t*>(
+        autodll_native_address(kNativeProcessCodePagePreferredAddress));
+  }
+  if (state == &default_state) {
+    return autodll_default_code_page_fallback();
+  }
+  return state->cache.process_code_page;
 }
 
 std::uint8_t*& cache_block_value(AutoDllCodePageState* state) noexcept {
@@ -198,6 +203,9 @@ AutoDllCodePageDependencies& autodll_code_page_dependencies() noexcept {
 }
 
 void reset_autodll_code_page_dependencies() noexcept {
+  if (!native_image_is_mapped()) {
+    autodll_default_code_page_fallback() = 0U;
+  }
   default_state = AutoDllCodePageState{};
   dependencies = {
       &default_state,
@@ -211,6 +219,10 @@ void reset_autodll_code_page_dependencies() noexcept {
       &acquire_autodll_lock,
       &release_autodll_lock,
   };
+}
+
+std::uint32_t& autodll_code_page_process_code_page_value() noexcept {
+  return process_code_page_value(dependencies.state);
 }
 
 void __cdecl reset_autodll_sbcs_state() noexcept {

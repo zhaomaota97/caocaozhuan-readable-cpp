@@ -101,6 +101,8 @@ struct AutoDllThreadRecordDependencies {
 AutoDllThreadRecordDependencies&
 autodll_thread_record_dependencies() noexcept;
 void reset_autodll_thread_record_dependencies() noexcept;
+AutoDllLocaleInfo*& autodll_default_locale_information_fallback() noexcept;
+AutoDllLocaleInfo* autodll_static_locale_information_fallback() noexcept;
 
 // Native entry 0x100017C3. Preserve the caller's LastError, return the current
 // TLS record when present, or allocate and install a 0x8C-byte record. Record

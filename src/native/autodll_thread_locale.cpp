@@ -7,18 +7,8 @@
 namespace caocao::native {
 namespace {
 
-AutoDllLocaleTimeData default_time_storage{};
-AutoDllLocaleInfo default_locale_storage{};
 constexpr std::uintptr_t kStaticLocaleInformationPreferredAddress = 0x100092E8U;
 constexpr std::uintptr_t kDefaultLocaleInformationPreferredAddress = 0x1000933CU;
-
-struct DefaultLocaleStateInitializer {
-  DefaultLocaleStateInitializer() noexcept {
-    default_locale_storage.time_reference = &default_time_storage;
-  }
-};
-
-DefaultLocaleStateInitializer default_locale_state_initializer{};
 
 AutoDllThreadLocaleDependencies make_default_dependencies() noexcept {
   return {
@@ -59,20 +49,24 @@ void increment_locale_references(AutoDllLocaleInfo* locale) noexcept {
 
 AutoDllLocaleInfo* default_locale_information(
     const AutoDllThreadLocaleDependencies& hooks) noexcept {
-  if (hooks.default_locale_information == nullptr &&
-      native_image_is_mapped()) {
-    return *reinterpret_cast<AutoDllLocaleInfo**>(autodll_native_address(
-        kDefaultLocaleInformationPreferredAddress));
+  if (hooks.default_locale_information == nullptr) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<AutoDllLocaleInfo**>(autodll_native_address(
+          kDefaultLocaleInformationPreferredAddress));
+    }
+    return autodll_default_locale_information_fallback();
   }
   return hooks.default_locale_information;
 }
 
 AutoDllLocaleInfo* static_locale_information(
     const AutoDllThreadLocaleDependencies& hooks) noexcept {
-  if (hooks.static_locale_information == nullptr &&
-      native_image_is_mapped()) {
-    return reinterpret_cast<AutoDllLocaleInfo*>(autodll_native_address(
-        kStaticLocaleInformationPreferredAddress));
+  if (hooks.static_locale_information == nullptr) {
+    if (native_image_is_mapped()) {
+      return reinterpret_cast<AutoDllLocaleInfo*>(autodll_native_address(
+          kStaticLocaleInformationPreferredAddress));
+    }
+    return autodll_static_locale_information_fallback();
   }
   return hooks.static_locale_information;
 }

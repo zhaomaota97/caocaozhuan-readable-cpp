@@ -23,12 +23,21 @@ constexpr std::uintptr_t kDefaultExceptionRecordsPreferredAddress = 0x100090A0U;
 constexpr std::uintptr_t kStaticLocaleInformationPreferredAddress = 0x100092E8U;
 constexpr std::uintptr_t kStaticTemporaryReferencePreferredAddress = 0x1000A5E8U;
 constexpr std::uintptr_t kDefaultLocaleInformationPreferredAddress = 0x1000933CU;
-AutoDllLocaleTimeData default_locale_time_storage{};
-AutoDllLocaleInfo default_locale_storage{};
+AutoDllLocaleTimeData static_locale_time_storage{};
+AutoDllLocaleInfo static_locale_storage{};
+AutoDllLocaleInfo* default_locale_pointer = nullptr;
+
+void reset_locale_fallback_storage() noexcept {
+  static_locale_time_storage = {};
+  static_locale_storage = {};
+  static_locale_storage.reference_count = 1U;
+  static_locale_storage.time_reference = &static_locale_time_storage;
+  default_locale_pointer = &static_locale_storage;
+}
 
 struct DefaultLocaleStateInitializer {
   DefaultLocaleStateInitializer() noexcept {
-    default_locale_storage.time_reference = &default_locale_time_storage;
+    reset_locale_fallback_storage();
   }
 };
 
@@ -52,7 +61,7 @@ AutoDllThreadRecordDependencies dependencies = make_default_dependencies();
 
 void* default_exception_records(
     const AutoDllThreadRecordDependencies& hooks) noexcept {
-  if (hooks.exception_records == nullptr && native_image_is_mapped()) {
+  if (hooks.exception_records == nullptr) {
     return reinterpret_cast<void*>(autodll_native_address(
         kDefaultExceptionRecordsPreferredAddress));
   }
@@ -85,8 +94,7 @@ AutoDllThreadRecordReleaseDependencies release_dependencies =
 
 void* default_initializer_address(
     const AutoDllThreadRecordReleaseDependencies& hooks) noexcept {
-  if (hooks.default_initializer_address == nullptr &&
-      native_image_is_mapped()) {
+  if (hooks.default_initializer_address == nullptr) {
     return reinterpret_cast<void*>(autodll_native_address(
         kDefaultExceptionRecordsPreferredAddress));
   }
@@ -105,10 +113,12 @@ std::uint32_t* static_temporary_reference(
 
 AutoDllLocaleInfo* static_locale_information(
     const AutoDllThreadRecordReleaseDependencies& hooks) noexcept {
-  if (hooks.static_locale_information == nullptr &&
-      native_image_is_mapped()) {
-    return reinterpret_cast<AutoDllLocaleInfo*>(autodll_native_address(
-        kStaticLocaleInformationPreferredAddress));
+  if (hooks.static_locale_information == nullptr) {
+    if (native_image_is_mapped()) {
+      return reinterpret_cast<AutoDllLocaleInfo*>(autodll_native_address(
+          kStaticLocaleInformationPreferredAddress));
+    }
+    return autodll_static_locale_information_fallback();
   }
   return hooks.static_locale_information;
 }
@@ -140,12 +150,15 @@ void release_locale_reference(AutoDllThreadRecord* record) noexcept {
   decrement_reference(locale->category_marker);
   --locale->time_reference->reference_marker;
 
-  const auto* const default_locale =
-      release_dependencies.default_locale_information == nullptr &&
-              native_image_is_mapped()
-          ? *reinterpret_cast<AutoDllLocaleInfo**>(autodll_native_address(
-                kDefaultLocaleInformationPreferredAddress))
-          : release_dependencies.default_locale_information;
+  const AutoDllLocaleInfo* default_locale =
+      release_dependencies.default_locale_information;
+  if (default_locale == nullptr) {
+    default_locale =
+        native_image_is_mapped()
+            ? *reinterpret_cast<AutoDllLocaleInfo**>(autodll_native_address(
+                  kDefaultLocaleInformationPreferredAddress))
+            : autodll_default_locale_information_fallback();
+  }
   if (locale == default_locale) return;
   if (locale == static_locale_information(release_dependencies)) return;
   if (locale->reference_count != 0U) return;
@@ -160,7 +173,16 @@ autodll_thread_record_dependencies() noexcept {
 }
 
 void reset_autodll_thread_record_dependencies() noexcept {
+  reset_locale_fallback_storage();
   dependencies = make_default_dependencies();
+}
+
+AutoDllLocaleInfo*& autodll_default_locale_information_fallback() noexcept {
+  return default_locale_pointer;
+}
+
+AutoDllLocaleInfo* autodll_static_locale_information_fallback() noexcept {
+  return &static_locale_storage;
 }
 
 AutoDllThreadRecordReleaseDependencies&
@@ -169,6 +191,7 @@ autodll_thread_record_release_dependencies() noexcept {
 }
 
 void reset_autodll_thread_record_release_dependencies() noexcept {
+  reset_locale_fallback_storage();
   release_dependencies = make_default_release_dependencies();
 }
 

@@ -70,7 +70,7 @@ std::uint32_t expected_cookie_value(AutoDllRuntimeQueryState* state) noexcept {
 }
 
 std::uint32_t object_vtable_value(std::uint32_t configured) noexcept {
-  if (configured == 0U && native_image_is_mapped()) {
+  if (configured == 0U) {
     return static_cast<std::uint32_t>(
         autodll_native_address(kNativeObjectVtablePreferredAddress));
   }

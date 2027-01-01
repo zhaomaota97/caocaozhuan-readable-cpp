@@ -21,11 +21,9 @@ namespace caocao::native {
 namespace {
 
 std::uint32_t get_string_type_mode = 0U;
-std::uint32_t get_string_type_locale = 0U;
-std::uint32_t get_string_type_code_page = 0U;
 std::uint32_t map_string_mode = 0U;
-std::uint32_t map_string_locale = 0U;
-std::uint32_t map_string_code_page = 0U;
+std::uint32_t default_locale_setting = 0U;
+std::uint32_t default_code_page_setting = 0U;
 
 constexpr std::uintptr_t kNativeDefaultLocalePreferredAddress = 0x1000A4A8U;
 constexpr std::uintptr_t kNativeDefaultCodePagePreferredAddress = 0x1000A4B8U;
@@ -53,24 +51,25 @@ std::uint32_t& map_string_mode_value(std::uint32_t* configured) noexcept {
 
 std::uint32_t& get_string_type_locale_value(
     std::uint32_t* configured) noexcept {
-  return state_value(configured, &get_string_type_locale,
+  return state_value(configured, &default_locale_setting,
                      autodll_native_address(kNativeDefaultLocalePreferredAddress));
 }
 
 std::uint32_t& map_string_locale_value(
     std::uint32_t* configured) noexcept {
-  return state_value(configured, &map_string_locale, autodll_native_address(kNativeDefaultLocalePreferredAddress));
+  return state_value(configured, &default_locale_setting,
+                     autodll_native_address(kNativeDefaultLocalePreferredAddress));
 }
 
 std::uint32_t& get_string_type_code_page_value(
     std::uint32_t* configured) noexcept {
-  return state_value(configured, &get_string_type_code_page,
+  return state_value(configured, &default_code_page_setting,
                      autodll_native_address(kNativeDefaultCodePagePreferredAddress));
 }
 
 std::uint32_t& map_string_code_page_value(
     std::uint32_t* configured) noexcept {
-  return state_value(configured, &map_string_code_page,
+  return state_value(configured, &default_code_page_setting,
                      autodll_native_address(kNativeDefaultCodePagePreferredAddress));
 }
 
@@ -187,8 +186,8 @@ int __cdecl default_classify_string_type(
 
 const AutoDllGetStringTypeDependencies kDefaultGetStringTypeDependencies = {
     &get_string_type_mode,
-    &get_string_type_locale,
-    &get_string_type_code_page,
+    &default_locale_setting,
+    &default_code_page_setting,
     &default_get_string_type_w,
     &default_get_string_type_a,
     &default_multi_byte_to_wide_char,
@@ -201,8 +200,8 @@ const AutoDllGetStringTypeDependencies kDefaultGetStringTypeDependencies = {
 
 const AutoDllLcmapStringDependencies kDefaultLcmapStringDependencies = {
     &map_string_mode,
-    &map_string_locale,
-    &map_string_code_page,
+    &default_locale_setting,
+    &default_code_page_setting,
     &default_map_string_w,
     &default_map_string_a,
     &default_multi_byte_to_wide_char,
@@ -270,8 +269,8 @@ autodll_get_string_type_dependencies() noexcept {
 void reset_autodll_get_string_type_dependencies() noexcept {
   if (!native_image_is_mapped()) {
     get_string_type_mode = 0U;
-    get_string_type_locale = 0U;
-    get_string_type_code_page = 0U;
+    default_locale_setting = 0U;
+    default_code_page_setting = 0U;
   }
   get_string_type_dependencies = kDefaultGetStringTypeDependencies;
 }
@@ -284,10 +283,18 @@ autodll_lcmap_string_dependencies() noexcept {
 void reset_autodll_lcmap_string_dependencies() noexcept {
   if (!native_image_is_mapped()) {
     map_string_mode = 0U;
-    map_string_locale = 0U;
-    map_string_code_page = 0U;
+    default_locale_setting = 0U;
+    default_code_page_setting = 0U;
   }
   map_string_dependencies = kDefaultLcmapStringDependencies;
+}
+
+std::uint32_t& autodll_default_locale_fallback() noexcept {
+  return default_locale_setting;
+}
+
+std::uint32_t& autodll_default_code_page_fallback() noexcept {
+  return default_code_page_setting;
 }
 
 AutoDllConvertCodePageDependencies&
