@@ -74,7 +74,6 @@ std::uint32_t& map_string_code_page_value(
 }
 
 std::array<std::uint16_t, 0x101> default_classification_table{};
-KoeicdaLocaleClassificationData default_thread_locale{};
 constexpr std::array<std::uint16_t, 0x101> kDefaultClassificationTable{{
     0x0020U, 0x0020U, 0x0020U, 0x0020U, 0x0020U, 0x0020U, 0x0020U, 0x0020U,
     0x0020U, 0x0028U, 0x0028U, 0x0028U, 0x0028U, 0x0028U, 0x0020U, 0x0020U,
@@ -96,6 +95,11 @@ constexpr std::array<std::uint16_t, 0x101> kDefaultClassificationTable{{
 
 void initialize_default_classification_table() noexcept {
   default_classification_table = kDefaultClassificationTable;
+}
+
+KoeicdaLocaleClassificationData* default_classification_locale() noexcept {
+  return reinterpret_cast<KoeicdaLocaleClassificationData*>(
+      autodll_static_locale_information_fallback());
 }
 
 int __stdcall default_get_string_type_w(
@@ -179,9 +183,10 @@ std::uint32_t __stdcall default_get_locale_info(
 
 KoeicdaLocaleClassificationData* __cdecl default_update_locale_information(
     ) noexcept {
-  return default_thread_locale.classification_table == nullptr
+  auto* const locale = default_classification_locale();
+  return locale->classification_table == nullptr
              ? nullptr
-             : &default_thread_locale;
+             : locale;
 }
 
 std::int32_t __cdecl default_parse_long(const char* text) noexcept {
@@ -246,12 +251,11 @@ AutoDllLocaleParsingDependencies parsing_dependencies{};
 
 void reset_default_locales() noexcept {
   initialize_default_classification_table();
-  default_thread_locale = {};
-  default_thread_locale.classification_table =
-      default_classification_table.data();
+  auto* const locale = default_classification_locale();
+  locale->classification_table = default_classification_table.data();
   parsing_dependencies = {
-      &default_thread_locale,
-      &default_thread_locale,
+      locale,
+      locale,
       &default_classify_string_type,
       &default_update_locale_information,
       &default_get_locale_info,
@@ -627,21 +631,28 @@ std::int32_t __cdecl parse_autodll_locale_long(const char* text) noexcept {
   auto* locale = parsing_dependencies.thread_locale;
   auto* process_default =
       parsing_dependencies.process_default_thread_locale;
-  const bool use_native_thread_locale =
-      native_image_is_mapped() &&
-      parsing_dependencies.thread_locale == &default_thread_locale &&
+  auto* const default_locale = default_classification_locale();
+  const bool use_thread_record_locale =
+      parsing_dependencies.thread_locale == default_locale &&
       parsing_dependencies.process_default_thread_locale ==
-          &default_thread_locale;
-  if (use_native_thread_locale) {
-    process_default =
-        *reinterpret_cast<KoeicdaLocaleClassificationData**>(
-            autodll_native_address(kNativeDefaultThreadLocalePreferredAddress));
-    auto* const record = get_or_create_autodll_thread_record();
-    locale = reinterpret_cast<KoeicdaLocaleClassificationData*>(
-        record->locale_information);
+          default_locale;
+  if (use_thread_record_locale) {
+    if (native_image_is_mapped()) {
+      process_default =
+          *reinterpret_cast<KoeicdaLocaleClassificationData**>(
+              autodll_native_address(
+                  kNativeDefaultThreadLocalePreferredAddress));
+      auto* const record = get_or_create_autodll_thread_record();
+      locale = reinterpret_cast<KoeicdaLocaleClassificationData*>(
+          record->locale_information);
+    } else {
+      process_default = default_locale;
+      locale = reinterpret_cast<KoeicdaLocaleClassificationData*>(
+          autodll_default_locale_information_fallback());
+    }
   }
   if (locale != process_default) {
-    locale = use_native_thread_locale
+    locale = use_thread_record_locale
                  ? reinterpret_cast<KoeicdaLocaleClassificationData*>(
                        restore_autodll_thread_locale())
                  : parsing_dependencies.update_locale_information();

@@ -826,7 +826,12 @@ int main() {
     return 1;
   }
   const auto& autodll_parsing = autodll_locale_parsing_dependencies();
-  if (classify_autodll_locale_character(
+  if (reinterpret_cast<void*>(autodll_parsing.thread_locale) !=
+          autodll_static_locale_information_fallback() ||
+      reinterpret_cast<void*>(
+          autodll_parsing.process_default_thread_locale) !=
+          autodll_static_locale_information_fallback() ||
+      classify_autodll_locale_character(
           autodll_parsing.thread_locale, '1', 4U) != 4U ||
       classify_autodll_locale_character(
           autodll_parsing.thread_locale, 'A', 1U) != 1U ||
