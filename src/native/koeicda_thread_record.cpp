@@ -43,13 +43,22 @@ KoeicdaThreadRecordDependencies make_default_dependencies() noexcept {
       &release_locale_information,
       nullptr,
       nullptr,
-      static_cast<KoeicdaLocaleInfo*>(
-          const_cast<void*>(runtime.locale_defaults.thread)),
+      nullptr,
       nullptr,
   };
 }
 
 KoeicdaThreadRecordDependencies dependencies = make_default_dependencies();
+
+KoeicdaLocaleInfo* resolved_default_locale(
+    const KoeicdaThreadRecordDependencies& hooks) noexcept {
+  if (hooks.default_locale_information == nullptr &&
+      native_image_is_mapped()) {
+    return static_cast<KoeicdaLocaleInfo*>(
+        const_cast<void*>(koeicda_locale_defaults().thread));
+  }
+  return hooks.default_locale_information;
+}
 
 void* resolved_default_initializer(
     const KoeicdaThreadRecordDependencies& hooks) noexcept {
@@ -101,7 +110,7 @@ void release_locale_reference(KoeicdaThreadRecord* record) noexcept {
   decrement_if_present(reinterpret_cast<std::uint32_t*>(locale->category));
   --locale->time_reference->reference_marker;
 
-  if (locale == dependencies.default_locale_information) return;
+  if (locale == resolved_default_locale(dependencies)) return;
   if (locale == resolved_static_locale(dependencies)) return;
   if (locale->reference_count != 0U) return;
   dependencies.release_locale_information(locale);

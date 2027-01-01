@@ -544,7 +544,7 @@ void* __cdecl update_locale_information() noexcept {
 KoeicdaLocaleInfo* __cdecl update_locale_information_locked() noexcept {
   KoeicdaThreadData* thread = dependencies.get_thread_data();
   auto* info = static_cast<KoeicdaLocaleInfo*>(thread->locale_information);
-  const auto& defaults = koeicda_runtime_dependencies().locale_defaults;
+  const auto defaults = koeicda_locale_defaults();
   auto* default_info = static_cast<KoeicdaLocaleInfo*>(
       const_cast<void*>(defaults.thread));
   if (info == default_info) return info;

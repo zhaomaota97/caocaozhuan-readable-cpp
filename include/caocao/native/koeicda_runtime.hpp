@@ -210,6 +210,7 @@ struct KoeicdaRuntimeDependencies {
 
 KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept;
 void reset_koeicda_runtime_dependencies() noexcept;
+KoeicdaLocaleDefaults koeicda_locale_defaults() noexcept;
 
 // Native entries 0x10002041, 0x100020C9 and 0x10002AF2.
 void __cdecl initialize_runtime_checks() noexcept;

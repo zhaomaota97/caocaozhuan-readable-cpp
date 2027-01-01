@@ -413,6 +413,28 @@ KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept {
   return dependencies;
 }
 
+KoeicdaLocaleDefaults koeicda_locale_defaults() noexcept {
+  auto defaults = dependencies.locale_defaults;
+  if (!native_image_is_mapped()) return defaults;
+  const auto address = [](std::uintptr_t preferred) noexcept {
+    return reinterpret_cast<const void*>(
+        koeicda_native_address(preferred));
+  };
+  if (defaults.shared == nullptr) defaults.shared = address(0x10008C60U);
+  if (defaults.numeric == nullptr) defaults.numeric = address(0x10008DACU);
+  if (defaults.monetary == nullptr) defaults.monetary = address(0x10008DA8U);
+  if (defaults.category == nullptr) defaults.category = address(0x10008DA4U);
+  if (defaults.time == nullptr) defaults.time = address(0x10008C5CU);
+  if (defaults.thread == nullptr) {
+    defaults.thread = *reinterpret_cast<const void* const*>(
+        koeicda_native_address(0x1000830CU));
+  }
+  if (defaults.static_thread == nullptr) {
+    defaults.static_thread = address(0x100082B8U);
+  }
+  return defaults;
+}
+
 void reset_koeicda_runtime_dependencies() noexcept {
   default_sbcs_state = {};
   reset_koeicda_get_string_type_dependencies();
@@ -1284,7 +1306,7 @@ void __cdecl release_locale_time_data(void* data) noexcept {
 // they alias the process defaults. Category and time objects have their own
 // default aliases and release markers.
 void __cdecl release_locale_information(KoeicdaLocaleInfo* info) noexcept {
-  const auto& defaults = dependencies.locale_defaults;
+  const auto defaults = koeicda_locale_defaults();
   if (info->shared != defaults.shared && info->shared != nullptr &&
       *info->marker == 0) {
     if (info->monetary != nullptr && *reinterpret_cast<std::uint32_t*>(
@@ -1358,7 +1380,7 @@ std::uint32_t __cdecl classify_locale_character(
 std::int32_t __cdecl koeicda_atol(const char* text) noexcept {
   auto* locale = static_cast<KoeicdaLocaleClassificationData*>(
       koeicda_crt_dependencies().get_thread_data()->locale_information);
-  if (locale != dependencies.locale_defaults.thread) {
+  if (locale != koeicda_locale_defaults().thread) {
     locale = static_cast<KoeicdaLocaleClassificationData*>(
         update_locale_information());
   }
