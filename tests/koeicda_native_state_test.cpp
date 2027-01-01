@@ -63,6 +63,8 @@ void* autodll_record_freed_pointer = nullptr;
 std::uint32_t autodll_code_page_lock_count = 0U;
 std::uint32_t koeicda_heap_size_call_count = 0U;
 void* koeicda_seen_runtime_heap = nullptr;
+int koeicda_free_count = 0;
+void* koeicda_freed_pointer = nullptr;
 std::uint32_t autodll_heap_allocate_count = 0U;
 std::uint32_t autodll_special_allocate_count = 0U;
 std::uint32_t autodll_allocator_lock_count = 0U;
@@ -230,6 +232,11 @@ std::uint32_t __stdcall record_koeicda_heap_size(
   ++koeicda_heap_size_call_count;
   koeicda_seen_runtime_heap = heap;
   return 0x1234U;
+}
+
+void __cdecl record_koeicda_free(void* pointer) noexcept {
+  ++koeicda_free_count;
+  koeicda_freed_pointer = pointer;
 }
 
 caocao::native::KoeicdaThreadData* __cdecl
@@ -490,6 +497,41 @@ int main() {
       koeicda_static_locale->time_reference->reference_marker != 1U) {
     ::VirtualFree(support, 0, MEM_RELEASE);
     std::cerr << "Koeicda locale update did not install static locale\n";
+    return 1;
+  }
+  reset_koeicda_runtime_dependencies();
+  reset_koeicda_crt_dependencies();
+  auto& koeicda_locale_runtime = koeicda_runtime_dependencies();
+  if (koeicda_locale_runtime.default_locale_numeric.values[0] == nullptr ||
+      koeicda_locale_runtime.static_locale_numeric.values[0] !=
+          koeicda_locale_runtime.default_locale_numeric.values[0] ||
+      std::strcmp(static_cast<const char*>(
+                      koeicda_locale_runtime.static_locale_numeric.values[0]),
+                  ".") != 0 ||
+      std::strcmp(static_cast<const char*>(
+                      koeicda_locale_runtime.static_locale_numeric.values[1]),
+                  "") != 0 ||
+      koeicda_locale_runtime.static_locale_monetary.values[6] == nullptr ||
+      std::strcmp(static_cast<const char*>(
+                      koeicda_locale_runtime.static_locale_monetary.values[6]),
+                  "") != 0) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda static locale tables were not restored\n";
+    return 1;
+  }
+  koeicda_locale_runtime.free = &record_koeicda_free;
+  KoeicdaLocaleNumericData koeicda_numeric_release{{
+      koeicda_locale_runtime.static_locale_numeric.values[0],
+      koeicda_locale_runtime.static_locale_numeric.values[1],
+      reinterpret_cast<const void*>(std::uintptr_t{0x1234U})}};
+  koeicda_free_count = 0;
+  koeicda_freed_pointer = nullptr;
+  release_locale_numeric_data(&koeicda_numeric_release);
+  if (koeicda_free_count != 1 ||
+      koeicda_freed_pointer !=
+          reinterpret_cast<void*>(std::uintptr_t{0x1234U})) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda locale numeric aliases were not preserved\n";
     return 1;
   }
   reset_koeicda_runtime_dependencies();

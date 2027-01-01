@@ -235,6 +235,8 @@ std::uint32_t __cdecl default_memory_size(const void* memory) noexcept {
 KoeicdaLocaleTimeData static_locale_time_storage{};
 KoeicdaLocaleInfo static_locale_storage{};
 KoeicdaLocaleInfo* default_thread_locale_pointer = nullptr;
+constexpr char kLocaleNumericDot[] = ".";
+constexpr char kLocaleEmptyString[] = "";
 
 void reset_locale_fallback_storage() noexcept {
   static_locale_time_storage = {};
@@ -602,6 +604,20 @@ void reset_koeicda_runtime_dependencies() noexcept {
   reset_locale_fallback_storage();
   reset_koeicda_get_string_type_dependencies();
   dependencies = kDefaultDependencies;
+  if (!native_image_is_mapped()) {
+    dependencies.default_locale_numeric.values = {
+        kLocaleNumericDot, kLocaleEmptyString, kLocaleEmptyString};
+    dependencies.static_locale_numeric.values = {
+        kLocaleNumericDot, kLocaleEmptyString, kLocaleEmptyString};
+    dependencies.default_locale_monetary.values = {
+        kLocaleEmptyString, kLocaleEmptyString, kLocaleEmptyString,
+        kLocaleEmptyString, kLocaleEmptyString, kLocaleEmptyString,
+        kLocaleEmptyString};
+    dependencies.static_locale_monetary.values = {
+        kLocaleEmptyString, kLocaleEmptyString, kLocaleEmptyString,
+        kLocaleEmptyString, kLocaleEmptyString, kLocaleEmptyString,
+        kLocaleEmptyString};
+  }
 }
 
 // 0x10002041 iterates an empty runtime-check descriptor range.
