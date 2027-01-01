@@ -49,9 +49,9 @@ std::uint32_t __stdcall default_get_module_file_name(
 
 std::int32_t __cdecl default_message_box(
     const char* text, const char* caption, std::uint32_t type) noexcept {
-  const auto& state = koeicda_runtime_dependencies().heap_state;
   return show_koeicda_crt_message_box(
-      text, caption, type, state.type, state.version);
+      text, caption, type, koeicda_heap_type_value(),
+      koeicda_heap_version_value());
 }
 
 void __cdecl default_exit_process(std::uint32_t code) noexcept {

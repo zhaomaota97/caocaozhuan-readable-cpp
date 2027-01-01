@@ -30,6 +30,8 @@ struct AutoDllRuntimeDependencies {
 
 AutoDllRuntimeDependencies& autodll_runtime_dependencies() noexcept;
 void reset_autodll_runtime_dependencies() noexcept;
+std::uint32_t& resolve_autodll_new_handler_mode(
+    std::uint32_t* configured) noexcept;
 
 void __cdecl reset_autodll_character_state() noexcept;
 std::uint32_t __cdecl initialize_autodll_character_state() noexcept;

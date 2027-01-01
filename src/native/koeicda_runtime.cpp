@@ -497,6 +497,32 @@ KoeicdaLocaleDefaults koeicda_locale_defaults() noexcept {
   return defaults;
 }
 
+std::uint32_t& koeicda_heap_type_value() noexcept {
+  return heap_type_value();
+}
+
+std::uint32_t& koeicda_heap_version_value() noexcept {
+  return heap_version_value();
+}
+
+std::uint32_t& koeicda_new_handler_mode_value() noexcept {
+  return native_scalar(dependencies.new_handler_mode,
+                       kNativeNewHandlerModePreferredAddress);
+}
+
+char*& koeicda_environment_strings_value() noexcept {
+  return environment_strings_value();
+}
+
+std::uint32_t& resolve_koeicda_new_handler_mode(
+    std::uint32_t* configured) noexcept {
+  if (configured == &dependencies.new_handler_mode &&
+      native_image_is_mapped()) {
+    return koeicda_new_handler_mode_value();
+  }
+  return *configured;
+}
+
 void reset_koeicda_runtime_dependencies() noexcept {
   default_sbcs_state = {};
   reset_koeicda_get_string_type_dependencies();

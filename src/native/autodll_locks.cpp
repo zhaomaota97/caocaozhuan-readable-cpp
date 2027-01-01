@@ -164,6 +164,11 @@ void reset_autodll_lock_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
+std::int32_t& resolve_autodll_lock_fls_index(
+    std::int32_t* configured) noexcept {
+  return fls_index_value(configured);
+}
+
 std::uint32_t __stdcall initialize_autodll_critical_section_without_spin(
     void* section, std::uint32_t) noexcept {
   ::InitializeCriticalSection(static_cast<LPCRITICAL_SECTION>(section));

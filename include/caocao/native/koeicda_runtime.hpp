@@ -211,6 +211,12 @@ struct KoeicdaRuntimeDependencies {
 KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept;
 void reset_koeicda_runtime_dependencies() noexcept;
 KoeicdaLocaleDefaults koeicda_locale_defaults() noexcept;
+std::uint32_t& koeicda_heap_type_value() noexcept;
+std::uint32_t& koeicda_heap_version_value() noexcept;
+std::uint32_t& koeicda_new_handler_mode_value() noexcept;
+char*& koeicda_environment_strings_value() noexcept;
+std::uint32_t& resolve_koeicda_new_handler_mode(
+    std::uint32_t* configured) noexcept;
 
 // Native entries 0x10002041, 0x100020C9 and 0x10002AF2.
 void __cdecl initialize_runtime_checks() noexcept;

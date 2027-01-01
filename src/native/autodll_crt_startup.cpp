@@ -248,8 +248,9 @@ std::int32_t create_thread_record(
     AutoDllCrtStartupDependencies& hooks) noexcept {
   auto* const record = hooks.allocate_zeroed(1U, kThreadRecordSize);
   if (record == nullptr) return 0;
-  if (hooks.set_thread_value(
-          static_cast<std::uint32_t>(*hooks.state.thread_slot), record) != 0U) {
+  const auto index = static_cast<std::uint32_t>(
+      resolve_autodll_lock_fls_index(hooks.state.thread_slot));
+  if (hooks.set_thread_value(index, record) != 0U) {
     hooks.initialize_thread_record(record);
     store_word(static_cast<std::uint8_t*>(record) + 4U, 0xFFFFFFFFU);
     store_word(record, hooks.get_current_thread_id());

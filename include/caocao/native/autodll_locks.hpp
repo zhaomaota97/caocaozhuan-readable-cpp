@@ -76,6 +76,8 @@ struct AutoDllLockDependencies {
 
 AutoDllLockDependencies& autodll_lock_dependencies() noexcept;
 void reset_autodll_lock_dependencies() noexcept;
+std::int32_t& resolve_autodll_lock_fls_index(
+    std::int32_t* configured) noexcept;
 
 // Native entry 0x10001793: release the cached FLS slot when valid, mark the
 // slot unavailable, then tail-call the complete two-pass lock-table teardown.

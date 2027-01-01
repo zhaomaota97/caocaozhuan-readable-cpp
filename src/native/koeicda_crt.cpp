@@ -1235,7 +1235,7 @@ int __cdecl initialize_critical_section_and_spin_count(
     void* section, std::uint32_t spin_count) noexcept {
   auto function = dependencies.resolved_initialize_critical_section;
   if (function == nullptr) {
-    if (koeicda_runtime_dependencies().heap_state.type != 1U) {
+    if (koeicda_heap_type_value() != 1U) {
       void* module = dependencies.load_runtime_module(kKernel32DllName);
       if (module != nullptr) {
         function = reinterpret_cast<KoeicdaInitializeCriticalSectionEntry>(
@@ -1305,7 +1305,7 @@ void* __cdecl koeicda_calloc(
           dependencies.heap_handle, 8, heap_size);
     }
     if (memory != nullptr) return memory;
-    if (koeicda_runtime_dependencies().new_handler_mode == 0 ||
+    if (koeicda_new_handler_mode_value() == 0 ||
         call_new_handler(heap_size) == 0) {
       return nullptr;
     }

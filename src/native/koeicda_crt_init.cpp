@@ -149,11 +149,11 @@ void __cdecl default_release_current_thread_data() noexcept {
 }
 
 int __cdecl default_initialize_environment() noexcept {
-  auto& runtime = koeicda_runtime_dependencies();
   auto& state_environment = environment_strings_value(&environment_strings);
-  runtime.process_environment.strings = state_environment;
+  auto& runtime_environment = koeicda_environment_strings_value();
+  runtime_environment = state_environment;
   const int result = initialize_process_environment();
-  state_environment = runtime.process_environment.strings;
+  state_environment = runtime_environment;
   return result;
 }
 

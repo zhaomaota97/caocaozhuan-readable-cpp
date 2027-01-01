@@ -130,13 +130,18 @@ void* __cdecl reallocate_autodll_memory(
         void* const result = hooks.heap_reallocate(
             state.heap, 0U, memory, requested_size);
         if (result != nullptr) return result;
-        if (*hooks.new_handler_mode == 0U) return nullptr;
+        if (resolve_autodll_new_handler_mode(hooks.new_handler_mode) ==
+            0U) {
+          return nullptr;
+        }
         if (hooks.call_new_handler(requested_size) == 0U) return nullptr;
       }
     }
 
     if (requested_size > kMaximumRequest) {
-      if (*hooks.new_handler_mode == 0U) return nullptr;
+      if (resolve_autodll_new_handler_mode(hooks.new_handler_mode) == 0U) {
+        return nullptr;
+      }
       if (hooks.call_new_handler(requested_size) == 0U) return nullptr;
       continue;
     }
@@ -180,7 +185,9 @@ void* __cdecl reallocate_autodll_memory(
     }
 
     if (result != nullptr) return result;
-    if (*hooks.new_handler_mode == 0U) return nullptr;
+    if (resolve_autodll_new_handler_mode(hooks.new_handler_mode) == 0U) {
+      return nullptr;
+    }
     if (hooks.call_new_handler(requested_size) == 0U) return nullptr;
   }
 }

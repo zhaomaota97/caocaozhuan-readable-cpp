@@ -165,7 +165,10 @@ void* __cdecl reallocate_memory(void* memory, std::uint32_t size) noexcept {
     }
 
     if (result != nullptr) return result;
-    if (*dependencies.new_handler_mode == 0U) return nullptr;
+    if (resolve_koeicda_new_handler_mode(dependencies.new_handler_mode) ==
+        0U) {
+      return nullptr;
+    }
     if (dependencies.call_new_handler(request_size) == 0U) return nullptr;
   }
 }

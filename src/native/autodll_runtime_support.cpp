@@ -113,6 +113,11 @@ void reset_autodll_runtime_dependencies() noexcept {
   dependencies = make_default_dependencies();
 }
 
+std::uint32_t& resolve_autodll_new_handler_mode(
+    std::uint32_t* configured) noexcept {
+  return new_handler_mode_value(configured);
+}
+
 void __cdecl reset_autodll_character_state() noexcept {
   auto* const state = dependencies.state;
   character_word_0_value(state) = 0U;
