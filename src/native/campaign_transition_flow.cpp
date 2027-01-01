@@ -65,11 +65,21 @@ const CampaignTransitionFlowDependencies kDefaultDependencies = {
     &default_conditional_campaign_transition_flow_slot_1,
     &default_conditional_campaign_transition_flow_slot_2,
     &default_restore,
-    &campaign_transition_flag(),
-    &campaign_transition_value(),
+    nullptr,
+    nullptr,
 };
 
 CampaignTransitionFlowDependencies dependencies = kDefaultDependencies;
+
+void bind_state(CampaignTransitionFlowDependencies& hooks) noexcept {
+  if (hooks.flag_run_campaign_transition_followup == nullptr) {
+    hooks.flag_run_campaign_transition_followup = &campaign_transition_flag();
+  }
+  if (hooks.value_campaign_transition_flow_dependencies == nullptr) {
+    hooks.value_campaign_transition_flow_dependencies =
+        &campaign_transition_value();
+  }
+}
 
 }  // namespace
 
@@ -86,6 +96,7 @@ void reset_campaign_transition_flow_dependencies() noexcept {
 
 void __cdecl render_campaign_transition_flow() noexcept {
   auto& hooks = campaign_transition_flow_dependencies();
+  bind_state(hooks);
   const auto trace_stage = [](const char* stage) noexcept {
     if (!readable_runtime_trace_enabled()) return;
     std::fprintf(stderr, "campaign-transition stage=%s\n", stage);

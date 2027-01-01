@@ -102,7 +102,7 @@ StatusMarkerDependencies make_default_dependencies() noexcept {
       &default_camera_x,
       &default_camera_y,
       marker_resource.data(),
-      fixed_global_sound_state(),
+      nullptr,
       &clear_first_u32_and_return,
       &read_lzss_resource,
       &decompress_lzss_resource,
@@ -117,6 +117,11 @@ StatusMarkerDependencies make_default_dependencies() noexcept {
 }
 
 StatusMarkerDependencies dependencies = make_default_dependencies();
+
+void* sound_state(StatusMarkerDependencies& hooks) noexcept {
+  return hooks.sound_state != nullptr
+             ? hooks.sound_state : fixed_global_sound_state();
+}
 
 std::size_t cell_index(
     const StatusMarkerView& view, std::uint8_t x,
@@ -272,7 +277,7 @@ void __stdcall place_status_marker(
 
   if (flag < 4U) {
     if ((flag == 0U || flag == 2U) && skip_effect_side_effects == 0) {
-      hooks.play_sound(hooks.sound_state, nullptr, 0x13, 0);
+      hooks.play_sound(sound_state(hooks), nullptr, 0x13, 0);
     }
     view.marker_cells[object_index] = flag;
     hooks.refresh(hooks.camera, nullptr, local_x, local_y, 1U, 1U);
@@ -291,11 +296,11 @@ void __stdcall place_status_marker(
       view, x, y, static_cast<std::int32_t>(flag) * 2 - 8, resource);
   if (skip_effect_side_effects == 0) {
     if (marker == 0x0CU) {
-      hooks.play_sound(hooks.sound_state, nullptr, 0x10, 0);
+      hooks.play_sound(sound_state(hooks), nullptr, 0x10, 0);
     } else if (marker == 0x0FU) {
-      hooks.play_sound(hooks.sound_state, nullptr, 0x0F, 0);
+      hooks.play_sound(sound_state(hooks), nullptr, 0x0F, 0);
     } else if (marker == 0x11U && !adjacent) {
-      hooks.play_sound(hooks.sound_state, nullptr, 0x12, 0);
+      hooks.play_sound(sound_state(hooks), nullptr, 0x12, 0);
       if ((hooks.read_input_word() & 0x1000U) != 0U) {
         hooks.set_deadline(0x1EU);
         hooks.wait();
@@ -346,7 +351,7 @@ void __stdcall remove_status_marker(
     const auto adjacent = marker == 0x11U &&
         has_adjacent_status_marker(view, x, y);
     if (marker == 0x11U && adjacent) {
-      hooks.play_sound(hooks.sound_state, nullptr, 0x12, 0);
+      hooks.play_sound(sound_state(hooks), nullptr, 0x12, 0);
       if ((hooks.read_input_word() & 0x1000U) != 0U) {
         hooks.set_deadline(0x1EU);
         hooks.wait();

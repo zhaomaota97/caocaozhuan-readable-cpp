@@ -143,11 +143,21 @@ const CampaignTransitionFollowupDependencies kDefaultDependencies = {
     &default_record_byte,
     &default_state_band,
     &default_insert,
-    &campaign_transition_flag(),
-    &campaign_transition_object_main_slot_1(),
+    nullptr,
+    nullptr,
 };
 
 CampaignTransitionFollowupDependencies dependencies = kDefaultDependencies;
+
+void bind_state(CampaignTransitionFollowupDependencies& hooks) noexcept {
+  if (hooks.flag_run_campaign_transition_followup == nullptr) {
+    hooks.flag_run_campaign_transition_followup = &campaign_transition_flag();
+  }
+  if (hooks.object_campaign_transition_first_page_dependencies == nullptr) {
+    hooks.object_campaign_transition_first_page_dependencies =
+        &campaign_transition_object_main_slot_1();
+  }
+}
 
 void restore(std::uintptr_t text, std::uint32_t mode = 0x9DU) noexcept {
   (void)dependencies.restore(
@@ -189,6 +199,7 @@ void grow_action(std::uint8_t amount) noexcept {
 }
 
 void apply_score_limits() noexcept {
+  bind_state(dependencies);
   auto* const object = reinterpret_cast<std::uint32_t*>(
       static_cast<std::uintptr_t>(*dependencies.object_campaign_transition_first_page_dependencies));
   const auto* const record = reinterpret_cast<const void*>(kActionRecord);
@@ -343,6 +354,7 @@ std::uint8_t __fastcall insert_campaign_transition_request(
 }
 
 void __cdecl run_campaign_transition_followup() noexcept {
+  bind_state(dependencies);
   switch (*dependencies.flag_run_campaign_transition_followup) {
     case 1U: run_first_branch(); break;
     case 2U: run_second_branch(); break;

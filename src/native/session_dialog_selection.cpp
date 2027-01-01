@@ -224,8 +224,8 @@ void __fastcall default_apply_selection(
 }
 
 const SessionDialogSelectionDependencies kDefaultDependencies = {
-    &fixed_text_layout_cursor(),
-    fixed_global_sound_state(),
+    nullptr,
+    nullptr,
     reinterpret_cast<void*>(kDialogWindow),
     reinterpret_cast<void*>(kGridWindow),
     &default_render_item,
@@ -262,6 +262,16 @@ const SessionDialogSelectionDependencies kDefaultDependencies = {
 };
 
 SessionDialogSelectionDependencies dependencies = kDefaultDependencies;
+
+void* text_renderer(SessionDialogSelectionDependencies& hooks) noexcept {
+  return hooks.text_renderer != nullptr
+             ? hooks.text_renderer : &fixed_text_layout_cursor();
+}
+
+void* sound_receiver(SessionDialogSelectionDependencies& hooks) noexcept {
+  return hooks.sound_receiver != nullptr
+             ? hooks.sound_receiver : fixed_global_sound_state();
+}
 
 }  // namespace
 
@@ -311,18 +321,18 @@ void __fastcall apply_session_dialog_selection(
   const auto length = static_cast<std::uint32_t>(
       hooks.string_length(first_text));
   hooks.move_text(
-      hooks.text_renderer, nullptr,
+      text_renderer(hooks), nullptr,
       static_cast<std::int32_t>((column >> 3U) + ((7U - length) >> 1U)),
       static_cast<std::int32_t>(row + 0x30U));
-  hooks.set_text_surface_state(hooks.text_renderer, nullptr, 4U);
-  hooks.set_text_shadow_enabled(hooks.text_renderer, nullptr, 1U);
-  hooks.set_text_surface_color(hooks.text_renderer, nullptr, 0x12U);
-  hooks.set_text_shadow_index(hooks.text_renderer, nullptr, 0x28U);
-  hooks.set_text_tail_color(hooks.text_renderer, nullptr, 0U);
+  hooks.set_text_surface_state(text_renderer(hooks), nullptr, 4U);
+  hooks.set_text_shadow_enabled(text_renderer(hooks), nullptr, 1U);
+  hooks.set_text_surface_color(text_renderer(hooks), nullptr, 0x12U);
+  hooks.set_text_shadow_index(text_renderer(hooks), nullptr, 0x28U);
+  hooks.set_text_tail_color(text_renderer(hooks), nullptr, 0U);
   const char* const second_text = hooks.record_text(record, nullptr);
-  hooks.draw_text(hooks.text_renderer, second_text);
-  hooks.set_text_shadow_index(hooks.text_renderer, nullptr, 0x1FU);
-  hooks.set_text_shadow_enabled(hooks.text_renderer, nullptr, 0U);
+  hooks.draw_text(text_renderer(hooks), second_text);
+  hooks.set_text_shadow_index(text_renderer(hooks), nullptr, 0x1FU);
+  hooks.set_text_shadow_enabled(text_renderer(hooks), nullptr, 0U);
   hooks.select_surface(0U);
 
   if (load_byte(dialog, kSelectionByte) != requested) {
@@ -336,7 +346,7 @@ void __fastcall toggle_session_dialog_selection(
   auto& hooks = session_dialog_selection_dependencies();
   if (hooks.read_indexed_value(dialog, nullptr, selection) == 0U) {
     if (load_u32(dialog, kSelectedCount) < load_u32(dialog, kMaximumCount)) {
-      hooks.play_sound(hooks.sound_receiver, nullptr, 0x0FU, 1U);
+      hooks.play_sound(sound_receiver(hooks), nullptr, 0x0FU, 1U);
       hooks.write_indexed_value(dialog, nullptr, selection, 1U);
       store_byte(dialog, kSelectedItems + load_u32(dialog, kSelectedCount),
                  static_cast<std::uint8_t>(selection));
@@ -346,7 +356,7 @@ void __fastcall toggle_session_dialog_selection(
                 load_u32(dialog, kSelectedCount) + 1U);
     }
   } else {
-    hooks.play_sound(hooks.sound_receiver, nullptr, 1U, 1U);
+    hooks.play_sound(sound_receiver(hooks), nullptr, 1U, 1U);
     hooks.write_indexed_value(dialog, nullptr, selection, 0U);
     auto index = static_cast<std::uint32_t>(
         hooks.find_indexed_byte(dialog, nullptr, selection));

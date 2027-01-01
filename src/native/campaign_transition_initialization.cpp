@@ -53,16 +53,40 @@ const CampaignTransitionInitializationDependencies kDefaultDependencies = {
     &default_copy_coordinates,
     &default_query_resource,
     &default_record_byte,
-    &campaign_transition_coordinate(),
-    &campaign_transition_object_main_slot_1(),
-    &campaign_transition_object_main_slot_2(),
-    &campaign_transition_record(),
-    &campaign_transition_flag(),
-    &campaign_transition_value(),
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
 };
 
 CampaignTransitionInitializationDependencies dependencies =
     kDefaultDependencies;
+
+void bind_state(CampaignTransitionInitializationDependencies& hooks) noexcept {
+  if (hooks.coordinate_render_campaign_transition_fourth_page == nullptr) {
+    hooks.coordinate_render_campaign_transition_fourth_page =
+        &campaign_transition_coordinate();
+  }
+  if (hooks.object_campaign_transition_first_page_dependencies == nullptr) {
+    hooks.object_campaign_transition_first_page_dependencies =
+        &campaign_transition_object_main_slot_1();
+  }
+  if (hooks.object_render_campaign_transition_second_page == nullptr) {
+    hooks.object_render_campaign_transition_second_page =
+        &campaign_transition_object_main_slot_2();
+  }
+  if (hooks.record == nullptr) hooks.record = &campaign_transition_record();
+  if (hooks.flag_run_campaign_transition_followup == nullptr) {
+    hooks.flag_run_campaign_transition_followup =
+        &campaign_transition_flag();
+  }
+  if (hooks.flag_initialize_campaign_transition == nullptr) {
+    hooks.flag_initialize_campaign_transition =
+        &campaign_transition_value();
+  }
+}
 
 std::uint32_t unit_record_address(std::uint8_t index) noexcept {
   return static_cast<std::uint32_t>(kUnitRecordBase) +
@@ -87,6 +111,7 @@ void reset_campaign_transition_initialization_dependencies() noexcept {
 
 void __cdecl initialize_campaign_transition() noexcept {
   auto& hooks = campaign_transition_initialization_dependencies();
+  bind_state(hooks);
 
   const auto record_index = hooks.find_unit(
       static_cast<const std::uint16_t*>(fixed_pointer(kRecordIdentifier)),

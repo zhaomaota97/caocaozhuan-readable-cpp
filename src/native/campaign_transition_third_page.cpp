@@ -199,12 +199,24 @@ const CampaignTransitionThirdPageDependencies kDefaultDependencies = {
     &default_store_dialog_38,
     &default_store_dialog_40,
     &default_finalize_dialog,
-    &campaign_transition_coordinate(),
-    &campaign_transition_object_main_slot_1(),
-    &campaign_transition_record(),
+    nullptr,
+    nullptr,
+    nullptr,
 };
 
 CampaignTransitionThirdPageDependencies dependencies = kDefaultDependencies;
+
+void bind_state(CampaignTransitionThirdPageDependencies& hooks) noexcept {
+  if (hooks.coordinate_render_campaign_transition_fourth_page == nullptr) {
+    hooks.coordinate_render_campaign_transition_fourth_page =
+        &campaign_transition_coordinate();
+  }
+  if (hooks.object_campaign_transition_first_page_dependencies == nullptr) {
+    hooks.object_campaign_transition_first_page_dependencies =
+        &campaign_transition_object_main_slot_1();
+  }
+  if (hooks.record == nullptr) hooks.record = &campaign_transition_record();
+}
 
 void restore(std::uintptr_t text) noexcept {
   if (readable_runtime_trace_enabled()) {
@@ -277,6 +289,7 @@ void reset_campaign_transition_third_page_dependencies() noexcept {
 
 void __cdecl render_campaign_transition_third_page() noexcept {
   auto& hooks = campaign_transition_third_page_dependencies();
+  bind_state(hooks);
   auto* const map = reinterpret_cast<void*>(kMapReceiver);
   std::uint8_t pair[2]{};
   (void)hooks.initialize_pair(pair, nullptr);

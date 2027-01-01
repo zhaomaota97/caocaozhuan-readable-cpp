@@ -66,11 +66,22 @@ const CampaignTransitionFirstPageDependencies kDefaultDependencies = {
     &reset_forwarded_object,
     &default_event,
     &refresh_map_state,
-    &campaign_transition_coordinate(),
-    &campaign_transition_object_main_slot_1(),
+    nullptr,
+    nullptr,
 };
 
 CampaignTransitionFirstPageDependencies dependencies = kDefaultDependencies;
+
+void bind_state(CampaignTransitionFirstPageDependencies& hooks) noexcept {
+  if (hooks.coordinate_render_campaign_transition_fourth_page == nullptr) {
+    hooks.coordinate_render_campaign_transition_fourth_page =
+        &campaign_transition_coordinate();
+  }
+  if (hooks.object_campaign_transition_first_page_dependencies == nullptr) {
+    hooks.object_campaign_transition_first_page_dependencies =
+        &campaign_transition_object_main_slot_1();
+  }
+}
 
 void restore(std::uintptr_t text, std::uint32_t mode) noexcept {
   (void)dependencies.restore(
@@ -99,6 +110,7 @@ void reset_campaign_transition_first_page_dependencies() noexcept {
 
 void __cdecl render_campaign_transition_first_page() noexcept {
   auto& hooks = campaign_transition_first_page_dependencies();
+  bind_state(hooks);
   std::uint8_t pair[4]{};
   (void)hooks.initialize_pair(pair, nullptr);
 

@@ -118,12 +118,24 @@ const CampaignTransitionFourthPageDependencies kDefaultDependencies = {
     &default_copy_coordinates,
     &default_action_restore,
     &reset_forwarded_object,
-    &campaign_transition_coordinate(),
-    &campaign_transition_object_main_slot_2(),
-    &campaign_transition_record(),
+    nullptr,
+    nullptr,
+    nullptr,
 };
 
 CampaignTransitionFourthPageDependencies dependencies = kDefaultDependencies;
+
+void bind_state(CampaignTransitionFourthPageDependencies& hooks) noexcept {
+  if (hooks.coordinate_render_campaign_transition_fourth_page == nullptr) {
+    hooks.coordinate_render_campaign_transition_fourth_page =
+        &campaign_transition_coordinate();
+  }
+  if (hooks.object_render_campaign_transition_second_page == nullptr) {
+    hooks.object_render_campaign_transition_second_page =
+        &campaign_transition_object_main_slot_2();
+  }
+  if (hooks.record == nullptr) hooks.record = &campaign_transition_record();
+}
 
 void restore(std::uintptr_t text) noexcept {
   (void)dependencies.restore(
@@ -159,6 +171,7 @@ void reset_campaign_transition_fourth_page_dependencies() noexcept {
 
 void __cdecl render_campaign_transition_fourth_page() noexcept {
   auto& hooks = campaign_transition_fourth_page_dependencies();
+  bind_state(hooks);
   auto* const map = reinterpret_cast<void*>(kMapReceiver);
   std::uint8_t pair[2]{};
   (void)hooks.initialize_pair(pair, nullptr);

@@ -52,10 +52,16 @@ const CampaignTransitionMessageDependencies kDefaultDependencies = {
     &default_restore,
     &default_query,
     &default_selection,
-    &campaign_transition_flag(),
+    nullptr,
 };
 
 CampaignTransitionMessageDependencies dependencies = kDefaultDependencies;
+
+void bind_state(CampaignTransitionMessageDependencies& hooks) noexcept {
+  if (hooks.flag_run_campaign_transition_followup == nullptr) {
+    hooks.flag_run_campaign_transition_followup = &campaign_transition_flag();
+  }
+}
 
 void restore(std::uintptr_t text, std::uint32_t mode) noexcept {
   if (readable_runtime_trace_enabled()) {
@@ -102,6 +108,7 @@ std::uint32_t __cdecl query_campaign_transition() noexcept {
 
 std::uint32_t __cdecl prepare_campaign_transition() noexcept {
   auto& hooks = campaign_transition_message_dependencies();
+  bind_state(hooks);
   restore(kTextLine03, 0x9DU);
   hooks.select_campaign_transition_first_page_dependencies(
       reinterpret_cast<void*>(kTransitionReceiver), nullptr,
