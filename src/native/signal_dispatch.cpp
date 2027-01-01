@@ -1,6 +1,7 @@
 #include <caocao/native/signal_dispatch.hpp>
 
 #include <caocao/native/game_lookup_tables.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/small_passthrough_wrappers.hpp>
 
 namespace caocao::native {
@@ -17,8 +18,22 @@ constexpr SignalDispatchDependencies kDefaultDependencies = {
 SignalDispatchState dispatch_state;
 SignalDispatchDependencies dependencies = kDefaultDependencies;
 
+constexpr std::uintptr_t kNativeActiveSignal = 0x004BCCD4U;
+constexpr std::uintptr_t kNativeSignalContext = 0x0048F3CCU;
+constexpr std::uintptr_t kNativeRecordFirst = 0x0048F3C0U;
+constexpr std::uintptr_t kNativeRecordCount = 0x0048F3C4U;
+constexpr std::uintptr_t kNativeFixedHandlers = 0x004BD030U;
+
+std::uint32_t& signal_word(
+    std::uintptr_t address, std::uint32_t& fallback) noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(address);
+  }
+  return fallback;
+}
+
 std::uintptr_t* fixed_handler_slot(std::uint32_t signal) noexcept {
-  auto& slots = dispatch_state.fixed_handlers;
+  auto& slots = signal_dispatch_fixed_handlers();
   switch (signal) {
     case 2: return &slots[0];
     case 21: return &slots[1];
@@ -36,8 +51,8 @@ std::uintptr_t* registered_handler_slot(
 }
 
 void clear_signal_records() noexcept {
-  const auto first = dispatch_state.handler_record_first;
-  const auto end = first + dispatch_state.handler_record_count;
+  const auto first = signal_dispatch_record_first();
+  const auto end = first + signal_dispatch_record_count();
   if (static_cast<std::int32_t>(first) >=
       static_cast<std::int32_t>(end)) {
     return;
@@ -55,7 +70,31 @@ SignalDispatchState& signal_dispatch_state() noexcept {
 }
 
 void reset_signal_dispatch_state() noexcept {
-  dispatch_state = {};
+  if (!native_image_is_mapped()) dispatch_state = {};
+}
+
+std::uint32_t& signal_dispatch_active_signal() noexcept {
+  return signal_word(kNativeActiveSignal, dispatch_state.active_signal);
+}
+
+std::uint32_t& signal_dispatch_signal_context() noexcept {
+  return signal_word(kNativeSignalContext, dispatch_state.signal_context);
+}
+
+std::uint32_t& signal_dispatch_record_first() noexcept {
+  return signal_word(kNativeRecordFirst, dispatch_state.handler_record_first);
+}
+
+std::uint32_t& signal_dispatch_record_count() noexcept {
+  return signal_word(kNativeRecordCount, dispatch_state.handler_record_count);
+}
+
+std::array<std::uintptr_t, 4>& signal_dispatch_fixed_handlers() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uintptr_t, 4>*>(
+        kNativeFixedHandlers);
+  }
+  return dispatch_state.fixed_handlers;
 }
 
 SignalDispatchDependencies& signal_dispatch_dependencies() noexcept {
@@ -84,13 +123,13 @@ std::uint32_t __cdecl dispatch_signal_handler(
 
   const bool restores_active_signal =
       signal == 4U || signal == 8U || signal == 11U;
-  const auto saved_signal = dispatch_state.active_signal;
+  const auto saved_signal = signal_dispatch_active_signal();
   std::uint32_t saved_context = 0U;
   if (restores_active_signal) {
-    dispatch_state.active_signal = 0U;
+    signal_dispatch_active_signal() = 0U;
     if (signal == 8U) {
-      saved_context = dispatch_state.signal_context;
-      dispatch_state.signal_context = kSignalContext;
+      saved_context = signal_dispatch_signal_context();
+      signal_dispatch_signal_context() = kSignalContext;
     }
   }
 
@@ -104,7 +143,7 @@ std::uint32_t __cdecl dispatch_signal_handler(
     using ContextHandler = std::uint32_t(__cdecl*)(
         std::uint32_t, std::uint32_t);
     const auto callback = reinterpret_cast<ContextHandler>(handler);
-    (void)callback(signal, dispatch_state.signal_context);
+    (void)callback(signal, signal_dispatch_signal_context());
   } else {
     using Handler = std::uint32_t(__cdecl*)(std::uint32_t);
     const auto callback = reinterpret_cast<Handler>(handler);
@@ -112,8 +151,8 @@ std::uint32_t __cdecl dispatch_signal_handler(
   }
 
   if (restores_active_signal) {
-    dispatch_state.active_signal = saved_signal;
-    if (signal == 8U) dispatch_state.signal_context = saved_context;
+    signal_dispatch_active_signal() = saved_signal;
+    if (signal == 8U) signal_dispatch_signal_context() = saved_context;
   }
   return 0U;
 }

@@ -21,6 +21,11 @@ struct SignalDispatchDependencies {
 
 SignalDispatchState& signal_dispatch_state() noexcept;
 void reset_signal_dispatch_state() noexcept;
+std::uint32_t& signal_dispatch_active_signal() noexcept;
+std::uint32_t& signal_dispatch_signal_context() noexcept;
+std::uint32_t& signal_dispatch_record_first() noexcept;
+std::uint32_t& signal_dispatch_record_count() noexcept;
+std::array<std::uintptr_t, 4>& signal_dispatch_fixed_handlers() noexcept;
 
 SignalDispatchDependencies& signal_dispatch_dependencies() noexcept;
 void reset_signal_dispatch_dependencies() noexcept;
