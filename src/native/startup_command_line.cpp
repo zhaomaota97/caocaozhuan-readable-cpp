@@ -43,24 +43,52 @@ std::uint32_t __cdecl default_allocate(std::uint32_t size) noexcept {
   return allocate_heap_block_main(size);
 }
 
+char** resolved_command_line(char** configured) noexcept {
+  return configured == &private_command_line && native_image_is_mapped()
+             ? reinterpret_cast<char**>(kNativeCommandLine)
+             : configured;
+}
+
+char** resolved_module_path(char** configured) noexcept {
+  return configured == &private_module_path_pointer &&
+                 native_image_is_mapped()
+             ? reinterpret_cast<char**>(kNativeModulePath)
+             : configured;
+}
+
+char* resolved_module_path_buffer(char* configured) noexcept {
+  return configured == private_module_path.data() &&
+                 native_image_is_mapped()
+             ? reinterpret_cast<char*>(kNativeModulePathBuffer)
+             : configured;
+}
+
+char*** resolved_argument_vector(char*** configured) noexcept {
+  return configured == &private_argument_vector &&
+                 native_image_is_mapped()
+             ? reinterpret_cast<char***>(kNativeArgumentVector)
+             : configured;
+}
+
+int* resolved_argument_count(int* configured) noexcept {
+  return configured == &private_argument_count &&
+                 native_image_is_mapped()
+             ? reinterpret_cast<int*>(kNativeArgumentCount)
+             : configured;
+}
+
 StartupCommandLineDependencies make_default_dependencies() noexcept {
-  const bool native = native_image_is_mapped();
   return {
       &default_get_module_file_name,
       &tokenize_native_command_line,
       &default_allocate,
       &terminate_with_runtime_message,
-      native ? reinterpret_cast<char**>(kNativeCommandLine)
-             : &private_command_line,
-      native ? reinterpret_cast<char**>(kNativeModulePath)
-             : &private_module_path_pointer,
-      native ? reinterpret_cast<char*>(kNativeModulePathBuffer)
-             : private_module_path.data(),
+      &private_command_line,
+      &private_module_path_pointer,
+      private_module_path.data(),
       kModulePathCapacity,
-      native ? reinterpret_cast<char***>(kNativeArgumentVector)
-             : &private_argument_vector,
-      native ? reinterpret_cast<int*>(kNativeArgumentCount)
-             : &private_argument_count,
+      &private_argument_vector,
+      &private_argument_count,
   };
 }
 
@@ -82,29 +110,38 @@ void reset_startup_command_line_dependencies() noexcept {
 }
 
 void set_startup_command_line(char* command) noexcept {
-  *dependencies.command_line = command;
+  *resolved_command_line(dependencies.command_line) = command;
 }
 
 const char* startup_module_path() noexcept {
-  return *dependencies.module_path;
+  return *resolved_module_path(dependencies.module_path);
 }
 
 char** startup_argument_vector() noexcept {
-  return *dependencies.argument_vector;
+  return *resolved_argument_vector(dependencies.argument_vector);
 }
 
 int startup_argument_count_without_program() noexcept {
-  return *dependencies.argument_count_without_program;
+  return *resolved_argument_count(
+      dependencies.argument_count_without_program);
 }
 
 void __cdecl initialize_startup_command_line() noexcept {
   auto& hooks = dependencies;
+  auto* const module_path = resolved_module_path(hooks.module_path);
+  auto* const module_buffer =
+      resolved_module_path_buffer(hooks.module_path_buffer);
+  auto* const command_line = resolved_command_line(hooks.command_line);
+  auto* const argument_vector =
+      resolved_argument_vector(hooks.argument_vector);
+  auto* const argument_count_ptr =
+      resolved_argument_count(hooks.argument_count_without_program);
   (void)hooks.get_module_file_name(
-      nullptr, hooks.module_path_buffer, hooks.module_path_capacity);
-  *hooks.module_path = hooks.module_path_buffer;
+      nullptr, module_buffer, hooks.module_path_capacity);
+  *module_path = module_buffer;
 
-  auto* source = *hooks.command_line;
-  if (*source == '\0') source = hooks.module_path_buffer;
+  auto* source = *command_line;
+  if (*source == '\0') source = module_buffer;
 
   int argument_count = 0;
   int character_count = 0;
@@ -121,8 +158,8 @@ void __cdecl initialize_startup_command_line() noexcept {
   auto* output = reinterpret_cast<char*>(table) +
                  static_cast<std::uint32_t>(argument_count) * 4U;
   hooks.tokenize(source, table, output, &argument_count, &character_count);
-  *hooks.argument_vector = table;
-  *hooks.argument_count_without_program = argument_count - 1;
+  *argument_vector = table;
+  *argument_count_ptr = argument_count - 1;
 }
 
 }  // namespace caocao::native
