@@ -137,7 +137,7 @@ int __stdcall default_set_thread_value(
   if (multithreading.fls_set_value != nullptr) {
     return multithreading.fls_set_value(index, value);
   }
-  return koeicda_crt_dependencies().tls_set(index, value);
+  return koeicda_crt_tls_set_entry()(index, value);
 }
 
 void __cdecl default_cleanup_exit() noexcept {

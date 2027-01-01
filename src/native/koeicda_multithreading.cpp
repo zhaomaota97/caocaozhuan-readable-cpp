@@ -16,16 +16,16 @@ std::uint32_t __stdcall fallback_fls_alloc(
 }
 
 void* __stdcall fallback_fls_get_value(std::uint32_t index) noexcept {
-  return koeicda_crt_dependencies().tls_get(index);
+  return koeicda_crt_tls_get_entry()(index);
 }
 
 int __stdcall fallback_fls_set_value(
     std::uint32_t index, void* value) noexcept {
-  return koeicda_crt_dependencies().tls_set(index, value);
+  return koeicda_crt_tls_set_entry()(index, value);
 }
 
 void __stdcall fallback_fls_free(std::uint32_t index) noexcept {
-  koeicda_crt_dependencies().tls_free(index);
+  koeicda_crt_tls_free_entry()(index);
 }
 
 KoeicdaMultithreadingDependencies make_default_dependencies() noexcept {
@@ -93,11 +93,10 @@ int __cdecl initialize_multithreading() noexcept {
   // The original CRT shares 0x10008968/6C/70 between __mtinit and the
   // thread-record helpers. Only successful kernel32 resolution replaces
   // those slots; the no-FLS path leaves their TLS wrappers intact.
-  auto& crt = koeicda_crt_dependencies();
   if (resolved_fls) {
-    crt.tls_get = dependencies.fls_get_value;
-    crt.tls_set = dependencies.fls_set_value;
-    crt.tls_free = dependencies.fls_free;
+    koeicda_crt_tls_get_entry() = dependencies.fls_get_value;
+    koeicda_crt_tls_set_entry() = dependencies.fls_set_value;
+    koeicda_crt_tls_free_entry() = dependencies.fls_free;
   }
 
   auto& tls_index = resolve_koeicda_crt_tls_index(

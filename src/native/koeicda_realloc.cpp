@@ -115,13 +115,19 @@ void* __cdecl reallocate_memory(void* memory, std::uint32_t size) noexcept {
   auto request_size = size;
   for (;;) {
     void* result = nullptr;
-    if (*dependencies.heap_mode == 3U) {
+    auto& heap_mode = resolve_koeicda_crt_heap_mode(
+        dependencies.heap_mode);
+    auto& heap_handle = resolve_koeicda_crt_heap_handle(
+        dependencies.heap_handle);
+    if (heap_mode == 3U) {
       if (request_size <= kMaximumHeapRequest) {
         dependencies.lock(4);
         void* region = dependencies.find_small_block(
             static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(memory)));
         if (region != nullptr) {
-          if (request_size <= *dependencies.small_block_threshold) {
+          if (request_size <=
+              resolve_koeicda_crt_small_block_region_size(
+                  dependencies.small_block_threshold)) {
             if (dependencies.resize_small_block(
                     region, memory, request_size) != 0) {
               result = memory;
@@ -142,7 +148,7 @@ void* __cdecl reallocate_memory(void* memory, std::uint32_t size) noexcept {
           if (result == nullptr) {
             request_size = normalized_allocation_size(request_size);
             result = dependencies.heap_allocate(
-                *dependencies.heap_handle, 0U, request_size);
+                heap_handle, 0U, request_size);
             if (result != nullptr) {
               const auto count =
                   std::min(small_block_payload_size(memory), request_size);
@@ -155,12 +161,12 @@ void* __cdecl reallocate_memory(void* memory, std::uint32_t size) noexcept {
         if (region == nullptr) {
           request_size = normalized_allocation_size(request_size);
           result = dependencies.heap_reallocate(
-              *dependencies.heap_handle, 0U, memory, request_size);
+              heap_handle, 0U, memory, request_size);
         }
       }
     } else if (request_size <= kMaximumHeapRequest) {
       result = dependencies.heap_reallocate(
-          *dependencies.heap_handle, 0U, memory,
+          heap_handle, 0U, memory,
           request_size == 0U ? 1U : request_size);
     }
 

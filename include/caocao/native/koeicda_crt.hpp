@@ -194,6 +194,14 @@ KoeicdaCrtDependencies& koeicda_crt_dependencies() noexcept;
 void reset_koeicda_crt_dependencies() noexcept;
 std::uint32_t& resolve_koeicda_crt_tls_index(
     std::uint32_t* configured) noexcept;
+void*& resolve_koeicda_crt_heap_handle(void** configured) noexcept;
+std::uint32_t& resolve_koeicda_crt_heap_mode(
+    std::uint32_t* configured) noexcept;
+std::uint32_t& resolve_koeicda_crt_small_block_region_size(
+    std::uint32_t* configured) noexcept;
+KoeicdaTlsGetEntry& koeicda_crt_tls_get_entry() noexcept;
+KoeicdaTlsSetEntry& koeicda_crt_tls_set_entry() noexcept;
+KoeicdaTlsFreeEntry& koeicda_crt_tls_free_entry() noexcept;
 
 // Native entries 0x1000144E and 0x10001457.
 void __cdecl acquire_file_io_lock() noexcept;

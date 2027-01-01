@@ -2,11 +2,24 @@
 
 #include <caocao/native/koeicda_cd_audio.hpp>
 #include <caocao/native/koeicda_crt_init.hpp>
+#include <caocao/native/native_module_addresses.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 namespace caocao::native {
 namespace {
 
 KoeicdaDllMainCallback registered_callback = nullptr;
+constexpr std::uintptr_t kNativeRegisteredCallbackPreferredAddress =
+    0x10009138U;
+
+KoeicdaDllMainCallback* resolved_registered_callback(
+    KoeicdaDllMainCallback* configured) noexcept {
+  if (configured == &registered_callback && native_image_is_mapped()) {
+    return reinterpret_cast<KoeicdaDllMainCallback*>(
+        koeicda_native_address(kNativeRegisteredCallbackPreferredAddress));
+  }
+  return configured;
+}
 
 int __stdcall run_fixed_dll_main(
     void* instance, std::uint32_t reason, void* reserved) noexcept {
@@ -33,14 +46,15 @@ koeicda_dll_main_crt_startup_dependencies() noexcept {
 }
 
 void reset_koeicda_dll_main_crt_startup_dependencies() noexcept {
-  registered_callback = nullptr;
+  if (!native_image_is_mapped()) registered_callback = nullptr;
   dependencies = make_default_dependencies();
 }
 
 int __stdcall run_dll_main_crt_startup(
     void* instance, std::uint32_t reason, void* reserved) noexcept {
   int result = 1;
-  const auto* callback = dependencies.registered_callback;
+  const auto* callback = resolved_registered_callback(
+      dependencies.registered_callback);
 
   if (reason == 0U &&
       resolve_koeicda_crt_startup_reference_count(

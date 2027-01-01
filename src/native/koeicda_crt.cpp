@@ -389,6 +389,63 @@ void release_lock(int lock_number) noexcept {
   dependencies.unlock(lock_number);
 }
 
+void*& heap_handle_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(
+        koeicda_native_address(0x10009000U));
+  }
+  return dependencies.heap_handle;
+}
+
+std::uint32_t& heap_mode_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(0x10009004U));
+  }
+  return dependencies.heap_mode;
+}
+
+KoeicdaSmallBlockHeapState& small_block_heap_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<KoeicdaSmallBlockHeapState*>(
+        koeicda_native_address(0x10008DB0U));
+  }
+  return dependencies.small_block_heap;
+}
+
+std::array<KoeicdaCrtLockSlot, 36>& lock_table_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<KoeicdaCrtLockSlot, 36>*>(
+        koeicda_native_address(0x10008190U));
+  }
+  return dependencies.lock_table;
+}
+
+KoeicdaCrtLockStorage& lock_storage_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<KoeicdaCrtLockStorage*>(
+        koeicda_native_address(0x10008A88U));
+  }
+  return dependencies.lock_storage;
+}
+
+std::array<void*, 64>& io_blocks_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<void*, 64>*>(
+        koeicda_native_address(0x10009020U));
+  }
+  return dependencies.io_blocks;
+}
+
+KoeicdaInitializeCriticalSectionEntry&
+resolved_initialize_critical_section_entry() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<KoeicdaInitializeCriticalSectionEntry*>(
+        koeicda_native_address(0x10008BF0U));
+  }
+  return dependencies.resolved_initialize_critical_section;
+}
+
 }  // namespace
 
 KoeicdaCrtDependencies& koeicda_crt_dependencies() noexcept {
@@ -407,6 +464,56 @@ std::uint32_t& resolve_koeicda_crt_tls_index(
         koeicda_native_address(0x10008038U));
   }
   return *configured;
+}
+
+void*& resolve_koeicda_crt_heap_handle(void** configured) noexcept {
+  if (configured == &dependencies.heap_handle &&
+      native_image_is_mapped()) {
+    return heap_handle_state();
+  }
+  return *configured;
+}
+
+std::uint32_t& resolve_koeicda_crt_heap_mode(
+    std::uint32_t* configured) noexcept {
+  if (configured == &dependencies.heap_mode &&
+      native_image_is_mapped()) {
+    return heap_mode_state();
+  }
+  return *configured;
+}
+
+std::uint32_t& resolve_koeicda_crt_small_block_region_size(
+    std::uint32_t* configured) noexcept {
+  if (configured == &dependencies.small_block_heap.region_size &&
+      native_image_is_mapped()) {
+    return small_block_heap_state().region_size;
+  }
+  return *configured;
+}
+
+KoeicdaTlsGetEntry& koeicda_crt_tls_get_entry() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<KoeicdaTlsGetEntry*>(
+        koeicda_native_address(0x10008968U));
+  }
+  return dependencies.tls_get;
+}
+
+KoeicdaTlsSetEntry& koeicda_crt_tls_set_entry() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<KoeicdaTlsSetEntry*>(
+        koeicda_native_address(0x1000896CU));
+  }
+  return dependencies.tls_set;
+}
+
+KoeicdaTlsFreeEntry& koeicda_crt_tls_free_entry() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<KoeicdaTlsFreeEntry*>(
+        koeicda_native_address(0x10008970U));
+  }
+  return dependencies.tls_free;
 }
 
 // 0x1000144E: lock(8); the entry has no parameters and returns void.
@@ -482,7 +589,7 @@ void __cdecl release_crt_lock_10_alias() noexcept {
 // forwards it unchanged to LeaveCriticalSection.
 void __cdecl release_indexed_critical_section(int index) noexcept {
   dependencies.leave_critical_section(
-      dependencies.lock_table[static_cast<std::size_t>(index)].critical_section);
+      lock_table_state()[static_cast<std::size_t>(index)].critical_section);
 }
 
 // 0x10001460 walks [begin,end) pointer by pointer, invoking only non-null
@@ -598,9 +705,9 @@ KoeicdaLocaleInfo* __cdecl update_locale_information_locked() noexcept {
 // small-block heap fields only when the allocation succeeds.
 std::uint32_t __cdecl initialize_small_block_heap(
     std::uint32_t region_size) noexcept {
-  auto& heap = dependencies.small_block_heap;
+  auto& heap = small_block_heap_state();
   heap.allocation = dependencies.heap_allocate(
-      dependencies.heap_handle, 0, 0x140);
+      heap_handle_state(), 0, 0x140);
   if (heap.allocation == nullptr) {
     return 0;
   }
@@ -617,13 +724,13 @@ std::uint32_t __cdecl initialize_small_block_heap(
 // enlarged by sixteen entries; descriptor or virtual-allocation failure leaves
 // the region count unchanged and releases any descriptor already allocated.
 void* __cdecl allocate_small_block_region() noexcept {
-  auto& heap = dependencies.small_block_heap;
+  auto& heap = small_block_heap_state();
   if (heap.region_count == heap.group_capacity) {
     const std::uint32_t size =
         (heap.group_capacity * 5U + 0x50U) * 4U;
     auto* allocation = static_cast<std::uint8_t*>(
         dependencies.heap_reallocate(
-            dependencies.heap_handle, 0, heap.allocation, size));
+            heap_handle_state(), 0, heap.allocation, size));
     if (allocation == nullptr) return nullptr;
     heap.group_capacity += 0x10U;
     heap.allocation = allocation;
@@ -633,7 +740,7 @@ void* __cdecl allocate_small_block_region() noexcept {
   const auto entry_offset = heap.region_count * 0x14U;
   auto* entry = static_cast<std::uint8_t*>(heap.allocation) + entry_offset;
   auto* descriptor = dependencies.heap_allocate(
-      dependencies.heap_handle, 8, 0x41C4);
+      heap_handle_state(), 8, 0x41C4);
   std::memcpy(entry + 0x10, &descriptor, sizeof(descriptor));
   if (descriptor == nullptr) return nullptr;
 
@@ -641,7 +748,7 @@ void* __cdecl allocate_small_block_region() noexcept {
       nullptr, 0x100000, 0x2000, 4);
   std::memcpy(entry + 0x0C, &region, sizeof(region));
   if (region == nullptr) {
-    dependencies.free_heap(dependencies.heap_handle, 0, descriptor);
+    dependencies.free_heap(heap_handle_state(), 0, descriptor);
     return nullptr;
   }
 
@@ -788,7 +895,7 @@ int __cdecl resize_small_block(
 // allocation. All bitmaps and descriptor class counts are updated atomically
 // with the doubly linked size-class list.
 void* __cdecl allocate_koeicda_small_block(std::uint32_t size) noexcept {
-  auto& heap = dependencies.small_block_heap;
+  auto& heap = small_block_heap_state();
   const std::uint32_t aligned_size = (size + 0x17U) & 0xFFFFFFF0U;
   const auto requested_class = static_cast<std::int32_t>(
       static_cast<std::int32_t>(size + 0x17U) >> 4) - 1;
@@ -917,7 +1024,7 @@ void* __cdecl allocate_koeicda_small_block(std::uint32_t size) noexcept {
 // then decommits an emptied 32 KiB group and releases a fully empty region.
 void __cdecl release_small_block(
     void* region_entry_pointer, void* memory_pointer) noexcept {
-  auto& heap = dependencies.small_block_heap;
+  auto& heap = small_block_heap_state();
   auto* region_entry = static_cast<std::uint8_t*>(region_entry_pointer);
   auto* memory = static_cast<std::uint8_t*>(memory_pointer);
   auto* descriptor = load_pointer(region_entry + 0x10);
@@ -994,7 +1101,7 @@ void __cdecl release_small_block(
       if (load_word(current_region + 8) == 0xFFFFFFFFU) {
         dependencies.virtual_free(current_base, 0, 0x8000U);
         dependencies.free_heap(
-            dependencies.heap_handle, 0, current_descriptor);
+            heap_handle_state(), 0, current_descriptor);
         auto* const table = static_cast<std::uint8_t*>(heap.allocation);
         const auto table_end = reinterpret_cast<std::uintptr_t>(table) +
                                heap.region_count * 0x14U;
@@ -1044,7 +1151,7 @@ void __cdecl terminate_thread_local_state() noexcept {
   auto& tls_index = resolve_koeicda_crt_tls_index(
       &dependencies.tls_index);
   if (tls_index != 0xFFFFFFFFU) {
-    dependencies.tls_free(tls_index);
+    koeicda_crt_tls_free_entry()(tls_index);
     tls_index = 0xFFFFFFFFU;
   }
   dependencies.delete_thread_locks();
@@ -1058,16 +1165,16 @@ void __cdecl release_thread_data(void* data) noexcept {
   if (tls_index == 0xFFFFFFFFU) return;
   auto* record = data != nullptr
                      ? data
-                     : dependencies.tls_get(tls_index);
+                     : koeicda_crt_tls_get_entry()(tls_index);
   dependencies.free_thread_data(record);
-  dependencies.tls_set(tls_index, nullptr);
+  koeicda_crt_tls_set_entry()(tls_index, nullptr);
 }
 
 // 0x10001BFE walks 64 fixed four-byte stream-block pointers. Each non-null
 // block owns 32 stride-0x24 records whose marker at +8 selects destruction of
 // the critical section at +0xC; the complete block is then freed and cleared.
 void __cdecl terminate_io_streams() noexcept {
-  for (auto& slot : dependencies.io_blocks) {
+  for (auto& slot : io_blocks_state()) {
     auto* block = reinterpret_cast<std::uint8_t*>(slot);
     if (block == nullptr) continue;
     for (std::size_t offset = 0; offset < 0x480; offset += 0x24) {
@@ -1085,13 +1192,15 @@ void __cdecl terminate_io_streams() noexcept {
 // 0x100020E3 creates the runtime heap, selects the allocator mode and tears the
 // heap down again when mode three cannot initialize its small-block state.
 int __cdecl initialize_runtime_heap(int reserve_flag) noexcept {
-  dependencies.heap_handle = dependencies.create_heap(
+  auto& heap_handle = heap_handle_state();
+  auto& heap_mode = heap_mode_state();
+  heap_handle = dependencies.create_heap(
       reserve_flag == 0 ? 1U : 0U, 0x1000, 0);
-  if (dependencies.heap_handle == nullptr) return 0;
-  dependencies.heap_mode = dependencies.select_heap_type();
-  if (dependencies.heap_mode == 3 &&
+  if (heap_handle == nullptr) return 0;
+  heap_mode = dependencies.select_heap_type();
+  if (heap_mode == 3 &&
       initialize_small_block_heap(0x3F8) == 0) {
-    dependencies.destroy_heap(dependencies.heap_handle);
+    dependencies.destroy_heap(heap_handle);
     return 0;
   }
   sync_runtime_heap_state();
@@ -1101,8 +1210,10 @@ int __cdecl initialize_runtime_heap(int reserve_flag) noexcept {
 // 0x10002134 releases every stride-0x14 small-block region, frees its backing
 // descriptor and finally destroys the runtime heap.
 void __cdecl terminate_runtime_heap() noexcept {
-  auto& heap = dependencies.small_block_heap;
-  if (dependencies.heap_mode == 3) {
+  auto& heap = small_block_heap_state();
+  auto& heap_handle = heap_handle_state();
+  auto& heap_mode = heap_mode_state();
+  if (heap_mode == 3) {
     auto* allocation = reinterpret_cast<std::uint8_t*>(heap.allocation);
     for (std::uint32_t index = 0; index < heap.region_count; ++index) {
       auto* entry = allocation + 0x0C + index * 0x14;
@@ -1113,12 +1224,12 @@ void __cdecl terminate_runtime_heap() noexcept {
       dependencies.virtual_free(region, 0x100000, 0x4000);
       dependencies.virtual_free(region, 0, 0x8000);
       dependencies.free_heap(
-          dependencies.heap_handle, 0, region_allocation);
+          heap_handle, 0, region_allocation);
     }
     dependencies.free_heap(
-        dependencies.heap_handle, 0, heap.allocation);
+        heap_handle, 0, heap.allocation);
   }
-  dependencies.destroy_heap(dependencies.heap_handle);
+  dependencies.destroy_heap(heap_handle);
   if (!native_image_is_mapped()) {
     auto& runtime = koeicda_runtime_dependencies();
     runtime.runtime_heap = nullptr;
@@ -1134,11 +1245,12 @@ KoeicdaThreadData* __cdecl get_thread_data_record() noexcept {
   auto& tls_index = resolve_koeicda_crt_tls_index(
       &dependencies.tls_index);
   auto* data = static_cast<KoeicdaThreadData*>(
-      dependencies.tls_get(tls_index));
+      koeicda_crt_tls_get_entry()(tls_index));
   if (data == nullptr) {
     data = static_cast<KoeicdaThreadData*>(
         dependencies.calloc_memory(1, 0x8C));
-    if (data != nullptr && dependencies.tls_set(tls_index, data)) {
+    if (data != nullptr &&
+        koeicda_crt_tls_set_entry()(tls_index, data)) {
       data->initializer_address = static_cast<std::uint32_t>(
           koeicda_native_address(kThreadInitializerPreferredAddress));
       data->random_seed = kInitialRandomSeed;
@@ -1155,12 +1267,14 @@ KoeicdaThreadData* __cdecl get_thread_data_record() noexcept {
 // 0x10002681 creates critical sections only for lock-table entries whose
 // secondary word is one and clears a slot when creation fails.
 int __cdecl initialize_lock_table() noexcept {
-  auto* storage = dependencies.lock_storage.bytes.data();
-  for (std::size_t index = 0; index < dependencies.lock_table.size(); ++index) {
-    auto& slot = dependencies.lock_table[index];
+  auto& lock_storage = lock_storage_state();
+  auto& lock_table = lock_table_state();
+  auto* storage = lock_storage.bytes.data();
+  for (std::size_t index = 0; index < lock_table.size(); ++index) {
+    auto& slot = lock_table[index];
     if (slot.dynamically_allocated != 1) continue;
-    if (storage == dependencies.lock_storage.bytes.data() +
-                       dependencies.lock_storage.bytes.size()) {
+    if (storage == lock_storage.bytes.data() +
+                       lock_storage.bytes.size()) {
       slot.critical_section = nullptr;
       return 0;
     }
@@ -1178,10 +1292,11 @@ int __cdecl initialize_lock_table() noexcept {
 // 0x10002734 allocates and initializes one missing lock while holding lock 10,
 // releasing a raced allocation and reporting ENOMEM on either failure path.
 int __cdecl initialize_lock_slot(int index) noexcept {
-  if (index < 0 || index >= static_cast<int>(dependencies.lock_table.size())) {
+  auto& lock_table = lock_table_state();
+  if (index < 0 || index >= static_cast<int>(lock_table.size())) {
     return 0;
   }
-  auto& slot = dependencies.lock_table[static_cast<std::size_t>(index)];
+  auto& slot = lock_table[static_cast<std::size_t>(index)];
   if (slot.critical_section != nullptr) return 1;
   void* memory = dependencies.allocate_memory(0x18);
   if (memory == nullptr) {
@@ -1210,7 +1325,8 @@ int __cdecl initialize_lock_slot(int index) noexcept {
 // 0x100027D4 lazily creates the requested lock, raises runtime error 0x11 when
 // creation fails and otherwise enters the selected critical section.
 void __cdecl acquire_crt_lock(int index) noexcept {
-  auto& slot = dependencies.lock_table[static_cast<std::size_t>(index)];
+  auto& lock_table = lock_table_state();
+  auto& slot = lock_table[static_cast<std::size_t>(index)];
   if (slot.critical_section == nullptr && initialize_lock_slot(index) == 0) {
     terminate_with_runtime_error(0x11);
   }
@@ -1220,7 +1336,8 @@ void __cdecl acquire_crt_lock(int index) noexcept {
 // 0x100026CA first deletes and frees every non-static allocation, then
 // deletes static critical sections without releasing their backing storage.
 void __cdecl delete_crt_locks() noexcept {
-  for (auto& slot : dependencies.lock_table) {
+  auto& lock_table = lock_table_state();
+  for (auto& slot : lock_table) {
     if (slot.critical_section != nullptr &&
         slot.dynamically_allocated != 1U) {
       dependencies.delete_critical_section(slot.critical_section);
@@ -1228,7 +1345,7 @@ void __cdecl delete_crt_locks() noexcept {
       slot.critical_section = nullptr;
     }
   }
-  for (auto& slot : dependencies.lock_table) {
+  for (auto& slot : lock_table) {
     if (slot.critical_section != nullptr &&
         slot.dynamically_allocated == 1U) {
       dependencies.delete_critical_section(slot.critical_section);
@@ -1248,7 +1365,8 @@ int __stdcall initialize_critical_section_without_spin(
 // heaps skip resolution and use the compatibility implementation.
 int __cdecl initialize_critical_section_and_spin_count(
     void* section, std::uint32_t spin_count) noexcept {
-  auto function = dependencies.resolved_initialize_critical_section;
+  auto& cached_function = resolved_initialize_critical_section_entry();
+  auto function = cached_function;
   if (function == nullptr) {
     if (koeicda_heap_type_value() != 1U) {
       void* module = dependencies.load_runtime_module(kKernel32DllName);
@@ -1261,7 +1379,7 @@ int __cdecl initialize_critical_section_and_spin_count(
     if (function == nullptr) {
       function = &initialize_critical_section_without_spin;
     }
-    dependencies.resolved_initialize_critical_section = function;
+    cached_function = function;
   }
   return function(section, spin_count);
 }
@@ -1279,7 +1397,8 @@ std::uint32_t __stdcall allocate_thread_local_storage_index(
 // the heap lock and falls through to HeapFree.
 void __cdecl koeicda_free(void* memory) noexcept {
   if (memory == nullptr) return;
-  if (dependencies.heap_mode == 3U) {
+  auto& heap_mode = heap_mode_state();
+  if (heap_mode == 3U) {
     dependencies.lock(kHeapLock);
     void* block = dependencies.find_small_block(
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(memory)));
@@ -1289,7 +1408,7 @@ void __cdecl koeicda_free(void* memory) noexcept {
     release_heap_lock_after_free();
     if (block != nullptr) return;
   }
-  dependencies.free_heap(dependencies.heap_handle, 0, memory);
+  dependencies.free_heap(heap_handle_state(), 0, memory);
 }
 
 // 0x10001945 zero-initializes a product using the small-block heap while it
@@ -1299,13 +1418,15 @@ void* __cdecl koeicda_calloc(
     std::uint32_t count, std::uint32_t size) noexcept {
   const std::uint32_t requested = count * size;
   std::uint32_t heap_size = requested == 0 ? 1U : requested;
+  auto& heap_mode = heap_mode_state();
   for (;;) {
     void* memory = nullptr;
     if (heap_size < 0xFFFFFFE1U) {
       bool used_small_block = false;
-      if (dependencies.heap_mode == 3U) {
+      if (heap_mode == 3U) {
         heap_size = (heap_size + 0x0FU) & 0xFFFFFFF0U;
-        used_small_block = requested <= dependencies.small_block_heap.region_size;
+        used_small_block =
+            requested <= small_block_heap_state().region_size;
       }
       if (used_small_block) {
         dependencies.lock(kHeapLock);
@@ -1317,7 +1438,7 @@ void* __cdecl koeicda_calloc(
         }
       }
       memory = dependencies.heap_allocate(
-          dependencies.heap_handle, 8, heap_size);
+          heap_handle_state(), 8, heap_size);
     }
     if (memory != nullptr) return memory;
     if (koeicda_new_handler_mode_value() == 0 ||
@@ -1331,18 +1452,19 @@ void* __cdecl koeicda_calloc(
 // region threshold. Fallback HeapAlloc uses a one-byte minimum, aligns for
 // every heap mode except one and requests zero flags.
 void* __cdecl koeicda_heap_alloc(std::uint32_t size) noexcept {
-  if (dependencies.heap_mode == 3U &&
-      size <= dependencies.small_block_heap.region_size) {
+  auto& heap_mode = heap_mode_state();
+  if (heap_mode == 3U &&
+      size <= small_block_heap_state().region_size) {
     dependencies.lock(kHeapLock);
     void* memory = dependencies.allocate_small_block(size);
     release_heap_lock_after_malloc();
     if (memory != nullptr) return memory;
   }
   if (size == 0) size = 1;
-  if (dependencies.heap_mode != 1U) {
+  if (heap_mode != 1U) {
     size = (size + 0x0FU) & 0xFFFFFFF0U;
   }
-  return dependencies.heap_allocate(dependencies.heap_handle, 0, size);
+  return dependencies.heap_allocate(heap_handle_state(), 0, size);
 }
 
 }  // namespace caocao::native
