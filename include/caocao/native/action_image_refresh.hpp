@@ -15,7 +15,7 @@ using ActionImageReverseEntry = void (__cdecl*)(
     std::uint16_t width, std::int32_t rows, std::uintptr_t source,
     std::uintptr_t destination) noexcept;
 using ActionImageCopyEntry = void (__cdecl*)(
-    void* destination, const void* source, std::uint32_t size) noexcept;
+    const void* source, void* destination, std::uint32_t size) noexcept;
 using ActionImageBitEntry = void (__fastcall*)(
     void* object, void* unused_edx, std::uint32_t bits) noexcept;
 using ActionImageIconEntry = std::uint8_t (__fastcall*)(

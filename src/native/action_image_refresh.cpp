@@ -50,7 +50,7 @@ void __fastcall default_set_bits(
 }
 
 void __cdecl default_copy(
-    void* destination, const void* source, std::uint32_t size) noexcept {
+    const void* source, void* destination, std::uint32_t size) noexcept {
   copy_bytes(source, destination, size);
 }
 
@@ -157,16 +157,16 @@ void __fastcall refresh_action_image(
   hooks.reverse_rows(0x30U, 0x60, source, destination);
   destination = image_destination();
   hooks.copy(
-      reinterpret_cast<void*>(destination),
-      reinterpret_cast<const void*>(source), 0x1200U);
+      reinterpret_cast<const void*>(destination),
+      reinterpret_cast<void*>(source), 0x1200U);
 
   source = image_source(object, 0x4800U);
   destination = image_destination();
   hooks.reverse_rows(0x30U, 0x30, source, destination);
   destination = image_destination();
   hooks.copy(
-      reinterpret_cast<void*>(destination),
-      reinterpret_cast<const void*>(source), 0x900U);
+      reinterpret_cast<const void*>(destination),
+      reinterpret_cast<void*>(source), 0x900U);
 
   if (requested_state == 0U) {
     hooks.clear_bits(object, nullptr, 8U);
@@ -192,13 +192,17 @@ void __fastcall prepare_action_movement_image(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(destination)));
   (void)hooks.close_resource(resource.data(), nullptr);
 
-  const auto source = hooks.container_at(
+  const auto unit_images = hooks.container_at(
       reinterpret_cast<void*>(kUnitImages),
       static_cast<std::uint32_t>(unit_class) * 0x6300U, 0U, 4U);
-  destination = hooks.probe(reinterpret_cast<void*>(kMovementImages));
+  const auto decoded_images = hooks.probe(
+      reinterpret_cast<void*>(kMovementImages));
+  // Native 0x0047FCFD takes source first and destination second. Its wrapper
+  // forwards the pair to the native memmove helper in that exact order.
   hooks.copy(
-      reinterpret_cast<void*>(static_cast<std::uintptr_t>(destination)),
-      reinterpret_cast<const void*>(static_cast<std::uintptr_t>(source)),
+      reinterpret_cast<const void*>(static_cast<std::uintptr_t>(
+          decoded_images)),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(unit_images)),
       0x6300U);
 
   const auto reported_state = hooks.state(object, nullptr, 8U);

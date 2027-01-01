@@ -100,13 +100,13 @@ inline void __cdecl reverse_rows(
 }
 
 inline void __cdecl copy(
-    void* destination, const void* source, std::uint32_t size) noexcept {
-  const auto destination_address = static_cast<std::uint32_t>(
-      reinterpret_cast<std::uintptr_t>(destination));
+    const void* source, void* destination, std::uint32_t size) noexcept {
   const auto source_address = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(source));
-  context().trace += "copy=" + hex(destination_address, 8) + ':' +
-      hex(source_address, 8) + ':' + hex(size, 8) + ';';
+  const auto destination_address = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(destination));
+  context().trace += "copy=" + hex(source_address, 8) + ':' +
+      hex(destination_address, 8) + ':' + hex(size, 8) + ';';
 }
 
 inline void __fastcall clear_bits(
