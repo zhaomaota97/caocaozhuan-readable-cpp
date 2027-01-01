@@ -7896,12 +7896,27 @@ try {
                         -Unit $fastAttackPair.Unit `
                         -UnitX $fastAttackPair.UnitX `
                         -UnitY $fastAttackPair.UnitY `
-                        -PriorityUnits $objectiveUnitSlots)
+                        -PriorityUnits $objectiveUnitSlots `
+                        -AllowNativeMiss)
                 if ($null -eq $fastAttack) {
                     throw 'loaded adjacent attack returned no native settlement'
                 }
                 $playthroughAttackAttempts = 1
-                $playthroughAttacks += $fastAttack
+                $fastAttackMissed = [bool] $fastAttack.Missed
+                if ($fastAttackMissed) {
+                    # combat_score (0x0043BC4B) checks action_probability
+                    # (0x0043B4B0) before damage. A failed native roll returns
+                    # zero, update_action_panel_secondary (0x00405889) emits
+                    # no outgoing damage record, and finish_action_panel
+                    # proceeds to the target counterattack. The same RNG
+                    # sequence can therefore hit or miss when the original
+                    # title loop reseeds from GetTickCount. Keep the focused
+                    # gate faithful by accepting only the exact zero-score
+                    # target panel plus a completed native action.
+                    $playthroughNativeMisses = 1
+                } else {
+                    $playthroughAttacks += $fastAttack
+                }
                 $playthroughActions += 2
                 $playthroughEvidence = [ordered] @{
                     scenario = 'loaded-save'
@@ -7918,6 +7933,7 @@ try {
                         targetY = $fastAttack.Y
                         hpBefore = $fastAttack.Before
                         hpAfter = $fastAttack.After
+                        missed = $fastAttackMissed
                         settlementSeconds = $fastAttack.SettlementSeconds
                     }
                     inputRestored = $true
@@ -7927,9 +7943,9 @@ try {
                         (Get-Date).ToUniversalTime().ToString('o')
                 }
                 Write-Output (('single attack checkpoint: attacker={0} ' +
-                    'target={1} HP={2}->{3}') -f
+                    'target={1} HP={2}->{3} missed={4}') -f
                     $fastAttack.Attacker, $fastAttack.Target,
-                    $fastAttack.Before, $fastAttack.After)
+                    $fastAttack.Before, $fastAttack.After, $fastAttackMissed)
             } elseif ($LoadedBattleUnitActionOnly) {
                 $actionTraceBefore = Get-RuntimeTraceText
                 $actionPositions = Get-LatestRenderedUnitPositions
