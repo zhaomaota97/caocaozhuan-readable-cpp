@@ -4472,6 +4472,10 @@ void seed_differential_unit_records(std::uint8_t value) noexcept {
 std::uint8_t* differential_global_object_default_camera(
     std::size_t& byte_count) noexcept {
   byte_count = global_object_differential_global_object_slot_1.size();
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(0x004B4250U));
+  }
   return global_object_differential_global_object_slot_1.data();
 }
 
