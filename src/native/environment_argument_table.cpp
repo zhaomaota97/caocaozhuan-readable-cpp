@@ -1,5 +1,6 @@
 #include <caocao/native/environment_argument_table.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/runtime_message_exit.hpp>
 #include <caocao/native/startup_heap.hpp>
 
@@ -9,8 +10,29 @@
 namespace caocao::native {
 namespace {
 
+constexpr std::uintptr_t kNativeEnvironmentBlock = 0x004BCC98U;
+constexpr std::uintptr_t kNativeArgumentTable = 0x004BCC74U;
+
 char* environment_block_storage = nullptr;
 char** argument_table_storage = nullptr;
+
+char** environment_block_slot(
+    EnvironmentArgumentTableDependencies& hooks) noexcept {
+  if (hooks.environment_block == &environment_block_storage &&
+      native_image_is_mapped()) {
+    return reinterpret_cast<char**>(kNativeEnvironmentBlock);
+  }
+  return hooks.environment_block;
+}
+
+char*** argument_table_slot(
+    EnvironmentArgumentTableDependencies& hooks) noexcept {
+  if (hooks.argument_table == &argument_table_storage &&
+      native_image_is_mapped()) {
+    return reinterpret_cast<char***>(kNativeArgumentTable);
+  }
+  return hooks.argument_table;
+}
 
 char* native_pointer(std::uint32_t address) noexcept {
   return reinterpret_cast<char*>(static_cast<std::uintptr_t>(address));
@@ -61,21 +83,23 @@ void reset_environment_argument_table_dependencies() noexcept {
 }
 
 void set_environment_string_block(char* block) noexcept {
-  *dependencies.environment_block = block;
+  *environment_block_slot(dependencies) = block;
 }
 
 char** environment_argument_table() noexcept {
-  return *dependencies.argument_table;
+  return *argument_table_slot(dependencies);
 }
 
 void __cdecl build_environment_argument_table() noexcept {
   auto& hooks = dependencies;
-  auto* environment = *hooks.environment_block;
+  auto* const environment_slot = environment_block_slot(hooks);
+  auto* const argument_table = argument_table_slot(hooks);
+  auto* environment = *environment_slot;
   const auto visible_count = count_visible_entries(environment);
 
   auto* table = reinterpret_cast<char**>(
       native_pointer(hooks.allocate(visible_count * 4U + 4U)));
-  *hooks.argument_table = table;
+  *argument_table = table;
   if (table == nullptr) {
     hooks.terminate(9U);
     return;
@@ -98,8 +122,8 @@ void __cdecl build_environment_argument_table() noexcept {
     environment += entry_size;
   }
 
-  hooks.release(native_address(*hooks.environment_block));
-  *hooks.environment_block = nullptr;
+  hooks.release(native_address(*environment_slot));
+  *environment_slot = nullptr;
   *output = nullptr;
 }
 
