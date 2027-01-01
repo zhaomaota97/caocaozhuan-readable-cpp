@@ -1,5 +1,6 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/trivial_calls.hpp>
 
@@ -12,6 +13,7 @@ namespace {
 
 constexpr std::size_t kEncodedByteRecordSize = 9U;
 constexpr std::size_t kEncodedByteRecordCount = 0x10000U;
+constexpr std::uintptr_t kNativeByteTable = 0x0048B920U;
 std::array<std::uint8_t,
            kEncodedByteRecordCount * kEncodedByteRecordSize>
     byte_table_byte_table_byte{};
@@ -543,10 +545,17 @@ std::uint32_t byte_table_status_record_constructor(std::uint32_t encoded_index) 
   return (encoded_index & 0xffffU) * 9U + 0x0048B920U;
 }
 
+std::uint8_t* differential_byte_table_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(kNativeByteTable);
+  }
+  return byte_table_byte_table_byte.data();
+}
+
 std::uint8_t byte_table_byte(
     std::uint32_t encoded_index, std::size_t offset) noexcept {
   if (offset >= kEncodedByteRecordSize) return 0U;
-  return byte_table_byte_table_byte[
+  return differential_byte_table_storage()[
       static_cast<std::size_t>(encoded_index & 0xffffU) *
           kEncodedByteRecordSize +
       offset];
@@ -556,7 +565,7 @@ void set_differential_byte_table_byte(
     std::uint32_t encoded_index, std::size_t offset,
     std::uint8_t value) noexcept {
   if (offset >= kEncodedByteRecordSize) return;
-  byte_table_byte_table_byte[
+  differential_byte_table_storage()[
       static_cast<std::size_t>(encoded_index & 0xffffU) *
           kEncodedByteRecordSize +
       offset] = value;

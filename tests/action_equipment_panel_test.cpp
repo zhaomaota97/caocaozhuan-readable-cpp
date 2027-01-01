@@ -2,6 +2,7 @@
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <algorithm>
@@ -136,6 +137,10 @@ int main() {
   std::size_t table_size = 0;
   auto* const table = differential_action_equipment_table(table_size);
   expect(table_size == 0x44U * 0x46U);
+  set_native_image_mapped(true);
+  expect(differential_action_equipment_table(table_size) ==
+         reinterpret_cast<std::uint8_t*>(0x004AF4C0U));
+  set_native_image_mapped(false);
   table[0x11U + 5U] = 0xA5U;
   expect(action_equipment_slot_byte(table, nullptr, 5U) == 0xA5U);
 

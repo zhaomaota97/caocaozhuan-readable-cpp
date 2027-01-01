@@ -10,6 +10,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
@@ -24,6 +25,7 @@ constexpr std::size_t kEquipmentSlotCount = 0x44U;
 constexpr std::size_t kEquipmentSlotStride = 0x46U;
 constexpr std::size_t kEquipmentClassOffset = 0x11U;
 constexpr std::uint32_t kEquipmentChildId = 0x521U;
+constexpr std::uintptr_t kNativeEquipmentTable = 0x004AF4C0U;
 
 std::array<std::uint8_t, kEquipmentSlotCount * kEquipmentSlotStride>
     equipment_table{};
@@ -63,9 +65,12 @@ void __fastcall default_add_slot(
     void* object, void* unused_edx, std::uint32_t action_index,
     std::uint32_t slot) noexcept {
   (void)unused_edx;
+  std::size_t table_size = 0;
+  auto* const table = differential_action_equipment_table(table_size);
+  (void)table_size;
   (void)insert_action_request(
       object, unused_edx, action_index,
-      equipment_table.data() + slot * kEquipmentSlotStride);
+      table + slot * kEquipmentSlotStride);
 }
 void __fastcall default_refresh_layout(void* object, void* unused_edx) noexcept {
   relayout_action_panel(object, unused_edx);
@@ -152,6 +157,9 @@ std::uint32_t __fastcall action_equipment_slot_byte(
 std::uint8_t* differential_action_equipment_table(
     std::size_t& byte_count) noexcept {
   byte_count = equipment_table.size();
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(kNativeEquipmentTable);
+  }
   return equipment_table.data();
 }
 
@@ -172,7 +180,9 @@ void __fastcall refresh_action_equipment_object(
   auto* const record = static_cast<const std::uint8_t*>(
       hooks.action_record(hooks.action_table_entry(selected)));
   const auto action_class = static_cast<std::uint32_t>(record_byte_2b(record));
-  auto* const table = equipment_table.data();
+  std::size_t table_size = 0;
+  auto* const table = differential_action_equipment_table(table_size);
+  (void)table_size;
   for (std::uint32_t slot = 0; slot < kEquipmentSlotCount; ++slot) {
     const auto* const entry = table + slot * kEquipmentSlotStride;
     auto value = hooks.slot_byte(entry, nullptr, action_class);

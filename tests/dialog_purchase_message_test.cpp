@@ -1,5 +1,7 @@
 #include "support/dialog_purchase_message_fixture.hpp"
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #include <cstdint>
 #include <iostream>
 #include <string>
@@ -18,6 +20,15 @@ int main() {
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/dialog_purchase_message.tsv");
   if (vectors.size() != 6U) return 10;
+  caocao::native::set_native_image_mapped(true);
+  const bool mapped_table_matches =
+      caocao::native::dialog_market_entry_table() ==
+          reinterpret_cast<std::uint8_t*>(0x004A1140U) &&
+      caocao::native::dialog_purchase_message_dependencies()
+              .lookup_entry(3U) ==
+          reinterpret_cast<std::uint8_t*>(0x004A1140U + 3U * 0x19U);
+  caocao::native::set_native_image_mapped(false);
+  if (!mapped_table_matches) return 11;
   for (std::size_t index = 0; index < vectors.size(); ++index) {
     const auto& vector = vectors[index];
     std::string events;

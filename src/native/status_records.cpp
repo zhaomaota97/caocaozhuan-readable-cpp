@@ -6,6 +6,7 @@
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/grid_tables.hpp>
 #include <caocao/native/lzss.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/palette_transition.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_initialization.hpp>
@@ -22,10 +23,19 @@ constexpr std::uint16_t kMissingRecord = 0xffffU;
 constexpr std::uint32_t kRecordCount = 0x80U;
 constexpr std::uint32_t kStatusBaseRecordCount = 4U;
 constexpr std::uint32_t kStatusBaseRecordStride = 0x0eU;
+constexpr std::uintptr_t kNativeStatusBaseRecords = 0x0049CF30U;
 constexpr char kMapObjectResource[] = "PMAPOBJ.E5";
 
 std::array<std::uint8_t, kStatusBaseRecordCount * kStatusBaseRecordStride>
     bases{};
+
+StatusBaseRecordState& bases_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<StatusBaseRecordState*>(
+        kNativeStatusBaseRecords);
+  }
+  return bases;
+}
 
 std::uint16_t load_u16(const void* object, std::size_t offset) noexcept {
   std::uint16_t value = 0U;
@@ -473,8 +483,9 @@ std::uint32_t search_status_record_position(
   dependencies.restore_palette();
   dependencies.finish_record_selection();
 
+  auto& base_records = bases_storage();
   for (std::uint32_t index = 0U; index < 4U; ++index) {
-    const auto* record = bases.data() +
+    const auto* record = base_records.data() +
         static_cast<std::size_t>(index) * kStatusBaseRecordStride;
     if ((load_u16(record, 0U) & 0x8000U) != 0U) {
       *x = load_u16(record, 2U);
@@ -526,7 +537,7 @@ void set_differential_status_base_record(
     std::uint16_t index, std::uint16_t marker,
     std::uint16_t x, std::uint16_t y) noexcept {
   if (index >= kStatusBaseRecordCount) return;
-  auto* record = bases.data() +
+  auto* record = bases_storage().data() +
       static_cast<std::size_t>(index) * kStatusBaseRecordStride;
   store_u16(record, 0U, marker);
   store_u16(record, 2U, x);
@@ -534,11 +545,11 @@ void set_differential_status_base_record(
 }
 
 void clear_differential_status_base_records() noexcept {
-  bases.fill(0U);
+  bases_storage().fill(0U);
 }
 
 const StatusBaseRecordState& status_base_record_snapshot() noexcept {
-  return bases;
+  return bases_storage();
 }
 
 }  // namespace caocao::native

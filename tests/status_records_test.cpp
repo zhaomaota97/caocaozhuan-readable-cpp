@@ -1,6 +1,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/status_records.hpp>
 
 #include <array>
@@ -427,6 +428,12 @@ int main() {
       &scripted_finish;
   set_differential_status_base_record(0U, 0U, 0U, 0U);
   set_differential_status_base_record(1U, 0x8000U, 0x0041U, 0x0043U);
+  set_native_image_mapped(true);
+  check(&status_base_record_snapshot() ==
+        reinterpret_cast<const StatusBaseRecordState*>(0x0049CF30U));
+  check(differential_byte_table_storage() ==
+        reinterpret_cast<std::uint8_t*>(0x0048B920U));
+  set_native_image_mapped(false);
   restore_calls = 0U;
   finish_calls = 0U;
   std::uint16_t base_x = 0U;

@@ -82,6 +82,7 @@ void expand_bits(
     std::uint32_t foreground, std::uint32_t background) noexcept;
 
 std::uint32_t byte_table_status_record_constructor(std::uint32_t encoded_index) noexcept;
+std::uint8_t* differential_byte_table_storage() noexcept;
 std::uint8_t byte_table_byte(
     std::uint32_t encoded_index, std::size_t offset) noexcept;
 void set_differential_byte_table_byte(

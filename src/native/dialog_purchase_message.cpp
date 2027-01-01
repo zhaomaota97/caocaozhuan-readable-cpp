@@ -2,7 +2,9 @@
 
 #include <caocao/native/dialog_format_render.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <array>
@@ -18,6 +20,7 @@ constexpr std::size_t kQuantityOffset = 0x40U;
 constexpr std::size_t kEntryIndexOffset = 0x44U;
 constexpr std::size_t kMarketEntrySize = 0x19U;
 constexpr std::size_t kMarketEntryCount = 0x100U;
+constexpr std::uintptr_t kNativeMarketEntries = 0x004A1140U;
 
 constexpr std::array<std::uint8_t, 26> kBuyFormatBytes = {
     0x25, 0x64, 0xb8, 0xf6, 0x25, 0x73, 0xd0, 0xe8, 0xd2, 0xaa, 0x25,
@@ -32,7 +35,7 @@ std::array<std::uint8_t, kMarketEntrySize * kMarketEntryCount>
     market_entries{};
 
 std::uint8_t* __cdecl lookup_market_entry(std::uint32_t index) noexcept {
-  return market_entries.data() + index * kMarketEntrySize;
+  return dialog_market_entry_table() + index * kMarketEntrySize;
 }
 
 std::uint32_t __cdecl condition_value(
@@ -90,6 +93,9 @@ void reset_dialog_purchase_message_dependencies() noexcept {
 }
 
 std::uint8_t* dialog_market_entry_table() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(kNativeMarketEntries);
+  }
   return market_entries.data();
 }
 
