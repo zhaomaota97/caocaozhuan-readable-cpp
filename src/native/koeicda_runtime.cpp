@@ -287,6 +287,65 @@ KoeicdaRuntimeDependencies dependencies = kDefaultDependencies;
 
 namespace {
 
+constexpr std::uintptr_t kNativeSbcsBytes = 0x10008DCCU;
+constexpr std::uintptr_t kNativeSbcsUpperLower = 0x10008F00U;
+constexpr std::uintptr_t kNativeAutomaticCodePage = 0x10008BE4U;
+constexpr std::uintptr_t kNativeMultibyteCacheBlock = 0x10008DD0U;
+constexpr std::uintptr_t kNativeProcessCodePage = 0x10008CA0U;
+
+bool uses_native_sbcs(const KoeicdaSbcsState* state) noexcept {
+  return state == &default_sbcs_state && native_image_is_mapped();
+}
+
+std::array<std::uint8_t, 0x130>& sbcs_bytes(
+    KoeicdaSbcsState* state) noexcept {
+  if (uses_native_sbcs(state)) {
+    return *reinterpret_cast<std::array<std::uint8_t, 0x130>*>(
+        koeicda_native_address(kNativeSbcsBytes));
+  }
+  return state->bytes;
+}
+
+std::array<std::uint8_t, 0x100>& sbcs_upper_lower_map(
+    KoeicdaSbcsState* state) noexcept {
+  if (uses_native_sbcs(state)) {
+    return *reinterpret_cast<std::array<std::uint8_t, 0x100>*>(
+        koeicda_native_address(kNativeSbcsUpperLower));
+  }
+  return state->upper_lower_map;
+}
+
+std::uint32_t& sbcs_automatic_code_page(
+    KoeicdaSbcsState* state) noexcept {
+  if (uses_native_sbcs(state)) {
+    return *reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(kNativeAutomaticCodePage));
+  }
+  return state->automatic_code_page;
+}
+
+std::uint8_t*& multibyte_cache_block(
+    KoeicdaSbcsState* state) noexcept {
+  if (uses_native_sbcs(state)) {
+    return *reinterpret_cast<std::uint8_t**>(
+        koeicda_native_address(kNativeMultibyteCacheBlock));
+  }
+  return dependencies.multibyte_cache.block;
+}
+
+std::uint32_t& multibyte_process_code_page(
+    KoeicdaSbcsState* state) noexcept {
+  if (uses_native_sbcs(state)) {
+    return *reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(kNativeProcessCodePage));
+  }
+  return dependencies.multibyte_cache.process_code_page;
+}
+
+}  // namespace
+
+namespace {
+
 constexpr std::uintptr_t kNativeExceptionContextEaxPreferredAddress = 0x10008544U;
 constexpr std::uintptr_t kNativeExceptionContextArgumentPreferredAddress = 0x10008548U;
 constexpr std::uintptr_t kNativeExceptionContextFramePreferredAddress = 0x1000854CU;
@@ -454,15 +513,16 @@ std::uint32_t __cdecl select_heap_mode() noexcept {
 
 // 0x10002AF2 clears selected fields inside 0x10008DCC..0x10008EFB.
 void __cdecl reset_sbcs_state() noexcept {
-  auto& state = *dependencies.sbcs_state;
+  auto* const state = dependencies.sbcs_state;
+  auto& bytes = sbcs_bytes(state);
   constexpr std::size_t kBase = 0x10008DCCU;
   constexpr std::size_t kTable = 0x10008DE0U - kBase;
   constexpr std::size_t kTableSize = 0x101;
-  std::fill_n(state.bytes.begin() + kTable, kTableSize,
+  std::fill_n(bytes.begin() + kTable, kTableSize,
               static_cast<std::uint8_t>(0));
-  auto clear_word = [&state](std::size_t address) {
+  auto clear_word = [&bytes](std::size_t address) {
     const auto offset = address - kBase;
-    std::fill_n(state.bytes.begin() + offset, sizeof(std::uint32_t),
+    std::fill_n(bytes.begin() + offset, sizeof(std::uint32_t),
                 static_cast<std::uint8_t>(0));
   };
   clear_word(0x10008EE4U);
@@ -740,14 +800,16 @@ int __cdecl initialize_multibyte_table_initializer() noexcept {
 // active code page. Lead-byte ranges become spaces before the case-mapping
 // queries, and classification bits 0x10/0x20 drive the resulting map entries.
 void __cdecl set_sbcs_upper_lower() noexcept {
-  auto& state = *dependencies.sbcs_state;
+  auto* const state = dependencies.sbcs_state;
+  auto& bytes = sbcs_bytes(state);
+  auto& upper_lower = sbcs_upper_lower_map(state);
   std::uint32_t code_page = 0;
-  std::memcpy(&code_page, state.bytes.data() + 0x118,
+  std::memcpy(&code_page, bytes.data() + 0x118,
               sizeof(code_page));
   std::uint32_t locale = 0;
-  std::memcpy(&locale, state.bytes.data(), sizeof(locale));
-  auto* classification = state.bytes.data() + 0x15;
-  auto* mapped = state.upper_lower_map.data();
+  std::memcpy(&locale, bytes.data(), sizeof(locale));
+  auto* classification = bytes.data() + 0x15;
+  auto* mapped = upper_lower.data();
 
   KoeicdaCodePageInfo info{};
   if (dependencies.get_code_page_info(code_page, &info) == 1) {
@@ -810,7 +872,9 @@ void __cdecl set_sbcs_upper_lower() noexcept {
 // path marks lead bytes with bit four and all nontrivial bytes with bit eight.
 int __cdecl set_multibyte_code_page_locked(
     std::uint32_t code_page) noexcept {
-  auto& state = *dependencies.sbcs_state;
+  auto* const state = dependencies.sbcs_state;
+  auto& bytes = sbcs_bytes(state);
+  auto& automatic_code_page = sbcs_automatic_code_page(state);
   constexpr std::size_t kClassificationBlock = 0x14U;
   constexpr std::size_t kClassificationSize = 0x101U;
   constexpr std::size_t kClassification = 0x15U;
@@ -821,12 +885,12 @@ int __cdecl set_multibyte_code_page_locked(
   constexpr std::size_t kMetadata1 = 0x128U;
   constexpr std::size_t kMetadata2 = 0x12CU;
 
-  auto clear_classification = [&state]() {
-    std::fill_n(state.bytes.begin() + kClassificationBlock,
+  auto clear_classification = [&bytes]() {
+    std::fill_n(bytes.begin() + kClassificationBlock,
                 kClassificationSize, static_cast<std::uint8_t>(0));
   };
-  auto write_word = [&state](std::size_t offset, std::uint32_t value) {
-    std::memcpy(state.bytes.data() + offset, &value, sizeof(value));
+  auto write_word = [&bytes](std::size_t offset, std::uint32_t value) {
+    std::memcpy(bytes.data() + offset, &value, sizeof(value));
   };
 
   if (code_page != 0U) {
@@ -849,7 +913,7 @@ int __cdecl set_multibyte_code_page_locked(
           const std::uint32_t last = ranges[index + 1];
           if (last == 0) break;
           for (std::uint32_t value = first; value <= last; ++value) {
-            state.bytes[kClassification + value] |= kCategoryMasks[group];
+            bytes[kClassification + value] |= kCategoryMasks[group];
           }
         }
       }
@@ -879,11 +943,11 @@ int __cdecl set_multibyte_code_page_locked(
           const std::uint32_t last = info.lead_byte[index + 1];
           if (last == 0) break;
           for (std::uint32_t value = first; value <= last; ++value) {
-            state.bytes[kClassification + value] |= 0x04U;
+            bytes[kClassification + value] |= 0x04U;
           }
         }
         for (std::uint32_t value = 1; value < 0xFFU; ++value) {
-          state.bytes[kClassification + value] |= 0x08U;
+          bytes[kClassification + value] |= 0x08U;
         }
         write_word(kLocale, code_page_to_locale_id(code_page));
         write_word(kMultibyte, 1U);
@@ -894,7 +958,7 @@ int __cdecl set_multibyte_code_page_locked(
       set_sbcs_upper_lower();
       return 0;
     }
-    if (state.automatic_code_page == 0U) return -1;
+    if (automatic_code_page == 0U) return -1;
   }
 
   reset_sbcs_state();
@@ -919,27 +983,31 @@ int __cdecl set_multibyte_code_page(int requested_code_page) noexcept {
   int result = -1;
   dependencies.lock(kMultibyteLock);
 
-  auto& state = *dependencies.sbcs_state;
-  state.automatic_code_page = 0;
+  auto* const state = dependencies.sbcs_state;
+  auto& bytes = sbcs_bytes(state);
+  auto& automatic_code_page = sbcs_automatic_code_page(state);
+  auto& cache_block = multibyte_cache_block(state);
+  auto& process_code_page = multibyte_process_code_page(state);
+  automatic_code_page = 0;
   std::uint32_t code_page = static_cast<std::uint32_t>(requested_code_page);
   if (requested_code_page == -2) {
-    state.automatic_code_page = 1;
+    automatic_code_page = 1;
     code_page = dependencies.get_oem_code_page();
   } else if (requested_code_page == -3) {
-    state.automatic_code_page = 1;
+    automatic_code_page = 1;
     code_page = dependencies.get_ansi_code_page();
   } else if (requested_code_page == -4) {
-    state.automatic_code_page = 1;
-    code_page = dependencies.multibyte_cache.process_code_page;
+    automatic_code_page = 1;
+    code_page = process_code_page;
   }
 
   std::uint32_t installed_code_page = 0;
-  std::memcpy(&installed_code_page, state.bytes.data() + kStateCodePage,
+  std::memcpy(&installed_code_page, bytes.data() + kStateCodePage,
               sizeof(installed_code_page));
   if (code_page == installed_code_page) {
     result = 0;
   } else {
-    auto* prior_cache = dependencies.multibyte_cache.block;
+    auto* prior_cache = cache_block;
     auto* cache = prior_cache;
     std::uint32_t cache_state = 0;
     if (prior_cache != nullptr) {
@@ -955,22 +1023,22 @@ int __cdecl set_multibyte_code_page(int requested_code_page) noexcept {
       if (result == 0) {
         const std::uint32_t zero = 0;
         std::memcpy(cache, &zero, sizeof(zero));
-        std::memcpy(cache + 0x04, state.bytes.data() + kStateCodePage,
+        std::memcpy(cache + 0x04, bytes.data() + kStateCodePage,
                     sizeof(installed_code_page));
-        std::memcpy(cache + 0x08, state.bytes.data() + 0x08,
+        std::memcpy(cache + 0x08, bytes.data() + 0x08,
                     sizeof(std::uint32_t));
-        std::memcpy(cache + 0x0C, state.bytes.data(), sizeof(std::uint32_t));
+        std::memcpy(cache + 0x0C, bytes.data(), sizeof(std::uint32_t));
         std::memcpy(cache + kCacheMetadata,
-                    state.bytes.data() + kStateMetadata, 10);
+                    bytes.data() + kStateMetadata, 10);
         std::memcpy(cache + kCacheClassification,
-                    state.bytes.data() + kStateClassification, 0x101);
-        dependencies.multibyte_cache.block = cache;
-        std::memcpy(state.bytes.data() + 0x04, &cache, sizeof(cache));
+                    bytes.data() + kStateClassification, 0x101);
+        cache_block = cache;
+        std::memcpy(bytes.data() + 0x04, &cache, sizeof(cache));
         std::memcpy(cache + kCacheCaseMap,
-                    state.upper_lower_map.data(), 0x100);
+                    sbcs_upper_lower_map(state).data(), 0x100);
       }
     }
-    if (result == -1 && cache != dependencies.multibyte_cache.block) {
+    if (result == -1 && cache != cache_block) {
       koeicda_free(cache);
     }
   }
