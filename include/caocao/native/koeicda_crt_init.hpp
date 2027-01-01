@@ -74,6 +74,8 @@ struct KoeicdaCrtInitDependencies {
 
 KoeicdaCrtInitDependencies& koeicda_crt_init_dependencies() noexcept;
 void reset_koeicda_crt_init_dependencies() noexcept;
+std::int32_t& resolve_koeicda_crt_startup_reference_count(
+    std::int32_t* configured) noexcept;
 
 // Native entry 0x10001186. Initialize the process CRT and its reference count,
 // decrement and tear down an active process, create a per-thread record, or

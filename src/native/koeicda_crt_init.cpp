@@ -265,7 +265,9 @@ int create_thread_record(KoeicdaCrtInitDependencies& hooks) noexcept {
   auto* record = static_cast<KoeicdaThreadData*>(
       hooks.allocate_thread_data(1U, kThreadDataSize));
   if (record == nullptr) return 0;
-  if (hooks.set_thread_value(*state.thread_local_index, record) != 0) {
+  auto& thread_local_index = resolve_koeicda_crt_tls_index(
+      state.thread_local_index);
+  if (hooks.set_thread_value(thread_local_index, record) != 0) {
     hooks.initialize_thread_data(record);
     record->thread_handle = 0xFFFFFFFFU;
     record->thread_id = hooks.get_current_thread_id();
@@ -294,6 +296,11 @@ void reset_koeicda_crt_init_dependencies() noexcept {
     shutdown_started = 0U;
   }
   dependencies = make_default_dependencies();
+}
+
+std::int32_t& resolve_koeicda_crt_startup_reference_count(
+    std::int32_t* configured) noexcept {
+  return startup_reference_count_value(configured);
 }
 
 int __stdcall initialize_crt_runtime(

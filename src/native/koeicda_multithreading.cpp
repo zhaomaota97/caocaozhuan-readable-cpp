@@ -100,9 +100,10 @@ int __cdecl initialize_multithreading() noexcept {
     crt.tls_free = dependencies.fls_free;
   }
 
-  *dependencies.tls_index =
-      dependencies.fls_alloc(&release_thread_record);
-  if (*dependencies.tls_index == 0xFFFFFFFFU) {
+  auto& tls_index = resolve_koeicda_crt_tls_index(
+      dependencies.tls_index);
+  tls_index = dependencies.fls_alloc(&release_thread_record);
+  if (tls_index == 0xFFFFFFFFU) {
     dependencies.terminate_thread_state();
     return 0;
   }
@@ -110,7 +111,7 @@ int __cdecl initialize_multithreading() noexcept {
   auto* record = static_cast<KoeicdaThreadRecord*>(
       dependencies.allocate_record(1U, kThreadRecordSize));
   if (record == nullptr ||
-      dependencies.fls_set_value(*dependencies.tls_index, record) == 0) {
+      dependencies.fls_set_value(tls_index, record) == 0) {
     dependencies.terminate_thread_state();
     return 0;
   }

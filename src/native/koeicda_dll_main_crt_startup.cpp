@@ -42,7 +42,9 @@ int __stdcall run_dll_main_crt_startup(
   int result = 1;
   const auto* callback = dependencies.registered_callback;
 
-  if (reason == 0U && *dependencies.startup_reference_count == 0) {
+  if (reason == 0U &&
+      resolve_koeicda_crt_startup_reference_count(
+          dependencies.startup_reference_count) == 0) {
     return 0;
   }
 

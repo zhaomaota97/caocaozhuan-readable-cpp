@@ -400,6 +400,15 @@ void reset_koeicda_crt_dependencies() noexcept {
   reset_exception_validation_state();
 }
 
+std::uint32_t& resolve_koeicda_crt_tls_index(
+    std::uint32_t* configured) noexcept {
+  if (configured == &dependencies.tls_index && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(0x10008038U));
+  }
+  return *configured;
+}
+
 // 0x1000144E: lock(8); the entry has no parameters and returns void.
 void __cdecl acquire_file_io_lock() noexcept {
   dependencies.lock(kFileIoLock);
@@ -1032,9 +1041,11 @@ void __cdecl run_c_initializer_finalizer() noexcept {}
 
 // 0x100015CE frees and clears the fixed TLS slot before deleting every lock.
 void __cdecl terminate_thread_local_state() noexcept {
-  if (dependencies.tls_index != 0xFFFFFFFFU) {
-    dependencies.tls_free(dependencies.tls_index);
-    dependencies.tls_index = 0xFFFFFFFFU;
+  auto& tls_index = resolve_koeicda_crt_tls_index(
+      &dependencies.tls_index);
+  if (tls_index != 0xFFFFFFFFU) {
+    dependencies.tls_free(tls_index);
+    tls_index = 0xFFFFFFFFU;
   }
   dependencies.delete_thread_locks();
 }
@@ -1042,12 +1053,14 @@ void __cdecl terminate_thread_local_state() noexcept {
 // 0x100017B6 resolves a null thread record through the fixed TLS index, frees
 // its nested state and then stores null back into that TLS slot.
 void __cdecl release_thread_data(void* data) noexcept {
-  if (dependencies.tls_index == 0xFFFFFFFFU) return;
+  auto& tls_index = resolve_koeicda_crt_tls_index(
+      &dependencies.tls_index);
+  if (tls_index == 0xFFFFFFFFU) return;
   auto* record = data != nullptr
                      ? data
-                     : dependencies.tls_get(dependencies.tls_index);
+                     : dependencies.tls_get(tls_index);
   dependencies.free_thread_data(record);
-  dependencies.tls_set(dependencies.tls_index, nullptr);
+  dependencies.tls_set(tls_index, nullptr);
 }
 
 // 0x10001BFE walks 64 fixed four-byte stream-block pointers. Each non-null
@@ -1118,12 +1131,14 @@ void __cdecl terminate_runtime_heap() noexcept {
 // 0x8C-byte thread record when absent and installs it through TlsSetValue.
 KoeicdaThreadData* __cdecl get_thread_data_record() noexcept {
   const auto saved_error = dependencies.get_last_error();
+  auto& tls_index = resolve_koeicda_crt_tls_index(
+      &dependencies.tls_index);
   auto* data = static_cast<KoeicdaThreadData*>(
-      dependencies.tls_get(dependencies.tls_index));
+      dependencies.tls_get(tls_index));
   if (data == nullptr) {
     data = static_cast<KoeicdaThreadData*>(
         dependencies.calloc_memory(1, 0x8C));
-    if (data != nullptr && dependencies.tls_set(dependencies.tls_index, data)) {
+    if (data != nullptr && dependencies.tls_set(tls_index, data)) {
       data->initializer_address = static_cast<std::uint32_t>(
           koeicda_native_address(kThreadInitializerPreferredAddress));
       data->random_seed = kInitialRandomSeed;
