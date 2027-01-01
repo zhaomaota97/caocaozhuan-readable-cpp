@@ -221,25 +221,85 @@ bool cursor_is_inside_client_window(
 
 std::uint32_t __fastcall cursor_window_state(
     void* object, void* window) noexcept {
+  static unsigned long trace_budget = 0UL;
+  static std::uint32_t traced_left = 0U;
+  static std::uint32_t traced_right = 0U;
+  const auto trace_state = [object, window](const char* reason,
+                                             std::uint32_t result,
+                                             const NativeWindowRectangle* rect,
+                                             std::int32_t x,
+                                             std::int32_t y) {
+    if (!readable_runtime_trace_enabled() || trace_budget >= 8192UL) return;
+    const auto left = read_u32(object, 0x28);
+    const auto right = read_u32(object, 0x30);
+    if (left == traced_left && right == traced_right) return;
+    traced_left = left;
+    traced_right = right;
+    if (left == 0U && right == 0U && result == 0U) return;
+    ++trace_budget;
+    std::fprintf(
+        stderr,
+        "cursor-state reason=%s result=%lu game=%08lx active=%08lx "
+        "tracked=%08lx left=%08lx right=%08lx client=%ld,%ld "
+        "rect=%ld,%ld,%ld,%ld\n",
+        reason, static_cast<unsigned long>(result),
+        static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(window)),
+        static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(
+            get_get_active_window_entry()())),
+        static_cast<unsigned long>(read_u32(object, 0x04)),
+        static_cast<unsigned long>(left),
+        static_cast<unsigned long>(right),
+        static_cast<long>(x), static_cast<long>(y),
+        static_cast<long>(rect == nullptr ? 0 : rect->left),
+        static_cast<long>(rect == nullptr ? 0 : rect->top),
+        static_cast<long>(rect == nullptr ? 0 : rect->right),
+        static_cast<long>(rect == nullptr ? 0 : rect->bottom));
+    std::fflush(stderr);
+  };
   mouse_input_dependencies().pump_window_message();
   const auto active_window = get_get_active_window_entry()();
   if (window != active_window ||
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(
           read_u32(object, 0x04))) != active_window) {
+    trace_state("inactive", 0U, nullptr, 0, 0);
     return 0;
   }
 
   (void)cursor_position(object, window);
   NativeWindowRectangle rectangle{};
   (void)mouse_input_dependencies().get_client_rectangle(window, &rectangle);
-  if (!cursor_is_inside_client_window(object, rectangle)) return 0;
+  const auto x = static_cast<std::int32_t>(read_u32(object, 0x18));
+  const auto y = static_cast<std::int32_t>(read_u32(object, 0x1c));
+  if (!cursor_is_inside_client_window(object, rectangle)) {
+    trace_state("outside", 0U, &rectangle, x, y);
+    return 0;
+  }
 
-  if (field_u32_equals_1(object) != 0) return 1;
-  if (field_u32_equals_2(object) != 0) return 2;
-  if (field_u32_equals_5(object) != 0) return 5;
-  if (field_u32_equals_6(object) != 0) return 6;
-  if (field_u32_equals_3(object) != 0) return 3;
-  if (field_u32_equals_4(object) != 0) return 4;
+  if (field_u32_equals_1(object) != 0) {
+    trace_state("left-down", 1U, &rectangle, x, y);
+    return 1;
+  }
+  if (field_u32_equals_2(object) != 0) {
+    trace_state("right-down", 2U, &rectangle, x, y);
+    return 2;
+  }
+  if (field_u32_equals_5(object) != 0) {
+    trace_state("left-down-alt", 5U, &rectangle, x, y);
+    return 5;
+  }
+  if (field_u32_equals_6(object) != 0) {
+    trace_state("right-down-alt", 6U, &rectangle, x, y);
+    return 6;
+  }
+  if (field_u32_equals_3(object) != 0) {
+    trace_state("left-up", 3U, &rectangle, x, y);
+    return 3;
+  }
+  if (field_u32_equals_4(object) != 0) {
+    trace_state("right-up", 4U, &rectangle, x, y);
+    return 4;
+  }
+  trace_state("released", 0U, &rectangle, x, y);
   return 0;
 }
 
