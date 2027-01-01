@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_runtime_doexit.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
+#include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_runtime_dispatch.hpp>
 #include <caocao/native/autodll_runtime_exit.hpp>
@@ -69,9 +70,15 @@ std::int32_t& already_exiting_value(
 
 std::int32_t& process_termination_started_value(
     AutoDllExitState* configured) noexcept {
-  return state_value(configured,
-                     &AutoDllExitState::process_termination_started,
-                     autodll_native_address(kNativeProcessTerminationStartedPreferredAddress));
+  if (configured == &state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<std::int32_t*>(
+          autodll_native_address(kNativeProcessTerminationStartedPreferredAddress));
+    }
+    return reinterpret_cast<std::int32_t&>(
+        autodll_process_termination_started_fallback());
+  }
+  return configured->process_termination_started;
 }
 
 std::uint8_t& retain_caller_value(AutoDllExitState* configured) noexcept {

@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_runtime_banner.hpp>
+#include <caocao/native/autodll_runtime_diagnostics.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #ifndef NOMINMAX
@@ -89,8 +90,8 @@ int main(int argc, char** argv) {
 
     caocao::native::reset_autodll_runtime_banner_dependencies();
     auto& hooks = caocao::native::autodll_runtime_banner_dependencies();
-    hooks.state->shutdown_mode = parse_hex(shutdown);
-    hooks.state->diagnostic_mode = parse_hex(diagnostic);
+    caocao::native::autodll_shutdown_mode_fallback() = parse_hex(shutdown);
+    caocao::native::autodll_diagnostic_mode_fallback() = parse_hex(diagnostic);
     hooks.state->diagnostic_callback =
         callback == "1"
             ? reinterpret_cast<std::uintptr_t>(&record_callback)

@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_runtime_error.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
@@ -44,8 +45,12 @@ std::uint8_t* lock_storage(
 }
 
 std::uint32_t& heap_type_value(AutoDllLockState* state) noexcept {
-  if (state == &default_state && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeHeapTypePreferredAddress));
+  if (state == &default_state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<std::uint32_t*>(
+          autodll_native_address(kNativeHeapTypePreferredAddress));
+    }
+    return autodll_platform_type_fallback();
   }
   return state->heap_type;
 }

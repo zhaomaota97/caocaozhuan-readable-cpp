@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_runtime_queries.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
+#include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_onexit.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -38,12 +39,25 @@ AutoDllRuntimeRecord* records_value(
 }
 
 std::uint32_t startup_mode_value(AutoDllRuntimeQueryState* state) noexcept {
-  return state_word_value(state, &state->startup_mode, autodll_native_address(kNativeStartupModePreferredAddress));
+  if (state == &default_state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<std::uint32_t*>(
+          autodll_native_address(kNativeStartupModePreferredAddress));
+    }
+    return autodll_platform_type_fallback();
+  }
+  return state->startup_mode;
 }
 
 std::uint32_t runtime_version_value(AutoDllRuntimeQueryState* state) noexcept {
-  return state_word_value(state, &state->runtime_version,
-                          autodll_native_address(kNativeRuntimeVersionPreferredAddress));
+  if (state == &default_state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<std::uint32_t*>(
+          autodll_native_address(kNativeRuntimeVersionPreferredAddress));
+    }
+    return autodll_runtime_version_fallback();
+  }
+  return state->runtime_version;
 }
 
 std::uint32_t record_count_value(AutoDllRuntimeQueryState* state) noexcept {

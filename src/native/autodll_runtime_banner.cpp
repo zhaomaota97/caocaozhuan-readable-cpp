@@ -27,14 +27,26 @@ T& state_value(AutoDllRuntimeBannerState* state,
 
 std::uint32_t& shutdown_mode_value(
     AutoDllRuntimeBannerState* state) noexcept {
-  return state_value(state, &AutoDllRuntimeBannerState::shutdown_mode,
-                     autodll_native_address(kNativeShutdownModePreferredAddress));
+  if (state == &banner_state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<std::uint32_t*>(
+          autodll_native_address(kNativeShutdownModePreferredAddress));
+    }
+    return autodll_shutdown_mode_fallback();
+  }
+  return state->shutdown_mode;
 }
 
 std::uint32_t& diagnostic_mode_value(
     AutoDllRuntimeBannerState* state) noexcept {
-  return state_value(state, &AutoDllRuntimeBannerState::diagnostic_mode,
-                     autodll_native_address(kNativeDiagnosticModePreferredAddress));
+  if (state == &banner_state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<std::uint32_t*>(
+          autodll_native_address(kNativeDiagnosticModePreferredAddress));
+    }
+    return autodll_diagnostic_mode_fallback();
+  }
+  return state->diagnostic_mode;
 }
 
 std::uintptr_t& diagnostic_callback_value(

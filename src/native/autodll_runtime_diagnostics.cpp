@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_runtime_diagnostics.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
+#include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_thread_record.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -122,14 +123,26 @@ std::uint32_t& diagnostic_mode_value(
 
 std::uint32_t& heap_type_value(
     AutoDllRuntimeDiagnosticsState* state) noexcept {
-  return state_value(&*state, &AutoDllRuntimeDiagnosticsState::heap_type,
-                     autodll_native_address(kNativeHeapTypePreferredAddress));
+  if (state == &default_state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<std::uint32_t*>(
+          autodll_native_address(kNativeHeapTypePreferredAddress));
+    }
+    return autodll_platform_type_fallback();
+  }
+  return state->heap_type;
 }
 
 std::uint32_t& runtime_version_value(
     AutoDllRuntimeDiagnosticsState* state) noexcept {
-  return state_value(&*state, &AutoDllRuntimeDiagnosticsState::runtime_version,
-                     autodll_native_address(kNativeRuntimeVersionPreferredAddress));
+  if (state == &default_state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<std::uint32_t*>(
+          autodll_native_address(kNativeRuntimeVersionPreferredAddress));
+    }
+    return autodll_runtime_version_fallback();
+  }
+  return state->runtime_version;
 }
 
 std::uintptr_t& cached_message_box_value(
@@ -420,6 +433,14 @@ void reset_autodll_runtime_diagnostics_dependencies() noexcept {
   default_state = {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U,
                    10U, 3U, 7U};
   dependencies = kDefaultDependencies;
+}
+
+std::uint32_t& autodll_shutdown_mode_fallback() noexcept {
+  return default_state.shutdown_mode;
+}
+
+std::uint32_t& autodll_diagnostic_mode_fallback() noexcept {
+  return default_state.diagnostic_mode;
 }
 
 std::int32_t __cdecl show_autodll_crt_message_box(

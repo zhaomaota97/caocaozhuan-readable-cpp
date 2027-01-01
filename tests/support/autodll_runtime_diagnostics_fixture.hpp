@@ -1,5 +1,6 @@
 #pragma once
 
+#include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_runtime_diagnostics.hpp>
 
 #include <array>
@@ -274,8 +275,8 @@ inline void execute(const std::string& operation, bool& terminate) {
   terminate = false;
 
   if (parts[0] == "box") {
-    state.heap_type = word(parts[1]);
-    state.runtime_version = word(parts[2]);
+    autodll_platform_type_fallback() = word(parts[1]);
+    autodll_runtime_version_fallback() = word(parts[2]);
     current.station_result = word(parts[3]);
     current.info_result = static_cast<std::int32_t>(word(parts[4]));
     current.info_flags = word(parts[5]);
@@ -341,6 +342,8 @@ inline std::string run(const AutoDllRuntimeDiagnosticsVector& vector) {
   using namespace caocao::native;
   auto& current = context();
   current = Context{};
+  autodll_platform_type_fallback() = 0U;
+  autodll_runtime_version_fallback() = 0U;
   reset_autodll_runtime_diagnostics_dependencies();
   auto& hooks = autodll_runtime_diagnostics_dependencies();
   hooks.load_library = &load_library;
@@ -379,8 +382,9 @@ inline std::string run(const AutoDllRuntimeDiagnosticsVector& vector) {
   output << vector.name << " results=" << current.results << " trace="
          << current.trace << " message=" << hex_bytes(current.message)
          << " state=" << hex32(state.shutdown_mode) << ':'
-         << hex32(state.diagnostic_mode) << ':' << hex32(state.heap_type)
-         << ':' << hex32(state.runtime_version) << " thread="
+         << hex32(state.diagnostic_mode) << ':'
+         << hex32(autodll_platform_type_fallback()) << ':'
+         << hex32(autodll_runtime_version_fallback()) << " thread="
          << hex32(current.thread.exception_pointers) << ':'
          << hex32(current.thread.floating_point_selector) << " range="
          << hex32(state.floating_clear_first) << ':'

@@ -96,6 +96,8 @@ struct AutoDllRuntimeDiagnosticsDependencies {
 AutoDllRuntimeDiagnosticsDependencies&
 autodll_runtime_diagnostics_dependencies() noexcept;
 void reset_autodll_runtime_diagnostics_dependencies() noexcept;
+std::uint32_t& autodll_shutdown_mode_fallback() noexcept;
+std::uint32_t& autodll_diagnostic_mode_fallback() noexcept;
 
 // Native entry 0x10004657. Resolve MessageBoxA lazily, select the currently
 // active popup owner for an interactive window station, or add the native

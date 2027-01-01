@@ -113,6 +113,10 @@ void reset_autodll_runtime_dependencies() noexcept {
   dependencies = make_default_dependencies();
 }
 
+std::uint32_t& autodll_runtime_initialized_fallback() noexcept {
+  return default_state.runtime_initialized;
+}
+
 std::uint32_t& resolve_autodll_new_handler_mode(
     std::uint32_t* configured) noexcept {
   return new_handler_mode_value(configured);

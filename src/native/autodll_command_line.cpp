@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_command_line.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
+#include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -39,11 +40,9 @@ const AutoDllCommandLineParserDependencies kDefaultParserDependencies = {
 AutoDllCommandLineParserDependencies parser_dependencies =
     kDefaultParserDependencies;
 
-std::uint32_t character_state_initialized = 0U;
 std::uint8_t startup_compatibility_state = 0U;
 char* module_path_pointer = nullptr;
 std::array<char, kModulePathCapacity> module_path_buffer{};
-char* process_command_line = nullptr;
 char** argument_vector = nullptr;
 int argument_count_without_program = 0;
 
@@ -64,11 +63,11 @@ char* module_path_buffer_value(char* configured) noexcept {
 }
 
 const AutoDllCommandLineState kDefaultState = {
-    &character_state_initialized,
+    &autodll_runtime_initialized_fallback(),
     &startup_compatibility_state,
     &module_path_pointer,
     module_path_buffer.data(),
-    &process_command_line,
+    &autodll_process_command_line_fallback(),
     &argument_vector,
     &argument_count_without_program,
 };
@@ -204,11 +203,9 @@ autodll_command_line_dependencies() noexcept {
 
 void reset_autodll_command_line_dependencies() noexcept {
   if (!native_image_is_mapped()) {
-    character_state_initialized = 0U;
     startup_compatibility_state = 0U;
     module_path_pointer = nullptr;
     module_path_buffer.fill(static_cast<char>(0));
-    process_command_line = nullptr;
     argument_vector = nullptr;
     argument_count_without_program = 0;
   }
@@ -219,7 +216,8 @@ int __cdecl initialize_autodll_command_line() noexcept {
   auto& hooks = dependencies;
   auto& state = hooks.state;
   auto& character_state = mapped_state_value(
-      state.character_state_initialized, &character_state_initialized,
+      state.character_state_initialized,
+      &autodll_runtime_initialized_fallback(),
       autodll_native_address(kNativeCharacterStatePreferredAddress));
   auto& startup_compatibility = mapped_state_value(
       state.startup_compatibility_state, &startup_compatibility_state,
@@ -229,7 +227,7 @@ int __cdecl initialize_autodll_command_line() noexcept {
   auto* const module_buffer = module_path_buffer_value(
       state.module_path_buffer);
   auto& process_line = mapped_state_value(
-      state.process_command_line, &process_command_line,
+      state.process_command_line, &autodll_process_command_line_fallback(),
       autodll_native_address(kNativeProcessCommandLinePreferredAddress));
   auto& arguments = mapped_state_value(
       state.argument_vector, &argument_vector, autodll_native_address(kNativeArgumentVectorPreferredAddress));

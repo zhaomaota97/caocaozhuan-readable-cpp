@@ -1,5 +1,6 @@
 #pragma once
 
+#include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_locks.hpp>
 
 #include <array>
@@ -224,7 +225,7 @@ inline std::uint32_t call_operation(const std::string& operation) {
   } else if (operation.rfind("setAllocFail:", 0) == 0) {
     allocation_fails = operation.substr(13) != "0";
   } else if (operation.rfind("setHeapType:", 0) == 0) {
-    autodll_lock_dependencies().state->heap_type =
+    autodll_platform_type_fallback() =
         static_cast<std::uint32_t>(std::stoul(operation.substr(12), nullptr,
                                               16));
   } else if (operation.rfind("setResolved:", 0) == 0) {
@@ -374,6 +375,7 @@ inline std::string run(const AutoDllLockVector& vector) {
   detail::resolve_proc_succeeds = true;
   detail::initialize_spin_result = 1;
   detail::initialize_spin_raises_no_memory = false;
+  autodll_platform_type_fallback() = 0U;
   reset_autodll_lock_dependencies();
   auto& dependencies = autodll_lock_dependencies();
   dependencies.enter_critical_section =

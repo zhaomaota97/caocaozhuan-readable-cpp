@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_environment.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
+#include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -22,8 +23,6 @@ constexpr std::uintptr_t kNativeEnvironmentBlockPreferredAddress = 0x1000A124U;
 constexpr std::uintptr_t kNativeEnvironmentVectorPreferredAddress = 0x1000A158U;
 constexpr std::uintptr_t kNativeEnvironmentInitializedPreferredAddress = 0x1000A940U;
 constexpr std::uintptr_t kNativeApiModePreferredAddress = 0x1000A298U;
-std::uint32_t default_character_state_initialized = 0U;
-char* default_environment_block = nullptr;
 char** default_environment_vector = nullptr;
 std::uint32_t default_environment_initialized = 0U;
 std::uint32_t default_api_mode = 0U;
@@ -39,13 +38,14 @@ T& mapped_state_value(
 
 std::uint32_t& character_state_value(std::uint32_t* configured) noexcept {
   return mapped_state_value(
-      configured, &default_character_state_initialized,
+      configured, &autodll_runtime_initialized_fallback(),
       autodll_native_address(kNativeCharacterStatePreferredAddress));
 }
 
 char*& environment_block_value(char** configured) noexcept {
   return mapped_state_value(
-      configured, &default_environment_block, autodll_native_address(kNativeEnvironmentBlockPreferredAddress));
+      configured, &autodll_environment_block_fallback(),
+      autodll_native_address(kNativeEnvironmentBlockPreferredAddress));
 }
 
 char**& environment_vector_value(char*** configured) noexcept {
@@ -66,8 +66,8 @@ std::uint32_t& api_mode_value(std::uint32_t* configured) noexcept {
 }
 
 const AutoDllEnvironmentState kDefaultState = {
-    &default_character_state_initialized,
-    &default_environment_block,
+    &autodll_runtime_initialized_fallback(),
+    &autodll_environment_block_fallback(),
     &default_environment_vector,
     &default_environment_initialized,
     &default_api_mode,
@@ -180,8 +180,6 @@ autodll_process_environment_dependencies() noexcept {
 
 void reset_autodll_process_environment_dependencies() noexcept {
   if (!native_image_is_mapped()) {
-    default_character_state_initialized = 0U;
-    default_environment_block = nullptr;
     default_environment_vector = nullptr;
     default_environment_initialized = 0U;
     default_api_mode = 0U;

@@ -1,12 +1,18 @@
 #include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_autosave_configuration.hpp>
 #include <caocao/native/autodll_autosave_hook.hpp>
+#include <caocao/native/autodll_command_line.hpp>
+#include <caocao/native/autodll_environment.hpp>
 #include <caocao/native/autodll_hook_worker.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_onexit.hpp>
 #include <caocao/native/autodll_process_notification.hpp>
+#include <caocao/native/autodll_runtime_banner.hpp>
+#include <caocao/native/autodll_runtime_diagnostics.hpp>
+#include <caocao/native/autodll_runtime_queries.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/autodll_runtime_doexit.hpp>
+#include <caocao/native/autodll_stack_overflow.hpp>
 #include <caocao/native/autodll_thread_cleanup.hpp>
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_crt_init.hpp>
@@ -42,6 +48,9 @@ int record_free_count = 0;
 void* record_freed_pointer = nullptr;
 int onexit_handler_count = 0;
 int autodll_onexit_count = 0;
+int autodll_runtime_initializer_count = 0;
+int autodll_banner_message_count = 0;
+std::array<std::uint32_t, 2> autodll_banner_messages{};
 std::uint32_t autosave_slot_seen = 0U;
 std::uint32_t unhooked_handle_seen = 0U;
 
@@ -117,6 +126,18 @@ std::uint32_t __cdecl ignore_callback_table(
 void __cdecl ignore_exit_process(std::uint32_t) noexcept {}
 
 void __cdecl ignore_terminate_process(std::int32_t) noexcept {}
+
+void __cdecl record_autodll_runtime_initializer(std::int32_t) noexcept {
+  ++autodll_runtime_initializer_count;
+}
+
+void __cdecl record_autodll_banner_message(std::uint32_t message) noexcept {
+  if (autodll_banner_message_count <
+      static_cast<int>(autodll_banner_messages.size())) {
+    autodll_banner_messages[autodll_banner_message_count] = message;
+  }
+  ++autodll_banner_message_count;
+}
 
 bool verify_koeicda_state() {
   using namespace caocao::native;
@@ -365,6 +386,75 @@ int main() {
     std::cerr << "AutoDLL FLS fallback read/write mismatch\n";
     return 1;
   }
+  reset_autodll_runtime_query_dependencies();
+  reset_autodll_runtime_diagnostics_dependencies();
+  reset_autodll_runtime_banner_dependencies();
+  reset_autodll_stack_overflow_dependencies();
+  const auto& autodll_crt = autodll_crt_startup_dependencies();
+  const auto& autodll_environment =
+      autodll_process_environment_dependencies().state;
+  const auto& autodll_command = autodll_command_line_dependencies().state;
+  if (autodll_crt.state.platform_type != &autodll_platform_type_fallback() ||
+      autodll_crt.state.major_version != &autodll_runtime_version_fallback() ||
+      autodll_crt.state.environment_strings !=
+          &autodll_environment_block_fallback() ||
+      autodll_crt.state.command_line !=
+          &autodll_process_command_line_fallback() ||
+      autodll_crt.state.shutdown_notification_state !=
+          &autodll_process_termination_started_fallback() ||
+      autodll_environment.character_state_initialized !=
+          &autodll_runtime_initialized_fallback() ||
+      autodll_environment.environment_block !=
+          &autodll_environment_block_fallback() ||
+      autodll_command.character_state_initialized !=
+          &autodll_runtime_initialized_fallback() ||
+      autodll_command.process_command_line !=
+          &autodll_process_command_line_fallback() ||
+      autodll_stack_overflow_dependencies().platform_type !=
+          &autodll_platform_type_fallback()) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL runtime fallback storage is not shared\n";
+    return 1;
+  }
+  autodll_platform_type_fallback() = 2U;
+  autodll_runtime_version_fallback() = 5U;
+  if (select_autodll_startup_mode() != 1U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL runtime query did not read shared platform state\n";
+    return 1;
+  }
+  autodll_runtime_version_fallback() = 4U;
+  if (select_autodll_startup_mode() != 3U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL runtime query did not read shared runtime version\n";
+    return 1;
+  }
+  autodll_shutdown_mode_fallback() = 0U;
+  autodll_diagnostic_mode_fallback() = 1U;
+  autodll_runtime_banner_dependencies().write_message =
+      &record_autodll_banner_message;
+  autodll_banner_message_count = 0;
+  autodll_banner_messages = {};
+  display_autodll_runtime_banner();
+  if (autodll_banner_message_count != 2 ||
+      autodll_banner_messages[0] != 0xFCU ||
+      autodll_banner_messages[1] != 0xFFU) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL runtime banner did not read shared diagnostic state\n";
+    return 1;
+  }
+  reset_autodll_runtime_dependencies();
+  autodll_runtime_dependencies().initialize_runtime_part =
+      &record_autodll_runtime_initializer;
+  autodll_runtime_initializer_count = 0;
+  (void)initialize_autodll_character_state();
+  (void)initialize_autodll_character_state();
+  if (autodll_runtime_initializer_count != 1 ||
+      autodll_runtime_initialized_fallback() != 1U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL runtime initialized state was not shared\n";
+    return 1;
+  }
   const auto& crt_init =
       caocao::native::koeicda_crt_init_dependencies();
   auto& runtime = caocao::native::koeicda_runtime_dependencies();
@@ -484,13 +574,15 @@ int main() {
   autodll_exit.exit_process = &ignore_exit_process;
   autodll_exit.terminate_current_process = &ignore_terminate_process;
   autodll_onexit_count = 0;
+  autodll_process_termination_started_fallback() = 0U;
   do_exit_autodll_runtime(0, 0, 1);
   if (autodll_onexit_count != 2 ||
       reinterpret_cast<std::uintptr_t>(
           autodll_onexit_cursor_fallback()) +
               sizeof(AutoDllExitHandlerEntry) !=
           reinterpret_cast<std::uintptr_t>(
-              autodll_onexit_table.data())) {
+              autodll_onexit_table.data()) ||
+      autodll_process_termination_started_fallback() != 1U) {
     ::VirtualFree(support, 0, MEM_RELEASE);
     std::cerr << "AutoDLL exit did not consume shared onexit table\n";
     return 1;

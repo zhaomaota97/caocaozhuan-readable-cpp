@@ -66,6 +66,11 @@ struct AutoDllCrtStartupDependencies {
 
 AutoDllCrtStartupDependencies& autodll_crt_startup_dependencies() noexcept;
 void reset_autodll_crt_startup_dependencies() noexcept;
+std::uint32_t& autodll_platform_type_fallback() noexcept;
+std::uint32_t& autodll_runtime_version_fallback() noexcept;
+char*& autodll_environment_block_fallback() noexcept;
+char*& autodll_process_command_line_fallback() noexcept;
+std::uint32_t& autodll_process_termination_started_fallback() noexcept;
 
 // Native entry 0x1000134B. Handle the AutoDLL CRT process attach, detach,
 // thread attach and thread detach reasons with the native heap, thread, I/O,

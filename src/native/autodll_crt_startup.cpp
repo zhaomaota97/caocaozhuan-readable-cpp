@@ -281,6 +281,26 @@ void reset_autodll_crt_startup_dependencies() noexcept {
   dependencies = make_default_dependencies();
 }
 
+std::uint32_t& autodll_platform_type_fallback() noexcept {
+  return default_platform_type;
+}
+
+std::uint32_t& autodll_runtime_version_fallback() noexcept {
+  return default_major_version;
+}
+
+char*& autodll_environment_block_fallback() noexcept {
+  return default_environment_strings;
+}
+
+char*& autodll_process_command_line_fallback() noexcept {
+  return default_command_line;
+}
+
+std::uint32_t& autodll_process_termination_started_fallback() noexcept {
+  return default_shutdown_notification_state;
+}
+
 std::int32_t __stdcall run_autodll_crt_startup(
     void*, std::uint32_t reason, void*) noexcept {
   auto& hooks = dependencies;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_runtime_queries.hpp>
 
@@ -144,8 +145,8 @@ inline void execute(const std::string& operation, std::uint32_t& result) {
   if (parts[0] == "initializeObject") {
     initialize_autodll_object(object_buffer.data());
   } else if (parts[0] == "setMode") {
-    state.startup_mode = parse_hex(parts[1]);
-    state.runtime_version = parse_hex(parts[2]);
+    autodll_platform_type_fallback() = parse_hex(parts[1]);
+    autodll_runtime_version_fallback() = parse_hex(parts[2]);
   } else if (parts[0] == "selectMode") {
     result = select_autodll_startup_mode();
   } else if (parts[0] == "prepareRecords") {
@@ -186,6 +187,8 @@ inline std::string run(const AutoDllRuntimeQueryVector& vector) {
   detail::events.clear();
   detail::exception_status = 0;
   detail::record_offset = 0xFFFFFFFFU;
+  autodll_platform_type_fallback() = 0U;
+  autodll_runtime_version_fallback() = 0U;
   reset_autodll_lock_dependencies();
   reset_autodll_runtime_query_dependencies();
   auto& lock_dependencies = autodll_lock_dependencies();

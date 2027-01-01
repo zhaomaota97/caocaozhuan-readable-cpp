@@ -1,5 +1,6 @@
 #include "support/autodll_locks_fixture.hpp"
 
+#include <caocao/native/autodll_runtime_diagnostics.hpp>
 #include <caocao/native/autodll_runtime_error.hpp>
 #include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
@@ -52,13 +53,15 @@ bool production_lock_defaults_are_wired() {
     return false;
   }
 
+  reset_autodll_runtime_diagnostics_dependencies();
   reset_autodll_runtime_error_dependencies();
   auto& errors = autodll_runtime_error_dependencies();
-  errors.state->shutdown_mode = 1U;
+  autodll_shutdown_mode_fallback() = 1U;
   errors.display_banner = &record_invalid_banner;
   errors.write_message = &record_invalid_message;
   errors.exit_process = &record_invalid_exit;
   hooks.invalid_parameter(17U);
+  reset_autodll_runtime_diagnostics_dependencies();
   reset_autodll_runtime_error_dependencies();
   if (!invalid_parameter_banner || invalid_parameter_message != 17U ||
       invalid_parameter_exit != 0xFFU) {

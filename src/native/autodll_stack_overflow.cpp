@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_stack_overflow.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
+#include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdint>
@@ -14,10 +15,10 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uintptr_t kNativePlatformTypePreferredAddress = 0x1000A138U;
-std::uint32_t default_platform_type = 0U;
 
 std::uint32_t& platform_type_value(std::uint32_t* configured) noexcept {
-  if (configured == &default_platform_type && native_image_is_mapped()) {
+  if (configured == &autodll_platform_type_fallback() &&
+      native_image_is_mapped()) {
     return *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativePlatformTypePreferredAddress));
   }
   return *configured;
@@ -55,7 +56,7 @@ const AutoDllStackOverflowDependencies kDefaultDependencies = {
     &default_get_system_info,
     &default_allocate,
     &default_protect,
-    &default_platform_type,
+    &autodll_platform_type_fallback(),
 };
 
 AutoDllStackOverflowDependencies dependencies = kDefaultDependencies;
@@ -68,7 +69,6 @@ autodll_stack_overflow_dependencies() noexcept {
 }
 
 void reset_autodll_stack_overflow_dependencies() noexcept {
-  if (!native_image_is_mapped()) default_platform_type = 0U;
   dependencies = kDefaultDependencies;
 }
 
