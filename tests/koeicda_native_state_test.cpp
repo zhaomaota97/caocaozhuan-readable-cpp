@@ -122,6 +122,8 @@ void __cdecl record_free(void* pointer) noexcept {
 
 void __cdecl ignore_lock(int) noexcept {}
 
+void __stdcall ignore_lock_section(void*) noexcept {}
+
 void __cdecl ignore_koeicda_locale(
     caocao::native::KoeicdaLocaleInfo*) noexcept {}
 
@@ -239,6 +241,11 @@ std::uint32_t __stdcall record_koeicda_heap_size(
 void __cdecl record_koeicda_free(void* pointer) noexcept {
   ++koeicda_free_count;
   koeicda_freed_pointer = pointer;
+}
+
+std::uint32_t __cdecl report_autodll_onexit_memory_size(
+    const void*) noexcept {
+  return 0x80U;
 }
 
 caocao::native::KoeicdaThreadData* __cdecl
@@ -735,6 +742,33 @@ int main() {
     std::cerr << "AutoDLL onexit table initializer failed\n";
     return 1;
   }
+  reset_autodll_lock_dependencies();
+  auto& autodll_lock = autodll_lock_dependencies();
+  std::uint32_t autodll_lock_storage = 0U;
+  autodll_lock.state->entries[8].section = &autodll_lock_storage;
+  autodll_lock.enter_critical_section = &ignore_lock_section;
+  autodll_lock.leave_critical_section = &ignore_lock_section;
+  autodll_onexit_dependencies().memory_size =
+      &report_autodll_onexit_memory_size;
+  reset_autodll_runtime_query_dependencies();
+  if (convert_autodll_exception_status(0x1000224AU) != 0U ||
+      autodll_onexit_cursor_fallback() !=
+          static_cast<std::uint8_t*>(autodll_heap_storage.data()) + 4U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL initializer onexit handler was not resolved\n";
+    return 1;
+  }
+  std::uint32_t autodll_registered_handler = 0U;
+  std::memcpy(&autodll_registered_handler, autodll_heap_storage.data(),
+              sizeof(autodll_registered_handler));
+  if (autodll_registered_handler == 0U ||
+      autodll_registered_handler == 0x1000224AU) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL onexit table kept unmapped initializer address\n";
+    return 1;
+  }
+  reset_autodll_lock_dependencies();
+  reset_autodll_runtime_query_dependencies();
   reset_autodll_onexit_dependencies();
   reset_autodll_runtime_allocator_dependencies();
   reset_autodll_runtime_heap_dependencies();

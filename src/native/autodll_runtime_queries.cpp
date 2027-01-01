@@ -103,8 +103,15 @@ std::uint32_t object_vtable_value(std::uint32_t configured) noexcept {
   return configured;
 }
 
+void __cdecl autodll_initializer_onexit_noop() noexcept {}
+
 std::uint32_t __cdecl default_exception_status_query(
     std::uint32_t handler) noexcept {
+  if (!native_image_is_mapped() && handler == 0x1000224AU) {
+    return append_autodll_onexit_handler(static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(
+            &autodll_initializer_onexit_noop)));
+  }
   return append_autodll_onexit_handler(handler);
 }
 
