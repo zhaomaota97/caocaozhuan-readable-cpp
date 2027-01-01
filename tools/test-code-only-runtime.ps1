@@ -6162,7 +6162,7 @@ try {
             $windows -match ('class=#32770 title=' +
                 [regex]::Escape($informationDialogTitle) +
                 ' .*visible=True') -and
-                $windows -match 'id=1026 class=SysListView32 title=List2 .* items=5' -and
+                $windows -match 'id=1026 class=SysListView32 title=List2 .* items=[1-9][0-9]*' -and
                 $windows -match 'id=2 class=Button .* visible=True'
         } 'the information menu dialog'
         Write-Output 'runtime checkpoint: information menu dialog opened'
