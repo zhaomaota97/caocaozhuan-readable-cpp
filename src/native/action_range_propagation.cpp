@@ -175,7 +175,7 @@ const ActionRangePropagationDependencies kDefaultDependencies = {
     &default_configuration_class,
     &default_adjacent_opponent,
     &apply_action_range_tile_bonus,
-    &action_range_selection_state(),
+    nullptr,
 };
 
 ActionRangePropagationDependencies dependencies = kDefaultDependencies;
@@ -223,6 +223,9 @@ std::uint8_t __fastcall propagate_action_range(
     std::int32_t adjacency_mode) noexcept {
   const std::uint8_t reference[2] = {reference_x, reference_y};
   auto& hooks = action_range_propagation_dependencies();
+  auto* const selection_state = hooks.state != nullptr
+                                    ? hooks.state
+                                    : &action_range_selection_state();
   const auto self_group = hooks.group(object);
   const auto can_leave_zone = hooks.mask(object, nullptr, 0x80U) != 0U;
 
@@ -239,10 +242,10 @@ std::uint8_t __fastcall propagate_action_range(
   range[start_index] = 0U;
 
   if ((flags & 4U) != 0U) {
-    hooks.state->max_score = 0U;
-    hooks.state->matched_candidate = kEmpty;
-    hooks.state->selected_coordinate[0] = kEmpty;
-    hooks.state->chosen_action = kEmpty;
+    selection_state->max_score = 0U;
+    selection_state->matched_candidate = kEmpty;
+    selection_state->selected_coordinate[0] = kEmpty;
+    selection_state->chosen_action = kEmpty;
     prepare_candidate_actions(hooks, object);
     if (!can_leave_zone) {
       hooks.tile_bonus(object, nullptr, start);

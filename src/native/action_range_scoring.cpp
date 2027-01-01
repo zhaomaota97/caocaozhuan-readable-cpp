@@ -87,7 +87,7 @@ const ActionRangeExtensionDependencies kExtensionDefaults = {
     &default_expand,
     &default_candidates,
     &default_candidate_score,
-    &action_range_selection_state(),
+    nullptr,
 };
 
 const ActionRangeBonusDependencies kBonusDefaults = {
@@ -107,7 +107,7 @@ const ActionRangeBonusDependencies kBonusDefaults = {
     &default_test_bits,
     &action_candidate_aggregate,
     &action_tile_bonus,
-    &action_range_selection_state(),
+    nullptr,
 };
 
 ActionRangeExtensionDependencies extension_dependencies =
@@ -140,9 +140,11 @@ void reset_action_range_extension_dependencies() noexcept {
 std::uint8_t __fastcall action_range_extension_score(
     void* object, void*, const std::uint8_t* coordinates) noexcept {
   auto& hooks = action_range_extension_dependencies();
+  auto* const state = hooks.state != nullptr
+                          ? hooks.state : &action_range_selection_state();
   const auto variant = hooks.variant(
       static_cast<const std::uint32_t*>(object), nullptr);
-  hooks.state->extension_candidate = kEmpty;
+  state->extension_candidate = kEmpty;
   const auto expanded = hooks.expand(
       object, nullptr, coordinates, variant, 0x80U, 0U);
   if (expanded == kEmpty) return 0;
@@ -157,7 +159,7 @@ std::uint8_t __fastcall action_range_extension_score(
         object, nullptr, *cursor, packed_coordinate) & 0xFFU;
     if (best < score) {
       best = score;
-      hooks.state->extension_candidate = *cursor;
+      state->extension_candidate = *cursor;
     }
   }
   return static_cast<std::uint8_t>(best);
@@ -175,6 +177,8 @@ void __fastcall apply_action_range_tile_bonus(
     void* object, void*,
     const std::uint8_t* coordinates) noexcept {
   auto& hooks = action_range_bonus_dependencies();
+  auto* const state = hooks.state != nullptr
+                          ? hooks.state : &action_range_selection_state();
   const auto linear_index =
       static_cast<std::uint32_t>(coordinates[0]) +
       static_cast<std::uint32_t>(coordinates[1]) * hooks.map_width();
@@ -226,22 +230,22 @@ void __fastcall apply_action_range_tile_bonus(
     }
   }
 
-  if (hooks.state->boundary_coordinate[0] != kEmpty &&
-      hooks.equal(coordinates, hooks.state->boundary_coordinate.data()) != 0U) {
+  if (state->boundary_coordinate[0] != kEmpty &&
+      hooks.equal(coordinates, state->boundary_coordinate.data()) != 0U) {
     *cell = 0;
   }
 
-  if (hooks.state->max_score < *cell) {
+  if (state->max_score < *cell) {
     if (extension_score < aggregate_score) {
-      hooks.state->chosen_action = hooks.state->aggregate_action;
-      hooks.state->matched_candidate = hooks.state->aggregate_candidate;
+      state->chosen_action = state->aggregate_action;
+      state->matched_candidate = state->aggregate_candidate;
     } else {
-      hooks.state->chosen_action = kEmpty;
-      hooks.state->matched_candidate = hooks.state->extension_candidate;
+      state->chosen_action = kEmpty;
+      state->matched_candidate = state->extension_candidate;
     }
-    hooks.state->max_score = *cell;
-    hooks.state->selected_coordinate[0] = coordinates[0];
-    hooks.state->selected_coordinate[1] = coordinates[1];
+    state->max_score = *cell;
+    state->selected_coordinate[0] = coordinates[0];
+    state->selected_coordinate[1] = coordinates[1];
   }
 }
 
