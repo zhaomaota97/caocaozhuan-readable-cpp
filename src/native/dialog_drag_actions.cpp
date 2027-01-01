@@ -1,4 +1,5 @@
 #include <caocao/native/dialog_drag_actions.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -22,6 +23,9 @@ constexpr std::uint32_t kWmCommand = 0x0111U;
 constexpr std::uint32_t kPrimaryControl = 2U;
 constexpr std::uint32_t kMoveCursorResource = 0x7f86U;
 constexpr std::uint32_t kSetWindowPosFlags = 5U;
+constexpr std::uintptr_t kNativeSavedCursor = 0x004B68C0U;
+constexpr std::uintptr_t kNativeOriginX = 0x004B68F0U;
+constexpr std::uintptr_t kNativeOriginY = 0x004B68F4U;
 
 void* __stdcall system_get_capture() noexcept {
   return static_cast<void*>(::GetCapture());
@@ -99,6 +103,27 @@ DialogDragState& dialog_drag_state() noexcept {
   return drag_state;
 }
 
+void*& dialog_drag_saved_cursor() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeSavedCursor);
+  }
+  return drag_state.saved_cursor;
+}
+
+std::uint32_t& dialog_drag_origin_x() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeOriginX);
+  }
+  return drag_state.origin_x;
+}
+
+std::uint32_t& dialog_drag_origin_y() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeOriginY);
+  }
+  return drag_state.origin_y;
+}
+
 void reset_dialog_drag_dependencies() noexcept {
   dependencies = kDefaultDependencies;
   drag_state = {};
@@ -121,8 +146,8 @@ std::uint32_t __fastcall handle_dialog_drag_message(
       (void)hooks.client_to_screen(window, &point);
       (void)hooks.set_window_pos(
           window, nullptr,
-          point.x - static_cast<std::int32_t>(drag_state.origin_x),
-          point.y - static_cast<std::int32_t>(drag_state.origin_y), 0, 0,
+          point.x - static_cast<std::int32_t>(dialog_drag_origin_x()),
+          point.y - static_cast<std::int32_t>(dialog_drag_origin_y()), 0, 0,
           kSetWindowPosFlags);
     }
   } else if (message == kWmSysCommand) {
@@ -133,12 +158,12 @@ std::uint32_t __fastcall handle_dialog_drag_message(
   } else if (message == kWmLButtonDown) {
     (void)hooks.set_capture(window);
     auto* const cursor = hooks.load_cursor(nullptr, kMoveCursorResource);
-    drag_state.saved_cursor = hooks.set_cursor(cursor);
-    drag_state.origin_x = lparam & 0xffffU;
-    drag_state.origin_y = (lparam >> 16U) & 0xffffU;
+    dialog_drag_saved_cursor() = hooks.set_cursor(cursor);
+    dialog_drag_origin_x() = lparam & 0xffffU;
+    dialog_drag_origin_y() = (lparam >> 16U) & 0xffffU;
   } else if (message == kWmLButtonUp) {
     if (hooks.get_capture() == window) {
-      (void)hooks.set_cursor(drag_state.saved_cursor);
+      (void)hooks.set_cursor(dialog_drag_saved_cursor());
       (void)hooks.release_capture();
     }
   }

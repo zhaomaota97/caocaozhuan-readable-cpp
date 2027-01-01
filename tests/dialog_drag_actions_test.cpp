@@ -1,4 +1,5 @@
 #include "support/dialog_drag_actions_fixture.hpp"
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdint>
 #include <iostream>
@@ -58,6 +59,16 @@ std::string expected_output(
 
 int main() {
   using namespace dialog_drag_actions_test_support;
+  caocao::native::set_native_image_mapped(true);
+  const bool mapped_state_matches =
+      &caocao::native::dialog_drag_saved_cursor() ==
+          reinterpret_cast<void**>(0x004B68C0U) &&
+      &caocao::native::dialog_drag_origin_x() ==
+          reinterpret_cast<std::uint32_t*>(0x004B68F0U) &&
+      &caocao::native::dialog_drag_origin_y() ==
+          reinterpret_cast<std::uint32_t*>(0x004B68F4U);
+  caocao::native::set_native_image_mapped(false);
+  if (!mapped_state_matches) return 9;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/dialog_drag_actions.tsv");
   if (vectors.size() != 8U) return 10;

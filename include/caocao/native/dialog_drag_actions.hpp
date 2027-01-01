@@ -43,6 +43,9 @@ struct DialogDragDependencies {
 
 DialogDragDependencies& dialog_drag_dependencies() noexcept;
 DialogDragState& dialog_drag_state() noexcept;
+void*& dialog_drag_saved_cursor() noexcept;
+std::uint32_t& dialog_drag_origin_x() noexcept;
+std::uint32_t& dialog_drag_origin_y() noexcept;
 void reset_dialog_drag_dependencies() noexcept;
 
 // Handle captured mouse movement, the secondary
