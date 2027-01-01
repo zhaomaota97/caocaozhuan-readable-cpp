@@ -5787,6 +5787,7 @@ try {
                 $loadedCheckpointStarted = Get-Date
                 $checkpointDeadline = $loadedCheckpointStarted.AddSeconds(10)
                 $loadedStableSamples = 0
+                $loadedProgressObserved = $false
                 $loadedWindows = ''
                 $loadedCommandPrefix = [int[]] @()
                 do {
@@ -5799,6 +5800,17 @@ try {
                     $loadedTrace = Get-RuntimeTraceText
                     $loadedCommandPrefix =
                         Get-LoadedSequenceCommandPrefix $loadedTrace
+                    $loadedProgressObserved = (
+                        (Get-CumulativeTraceMatchCount `
+                            -TraceText $loadedTrace `
+                            -Pattern 'render-map-unit ' `
+                            -Key 'render-map-unit') -gt
+                                $beforeLoadRenderUnits) -or
+                        ((Get-CumulativeTraceMatchCount `
+                            -TraceText $loadedTrace `
+                            -Pattern 'sequence-command code=' `
+                            -Key 'sequence-command') -gt
+                                $beforeLoadSequenceCommands)
                     $loadedWindows = Get-GameWindows
                     $loadedDetailHandle =
                         Get-VisibleNativeDialogHandleForControl `
@@ -5846,6 +5858,7 @@ try {
                         $loadedStableSamples = 0
                     } elseif (-not $loadedMenusVisible -and
                             $loadedPrefixMatches -and
+                            $loadedProgressObserved -and
                             ((Get-Date) - $loadedCheckpointStarted).TotalSeconds -ge
                                 $stableDelaySeconds) {
                         ++$loadedStableSamples
