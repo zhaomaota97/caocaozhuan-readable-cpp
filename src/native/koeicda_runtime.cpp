@@ -526,6 +526,14 @@ char*& koeicda_environment_strings_value() noexcept {
   return environment_strings_value();
 }
 
+void*& koeicda_onexit_allocation_fallback() noexcept {
+  return default_onexit_storage.allocation;
+}
+
+void*& koeicda_onexit_cursor_fallback() noexcept {
+  return default_onexit_storage.cursor;
+}
+
 std::uint32_t& resolve_koeicda_new_handler_mode(
     std::uint32_t* configured) noexcept {
   if (configured == &dependencies.new_handler_mode &&

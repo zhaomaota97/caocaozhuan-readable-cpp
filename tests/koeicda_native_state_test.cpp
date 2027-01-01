@@ -13,6 +13,7 @@
 #include <caocao/native/koeicda_thread_record.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
+#include <array>
 #include <cstdint>
 #include <cstring>
 #include <iostream>
@@ -31,6 +32,7 @@ int callback_count = 0;
 int critical_section_count = 0;
 int record_free_count = 0;
 void* record_freed_pointer = nullptr;
+int onexit_handler_count = 0;
 
 template <typename T>
 void store_value(std::uintptr_t address, T value) noexcept {
@@ -73,6 +75,14 @@ void __cdecl record_free(void* pointer) noexcept {
 }
 
 void __cdecl ignore_lock(int) noexcept {}
+
+void __cdecl onexit_handler() noexcept {
+  ++onexit_handler_count;
+}
+
+void __cdecl ignore_terminators(
+    caocao::native::KoeicdaExitTerminator*,
+    caocao::native::KoeicdaExitTerminator*) noexcept {}
 
 bool verify_koeicda_state() {
   using namespace caocao::native;
@@ -276,6 +286,7 @@ bool verify_autodll_state() {
 }  // namespace
 
 int main() {
+  using namespace caocao::native;
   static_assert(sizeof(void*) == 4U);
   void* const support = ::VirtualAlloc(
       reinterpret_cast<void*>(kSupportBase), kSupportSize,
@@ -331,6 +342,28 @@ int main() {
     std::cerr << "Koeicda CRT fallback storage is not shared\n";
     return 1;
   }
+  std::array<KoeicdaExitTerminator, 2> onexit_table{
+      &onexit_handler, &onexit_handler};
+  koeicda_onexit_allocation_fallback() = onexit_table.data();
+  koeicda_onexit_cursor_fallback() =
+      onexit_table.data() + onexit_table.size();
+  auto& exit_hooks = koeicda_exit_dependencies();
+  exit_hooks.lock = &ignore_lock;
+  exit_hooks.unlock = &ignore_lock;
+  exit_hooks.call_terminators = &ignore_terminators;
+  onexit_handler_count = 0;
+  perform_runtime_exit(0U, 0, 1);
+  if (onexit_handler_count != 2 ||
+      reinterpret_cast<std::uintptr_t>(koeicda_onexit_cursor_fallback()) +
+              sizeof(KoeicdaExitTerminator) !=
+          reinterpret_cast<std::uintptr_t>(onexit_table.data())) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda exit did not consume shared onexit table\n";
+    return 1;
+  }
+  koeicda_onexit_allocation_fallback() = nullptr;
+  koeicda_onexit_cursor_fallback() = nullptr;
+  reset_koeicda_exit_dependencies();
   ::VirtualFree(support, 0, MEM_RELEASE);
 
   if (!koeicda_ok || !autodll_ok) {

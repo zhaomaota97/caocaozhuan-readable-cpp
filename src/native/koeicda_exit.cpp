@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_exit.hpp>
 
 #include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/koeicda_runtime.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -29,9 +30,10 @@ constexpr std::uintptr_t kNativeHandlerBeginPreferredAddress = 0x10009128U;
 std::uint32_t termination_mode = 0U;
 std::uint32_t termination_started = 0U;
 std::uint8_t retain_lock_flag = 0U;
-std::array<KoeicdaExitTerminator, 4> exit_handlers{};
 std::array<KoeicdaExitTerminator, 4> early_terminators{};
 std::array<KoeicdaExitTerminator, 4> late_terminators{};
+KoeicdaExitTerminator* const kSharedHandlerStorage =
+    reinterpret_cast<KoeicdaExitTerminator*>(std::uintptr_t{1});
 
 template <typename T>
 T& state_value(
@@ -44,9 +46,12 @@ T& state_value(
 
 KoeicdaExitTerminator*& handler_pointer_value(
     KoeicdaExitTerminator*& configured, KoeicdaExitTerminator* fallback,
-    std::uintptr_t native_address) noexcept {
-  if (configured == fallback && native_image_is_mapped()) {
-    return *reinterpret_cast<KoeicdaExitTerminator**>(native_address);
+    std::uintptr_t native_address, void*& fallback_storage) noexcept {
+  if (configured == fallback) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<KoeicdaExitTerminator**>(native_address);
+    }
+    return reinterpret_cast<KoeicdaExitTerminator*&>(fallback_storage);
   }
   return configured;
 }
@@ -81,8 +86,8 @@ const KoeicdaExitState kDefaultState = {
     &termination_mode,
     &termination_started,
     &retain_lock_flag,
-    exit_handlers.data(),
-    exit_handlers.data() + exit_handlers.size(),
+    kSharedHandlerStorage,
+    kSharedHandlerStorage,
     early_terminators.data(),
     early_terminators.data() + 1,
     late_terminators.data(),
@@ -112,7 +117,6 @@ void reset_koeicda_exit_dependencies() noexcept {
     termination_mode = 0U;
     termination_started = 0U;
     retain_lock_flag = 0U;
-    exit_handlers.fill(nullptr);
     early_terminators.fill(nullptr);
     late_terminators.fill(nullptr);
   }
@@ -150,11 +154,13 @@ void __cdecl perform_runtime_exit(
 
   if (skip_handlers == 0) {
     auto& handler_begin = handler_pointer_value(
-        state.handler_begin, exit_handlers.data(),
-        koeicda_native_address(kNativeHandlerBeginPreferredAddress));
+        state.handler_begin, kSharedHandlerStorage,
+        koeicda_native_address(kNativeHandlerBeginPreferredAddress),
+        koeicda_onexit_allocation_fallback());
     auto& handler_cursor = handler_pointer_value(
-        state.handler_cursor, exit_handlers.data() + exit_handlers.size(),
-        koeicda_native_address(kNativeHandlerCursorPreferredAddress));
+        state.handler_cursor, kSharedHandlerStorage,
+        koeicda_native_address(kNativeHandlerCursorPreferredAddress),
+        koeicda_onexit_cursor_fallback());
     for (;;) {
       const auto begin = reinterpret_cast<std::uintptr_t>(handler_begin);
       const auto cursor =
