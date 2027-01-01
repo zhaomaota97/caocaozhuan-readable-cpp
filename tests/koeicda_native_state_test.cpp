@@ -904,6 +904,8 @@ int main() {
       autodll_default_locale_information_fallback() !=
           autodll_static_locale ||
       autodll_static_locale->reference_count != 1U ||
+      autodll_static_locale->classification_table !=
+          autodll_default_classification_table_fallback() ||
       autodll_static_locale->time_reference == nullptr) {
     ::VirtualFree(support, 0, MEM_RELEASE);
     std::cerr << "AutoDLL static/default locale fallback is not wired\n";

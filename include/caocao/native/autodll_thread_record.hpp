@@ -26,7 +26,7 @@ struct AutoDllLocaleInfo {
   void* shared;
   std::uint32_t* category_marker;
   std::uintptr_t category_tail;
-  std::array<std::uint8_t, 4> reserved_48;
+  void* classification_table;
   AutoDllLocaleTimeData* time_reference;
   void* time;
 };
@@ -36,6 +36,7 @@ static_assert(offsetof(AutoDllLocaleInfo, marker) == 0x2CU);
 static_assert(offsetof(AutoDllLocaleInfo, numeric_marker) == 0x30U);
 static_assert(offsetof(AutoDllLocaleInfo, monetary_marker) == 0x34U);
 static_assert(offsetof(AutoDllLocaleInfo, category_marker) == 0x40U);
+static_assert(offsetof(AutoDllLocaleInfo, classification_table) == 0x48U);
 static_assert(offsetof(AutoDllLocaleInfo, time_reference) == 0x4CU);
 
 struct AutoDllThreadRecord {

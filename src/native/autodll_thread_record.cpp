@@ -7,6 +7,7 @@
 #include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/autodll_thread_cleanup.hpp>
 #include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/autodll_locale.hpp>
 #include <caocao/native/autodll_locale_release.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -32,6 +33,8 @@ void reset_locale_fallback_storage() noexcept {
   static_locale_time_storage = {};
   static_locale_storage = {};
   static_locale_storage.reference_count = 1U;
+  static_locale_storage.classification_table =
+      autodll_default_classification_table_fallback();
   static_locale_storage.time_reference = &static_locale_time_storage;
   default_locale_pointer = &static_locale_storage;
 }

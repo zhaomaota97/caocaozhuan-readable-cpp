@@ -310,6 +310,10 @@ std::uint32_t& autodll_default_code_page_fallback() noexcept {
   return default_code_page_setting;
 }
 
+void* autodll_default_classification_table_fallback() noexcept {
+  return default_classification_table.data();
+}
+
 AutoDllConvertCodePageDependencies&
 autodll_convert_code_page_dependencies() noexcept {
   return convert_code_page_dependencies;
