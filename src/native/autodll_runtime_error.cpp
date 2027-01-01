@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_runtime_error.hpp>
 #include <caocao/native/autodll_runtime_banner.hpp>
 #include <caocao/native/autodll_runtime_diagnostics.hpp>
+#include <caocao/native/autodll_runtime_doexit.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -43,7 +44,7 @@ std::uint32_t& diagnostic_mode_value(
 }
 
 void __cdecl default_exit_process(std::uint32_t code) noexcept {
-  ::ExitProcess(code);
+  do_exit_autodll_runtime(static_cast<std::int32_t>(code), 1, 0);
 }
 
 const AutoDllRuntimeErrorDependencies kDefaultDependencies = {

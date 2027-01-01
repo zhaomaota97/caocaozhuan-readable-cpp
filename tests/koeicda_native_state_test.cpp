@@ -16,6 +16,7 @@
 #include <caocao/native/autodll_runtime_allocator.hpp>
 #include <caocao/native/autodll_runtime_diagnostics.hpp>
 #include <caocao/native/autodll_runtime_dispatch.hpp>
+#include <caocao/native/autodll_runtime_error.hpp>
 #include <caocao/native/autodll_runtime_heap.hpp>
 #include <caocao/native/autodll_runtime_queries.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
@@ -70,6 +71,8 @@ std::uint32_t koeicda_heap_size_call_count = 0U;
 void* koeicda_seen_runtime_heap = nullptr;
 int koeicda_free_count = 0;
 void* koeicda_freed_pointer = nullptr;
+bool autodll_runtime_error_exit_seen = false;
+std::uint32_t autodll_runtime_error_exit_code = 0U;
 std::uint32_t autodll_heap_allocate_count = 0U;
 std::uint32_t autodll_special_allocate_count = 0U;
 std::uint32_t autodll_allocator_lock_count = 0U;
@@ -212,6 +215,14 @@ void* __cdecl allocate_autodll_code_page_cache(std::uint32_t size) noexcept {
 }
 
 void __cdecl ignore_autodll_code_page_free(void*) noexcept {}
+
+void __cdecl ignore_autodll_runtime_message(std::uint32_t) noexcept {}
+
+void __cdecl record_autodll_runtime_error_exit(
+    std::uint32_t code) noexcept {
+  autodll_runtime_error_exit_seen = true;
+  autodll_runtime_error_exit_code = code;
+}
 
 void __cdecl count_autodll_code_page_lock(std::uint32_t) noexcept {
   ++autodll_code_page_lock_count;
@@ -1228,6 +1239,28 @@ int main() {
     return 1;
   }
   reset_autodll_runtime_dispatch_dependencies();
+  reset_autodll_runtime_doexit_dependencies();
+  reset_autodll_runtime_diagnostics_dependencies();
+  reset_autodll_runtime_error_dependencies();
+  autodll_runtime_error_dependencies().write_message =
+      &ignore_autodll_runtime_message;
+  auto& autodll_error_exit = autodll_runtime_doexit_dependencies();
+  autodll_error_exit.lock = &ignore_lock;
+  autodll_error_exit.unlock = &ignore_lock;
+  autodll_error_exit.run_callback_table = &ignore_callback_table;
+  autodll_error_exit.exit_process = &record_autodll_runtime_error_exit;
+  autodll_error_exit.terminate_current_process = &ignore_terminate_process;
+  autodll_runtime_error_exit_seen = false;
+  autodll_runtime_error_exit_code = 0U;
+  terminate_autodll_with_runtime_error(0x55U);
+  if (!autodll_runtime_error_exit_seen ||
+      autodll_runtime_error_exit_code != 0xFFU) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL runtime error did not route through runtime exit\n";
+    return 1;
+  }
+  reset_autodll_runtime_error_dependencies();
+  reset_autodll_runtime_diagnostics_dependencies();
   reset_autodll_runtime_doexit_dependencies();
   reset_autodll_onexit_dependencies();
   reset_autodll_runtime_doexit_dependencies();
