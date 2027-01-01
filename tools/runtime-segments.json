@@ -157,6 +157,76 @@
       "evidence": "verification/scenario2-slot10-ready-current.json",
       "budgetSeconds": 35,
       "default": true
+    },
+    {
+      "name": "scenario41-slot2-ready",
+      "scenario": 41,
+      "boundary": "native-ui-save-load-stable",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "1", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
+      "evidence": "verification/native-slot2-ready-segment.json",
+      "budgetSeconds": 35,
+      "default": true
+    },
+    {
+      "name": "scenario36-slot3-ready",
+      "scenario": 36,
+      "boundary": "native-ui-save-load-stable",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "2", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
+      "evidence": "verification/native-slot3-ready-segment.json",
+      "budgetSeconds": 35,
+      "default": true
+    },
+    {
+      "name": "scenario45-slot4-ready",
+      "scenario": 45,
+      "boundary": "native-ui-save-load-stable",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "3", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
+      "evidence": "verification/native-slot4-ready-segment.json",
+      "budgetSeconds": 35,
+      "default": true
+    },
+    {
+      "name": "scenario43-slot5-ready",
+      "scenario": 43,
+      "boundary": "native-ui-save-load-stable",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "4", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
+      "evidence": "verification/native-slot5-ready-segment.json",
+      "budgetSeconds": 35,
+      "default": true
+    },
+    {
+      "name": "scenario36-slot6-ready",
+      "scenario": 36,
+      "boundary": "native-ui-save-load-stable",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "5", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
+      "evidence": "verification/native-slot6-ready-segment.json",
+      "budgetSeconds": 35,
+      "default": true
+    },
+    {
+      "name": "scenario45-slot8-ready",
+      "scenario": 45,
+      "boundary": "native-ui-save-load-stable",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "7", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
+      "evidence": "verification/native-slot8-ready-segment.json",
+      "budgetSeconds": 35,
+      "default": true
+    },
+    {
+      "name": "scenario31-slot9-ready",
+      "scenario": 31,
+      "boundary": "native-ui-save-load-stable",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": ["-ExerciseLoadedBattle", "-LoadedCheckpointOnly", "-LoadSlotIndex", "8", "-TimeoutSeconds", "120", "-LoadedCheckpointWaitSeconds", "4"],
+      "evidence": "verification/native-slot9-ready-segment.json",
+      "budgetSeconds": 35,
+      "default": true
     }
   ]
 }
