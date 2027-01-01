@@ -1,5 +1,8 @@
 #include <caocao/native/koeicda_message_box.hpp>
 
+#include <caocao/native/native_module_addresses.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -14,6 +17,23 @@ std::uintptr_t cached_get_active_window = 0U;
 std::uintptr_t cached_get_last_active_popup = 0U;
 std::uintptr_t cached_get_process_window_station = 0U;
 std::uintptr_t cached_get_user_object_information = 0U;
+
+constexpr std::uintptr_t kNativeCachedMessageBox = 0x10008C44U;
+constexpr std::uintptr_t kNativeCachedGetActiveWindow = 0x10008C48U;
+constexpr std::uintptr_t kNativeCachedGetLastActivePopup = 0x10008C4CU;
+constexpr std::uintptr_t kNativeCachedGetProcessWindowStation = 0x10008C50U;
+constexpr std::uintptr_t kNativeCachedGetUserObjectInformation = 0x10008C54U;
+
+std::uintptr_t* resolve_cache(
+    std::uintptr_t* configured, std::uintptr_t* fallback,
+    std::uintptr_t preferred_address) noexcept {
+  if (configured == fallback && native_image_is_mapped() &&
+      ::GetModuleHandleA("Koeicda.dll") != nullptr) {
+    return reinterpret_cast<std::uintptr_t*>(
+        koeicda_native_address(preferred_address));
+  }
+  return configured;
+}
 
 using NativeGetActiveWindow = std::uintptr_t(__stdcall*)() noexcept;
 using NativeGetLastActivePopup =
@@ -97,11 +117,13 @@ KoeicdaMessageBoxDependencies& koeicda_message_box_dependencies() noexcept {
 }
 
 void reset_koeicda_message_box_dependencies() noexcept {
-  cached_message_box = 0U;
-  cached_get_active_window = 0U;
-  cached_get_last_active_popup = 0U;
-  cached_get_process_window_station = 0U;
-  cached_get_user_object_information = 0U;
+  if (!native_image_is_mapped()) {
+    cached_message_box = 0U;
+    cached_get_active_window = 0U;
+    cached_get_last_active_popup = 0U;
+    cached_get_process_window_station = 0U;
+    cached_get_user_object_information = 0U;
+  }
   dependencies = kDefaultDependencies;
 }
 
@@ -109,49 +131,66 @@ std::int32_t __cdecl show_koeicda_crt_message_box(
     const char* text, const char* caption, std::uint32_t type,
     std::uint32_t heap_type, std::uint32_t version) noexcept {
   auto& hooks = dependencies;
+  auto* const cached_box = resolve_cache(
+      hooks.cached_message_box, &cached_message_box,
+      kNativeCachedMessageBox);
+  auto* const cached_active = resolve_cache(
+      hooks.cached_get_active_window, &cached_get_active_window,
+      kNativeCachedGetActiveWindow);
+  auto* const cached_popup = resolve_cache(
+      hooks.cached_get_last_active_popup, &cached_get_last_active_popup,
+      kNativeCachedGetLastActivePopup);
+  auto* const cached_station = resolve_cache(
+      hooks.cached_get_process_window_station,
+      &cached_get_process_window_station,
+      kNativeCachedGetProcessWindowStation);
+  auto* const cached_information = resolve_cache(
+      hooks.cached_get_user_object_information,
+      &cached_get_user_object_information,
+      kNativeCachedGetUserObjectInformation);
   std::uintptr_t owner = 0U;
 
-  if (*hooks.cached_message_box == 0U) {
+  if (*cached_box == 0U) {
     const auto module = hooks.load_library("user32.dll");
     if (module == 0U) return 0;
 
-    *hooks.cached_message_box =
+    *cached_box =
         hooks.get_proc_address(module, "MessageBoxA");
-    if (*hooks.cached_message_box == 0U) return 0;
+    if (*cached_box == 0U) return 0;
 
-    *hooks.cached_get_active_window =
+    *cached_active =
         hooks.get_proc_address(module, "GetActiveWindow");
-    *hooks.cached_get_last_active_popup =
+    *cached_popup =
         hooks.get_proc_address(module, "GetLastActivePopup");
     if (heap_type == 2U) {
-      *hooks.cached_get_user_object_information =
+      *cached_information =
           hooks.get_proc_address(module, "GetUserObjectInformationA");
-      if (*hooks.cached_get_user_object_information != 0U) {
-        *hooks.cached_get_process_window_station =
+      if (*cached_information != 0U) {
+        *cached_station =
             hooks.get_proc_address(module, "GetProcessWindowStation");
       }
     }
   }
 
   bool use_owner = true;
-  if (*hooks.cached_get_process_window_station != 0U) {
+  if (*cached_station != 0U) {
     const auto station = hooks.get_process_window_station(
-        *hooks.cached_get_process_window_station);
+        *cached_station);
     UserObjectFlags flags{0, 0, 0};
     std::uint32_t needed = 0U;
     use_owner = station != 0U &&
         hooks.get_user_object_information(
-            *hooks.cached_get_user_object_information, station, 1,
+            *cached_information, station, 1,
             &flags, sizeof(flags), &needed) != 0 &&
         (flags.flags & 1U) != 0U;
   }
 
   if (use_owner) {
-    if (*hooks.cached_get_active_window != 0U) {
-      owner = hooks.get_active_window(*hooks.cached_get_active_window);
-      if (owner != 0U && *hooks.cached_get_last_active_popup != 0U) {
+    if (*cached_active != 0U) {
+      owner = hooks.get_active_window(*cached_active);
+      if (owner != 0U && *cached_popup != 0U) {
         owner = hooks.get_last_active_popup(
-            *hooks.cached_get_last_active_popup, owner);
+            *cached_popup, owner);
       }
     }
   } else {
@@ -160,7 +199,7 @@ std::int32_t __cdecl show_koeicda_crt_message_box(
   }
 
   return hooks.message_box(
-      *hooks.cached_message_box, owner, text, caption, type);
+      *cached_box, owner, text, caption, type);
 }
 
 }  // namespace caocao::native

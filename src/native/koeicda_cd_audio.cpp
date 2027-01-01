@@ -1,6 +1,8 @@
 #include <caocao/native/koeicda_cd_audio.hpp>
 
 #include <caocao/native/audio_output.hpp>
+#include <caocao/native/native_module_addresses.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/readable_runtime_wiring.hpp>
 
 #include <cstdint>
@@ -18,9 +20,32 @@ constexpr std::uint32_t kPlayTrackMessage = 0x1979U;
 constexpr std::uint32_t kResumeTrackMessage = 0x1983U;
 constexpr std::uint32_t kStopTrackMessage = 0x1980U;
 constexpr DWORD kInfiniteInputIdleWait = 0xffffffffU;
+constexpr std::uintptr_t kNativeHelperWindow = 0x10008904U;
+constexpr std::uintptr_t kNativeHelperLaunchEnabled = 0x10008030U;
 
 HWND helper_window = nullptr;
 BOOL helper_launch_enabled = TRUE;
+
+bool koeicda_image_is_mapped() noexcept {
+  return native_image_is_mapped() &&
+         ::GetModuleHandleA("Koeicda.dll") != nullptr;
+}
+
+HWND& helper_window_storage() noexcept {
+  if (koeicda_image_is_mapped()) {
+    return *reinterpret_cast<HWND*>(
+        koeicda_native_address(kNativeHelperWindow));
+  }
+  return helper_window;
+}
+
+BOOL& helper_launch_enabled_storage() noexcept {
+  if (koeicda_image_is_mapped()) {
+    return *reinterpret_cast<BOOL*>(
+        koeicda_native_address(kNativeHelperLaunchEnabled));
+  }
+  return helper_launch_enabled;
+}
 
 void __stdcall system_get_startup_information(
     STARTUPINFOA* information) noexcept {
@@ -89,18 +114,20 @@ KoeicdaCdAudioDependencies& koeicda_cd_audio_dependencies() noexcept {
 
 void reset_koeicda_cd_audio() noexcept {
   dependencies = kDefaultDependencies;
-  helper_window = nullptr;
-  helper_launch_enabled = TRUE;
+  if (!koeicda_image_is_mapped()) {
+    helper_window = nullptr;
+    helper_launch_enabled = TRUE;
+  }
 }
 
 KoeicdaCdAudioSnapshot koeicda_cd_audio_snapshot() noexcept {
-  return {helper_window, helper_launch_enabled};
+  return {helper_window_storage(), helper_launch_enabled_storage()};
 }
 
 void set_koeicda_cd_audio_state(
     HWND window, BOOL launch_enabled) noexcept {
-  helper_window = window;
-  helper_launch_enabled = launch_enabled;
+  helper_window_storage() = window;
+  helper_launch_enabled_storage() = launch_enabled;
 }
 
 std::uint32_t __stdcall run_koeicda_dll_main(
@@ -143,25 +170,27 @@ std::uint32_t __cdecl start_mp3_service(
 HWND __cdecl find_mp3_service_window() noexcept {
   record_audio_request({AudioRequestKind::music_helper,
                         AudioRequestAction::query, kServiceTitle, 0, 0, 0});
-  if (helper_window != nullptr) return helper_window;
+  auto& cached_window = helper_window_storage();
+  auto& launch_enabled = helper_launch_enabled_storage();
+  if (cached_window != nullptr) return cached_window;
 
-  helper_window = dependencies.find_window(
+  cached_window = dependencies.find_window(
       kServiceClassMixedCase, kServiceTitle);
-  if (helper_window != nullptr) return helper_window;
+  if (cached_window != nullptr) return cached_window;
 
   // Muted background runs must not start the original music helper. It is a
   // separate process, so suppressing this host's WAV playback is not enough.
   if (is_audio_output_muted()) return nullptr;
 
-  if (helper_launch_enabled != FALSE &&
+  if (launch_enabled != FALSE &&
       start_mp3_service(kServiceApplication, nullptr) != 0U) {
-    helper_launch_enabled = FALSE;
-    helper_window = dependencies.find_window(
+    launch_enabled = FALSE;
+    cached_window = dependencies.find_window(
         kServiceClassAlternateCase, kServiceTitle);
-    return helper_window;
+    return cached_window;
   }
 
-  helper_launch_enabled = FALSE;
+  launch_enabled = FALSE;
   return nullptr;
 }
 

@@ -1,4 +1,6 @@
 #include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/native_module_addresses.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <algorithm>
 #include <array>
@@ -27,6 +29,39 @@ constexpr std::size_t kMemoryInformationSize = 0x1CU;
 std::array<std::uint32_t, 16> validated_page_bases{};
 std::uint32_t validated_page_count = 0;
 volatile std::int32_t validation_lock = 0;
+
+constexpr std::uintptr_t kNativeValidatedPageCount = 0x10008BF8U;
+constexpr std::uintptr_t kNativeValidatedPageBases = 0x10008C00U;
+constexpr std::uintptr_t kNativeValidationLock = 0x10008C40U;
+
+bool koeicda_state_is_mapped() noexcept {
+  return native_image_is_mapped() &&
+         ::GetModuleHandleA("Koeicda.dll") != nullptr;
+}
+
+std::array<std::uint32_t, 16>& validated_page_bases_storage() noexcept {
+  if (koeicda_state_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint32_t, 16>*>(
+        koeicda_native_address(kNativeValidatedPageBases));
+  }
+  return validated_page_bases;
+}
+
+std::uint32_t& validated_page_count_storage() noexcept {
+  if (koeicda_state_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(kNativeValidatedPageCount));
+  }
+  return validated_page_count;
+}
+
+volatile std::int32_t& validation_lock_storage() noexcept {
+  if (koeicda_state_is_mapped()) {
+    return *reinterpret_cast<volatile std::int32_t*>(
+        koeicda_native_address(kNativeValidationLock));
+  }
+  return validation_lock;
+}
 
 std::uint8_t* load_pointer(const void* address) noexcept {
   std::uint8_t* value = nullptr;
@@ -138,28 +173,27 @@ bool image_section_contains(
 }
 
 void remember_page(std::uint32_t page_base) noexcept {
-  auto index = static_cast<std::int32_t>(validated_page_count) - 1;
-  while (index >= 0 && validated_page_bases[static_cast<std::size_t>(index)] !=
-                            page_base) {
+  auto& pages = validated_page_bases_storage();
+  auto& count = validated_page_count_storage();
+  auto index = static_cast<std::int32_t>(count) - 1;
+  while (index >= 0 && pages[static_cast<std::size_t>(index)] != page_base) {
     --index;
   }
   if (index == 0) return;
   if (index < 0) {
     const auto limit = static_cast<std::uint32_t>(
-        validated_page_count < validated_page_bases.size()
-            ? validated_page_count
-            : validated_page_bases.size() - 1U);
+        count < pages.size() ? count : pages.size() - 1U);
     for (std::uint32_t slot = 0; slot <= limit; ++slot) {
-      std::swap(validated_page_bases[slot], page_base);
+      std::swap(pages[slot], page_base);
     }
-    if (validated_page_count < validated_page_bases.size()) {
-      ++validated_page_count;
+    if (count < pages.size()) {
+      ++count;
     }
     return;
   }
 
   for (std::int32_t slot = 0; slot <= index; ++slot) {
-    std::swap(validated_page_bases[static_cast<std::size_t>(slot)], page_base);
+    std::swap(pages[static_cast<std::size_t>(slot)], page_base);
   }
 }
 
@@ -210,13 +244,15 @@ void __cdecl seh_epilog() noexcept {}
 #endif
 
 void reset_exception_validation_state() noexcept {
-  validated_page_bases.fill(0);
-  validated_page_count = 0;
-  validation_lock = 0;
+  if (!koeicda_state_is_mapped()) {
+    validated_page_bases.fill(0);
+    validated_page_count = 0;
+    validation_lock = 0;
+  }
 }
 
 KoeicdaExceptionValidationState exception_validation_state() noexcept {
-  return {validated_page_count, validated_page_bases};
+  return {validated_page_count_storage(), validated_page_bases_storage()};
 }
 
 std::uint32_t __cdecl validate_exception_registrations(
@@ -263,21 +299,24 @@ std::uint32_t __cdecl validate_exception_registrations(
 
   const auto page_base = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(function_table)) & ~(kPageSize - 1U);
-  for (std::uint32_t index = 0; index < validated_page_count; ++index) {
-    if (validated_page_bases[index] != page_base) continue;
+  auto& pages = validated_page_bases_storage();
+  auto& count = validated_page_count_storage();
+  auto& lock = validation_lock_storage();
+  for (std::uint32_t index = 0; index < count; ++index) {
+    if (pages[index] != page_base) continue;
     if (index == 0) return 1;
     const auto previous = runtime_dependencies.interlocked_exchange != nullptr
                               ? runtime_dependencies.interlocked_exchange(
-                                    &validation_lock, 1)
+                                    &lock, 1)
                               : default_interlocked_exchange(
-                                    &validation_lock, 1);
+                                    &lock, 1);
     if (previous != 0) {
       return 1;
     }
     remember_page(page_base);
     (runtime_dependencies.interlocked_exchange != nullptr
-         ? runtime_dependencies.interlocked_exchange(&validation_lock, 0)
-         : default_interlocked_exchange(&validation_lock, 0));
+         ? runtime_dependencies.interlocked_exchange(&lock, 0)
+         : default_interlocked_exchange(&lock, 0));
     return 1;
   }
 
@@ -308,14 +347,14 @@ std::uint32_t __cdecl validate_exception_registrations(
 
   const auto previous = runtime_dependencies.interlocked_exchange != nullptr
                             ? runtime_dependencies.interlocked_exchange(
-                                  &validation_lock, 1)
+                                  &lock, 1)
                             : default_interlocked_exchange(
-                                  &validation_lock, 1);
+                                  &lock, 1);
   if (previous != 0) return 1;
   remember_page(page_base);
   (runtime_dependencies.interlocked_exchange != nullptr
-       ? runtime_dependencies.interlocked_exchange(&validation_lock, 0)
-       : default_interlocked_exchange(&validation_lock, 0));
+       ? runtime_dependencies.interlocked_exchange(&lock, 0)
+       : default_interlocked_exchange(&lock, 0));
   return 1;
 }
 

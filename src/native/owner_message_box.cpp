@@ -1,5 +1,7 @@
 #include <caocao/native/owner_message_box.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -18,6 +20,19 @@ using NativeMessageBox = std::int32_t (__stdcall*)(
 std::uintptr_t cached_message_box = 0U;
 std::uintptr_t cached_get_active_window = 0U;
 std::uintptr_t cached_get_last_active_popup = 0U;
+
+constexpr std::uintptr_t kNativeCachedMessageBox = 0x004BD024U;
+constexpr std::uintptr_t kNativeCachedGetActiveWindow = 0x004BD028U;
+constexpr std::uintptr_t kNativeCachedGetLastActivePopup = 0x004BD02CU;
+
+std::uintptr_t* resolve_cache(
+    std::uintptr_t* configured, std::uintptr_t* fallback,
+    std::uintptr_t native_address) noexcept {
+  if (configured == fallback && native_image_is_mapped()) {
+    return reinterpret_cast<std::uintptr_t*>(native_address);
+  }
+  return configured;
+}
 
 std::uintptr_t __stdcall system_load_library(const char* path) noexcept {
   return reinterpret_cast<std::uintptr_t>(::LoadLibraryA(path));
@@ -74,31 +89,40 @@ void reset_owner_message_box_dependencies() noexcept {
 std::int32_t __cdecl show_owner_relative_message_box(
     const char* text, const char* caption, std::uint32_t type) noexcept {
   auto& hooks = owner_message_box_dependencies();
+  auto* const cached_box = resolve_cache(
+      hooks.cached_message_box, &cached_message_box,
+      kNativeCachedMessageBox);
+  auto* const cached_active = resolve_cache(
+      hooks.cached_get_active_window, &cached_get_active_window,
+      kNativeCachedGetActiveWindow);
+  auto* const cached_popup = resolve_cache(
+      hooks.cached_get_last_active_popup, &cached_get_last_active_popup,
+      kNativeCachedGetLastActivePopup);
   std::uintptr_t owner = 0U;
 
-  if (*hooks.cached_message_box == 0U) {
+  if (*cached_box == 0U) {
     const auto module = hooks.load_library("user32.dll");
     if (module == 0U) return 0;
 
-    *hooks.cached_message_box = hooks.get_proc_address(module, "MessageBoxA");
-    if (*hooks.cached_message_box == 0U) return 0;
+    *cached_box = hooks.get_proc_address(module, "MessageBoxA");
+    if (*cached_box == 0U) return 0;
 
-    *hooks.cached_get_active_window =
+    *cached_active =
         hooks.get_proc_address(module, "GetActiveWindow");
-    *hooks.cached_get_last_active_popup =
+    *cached_popup =
         hooks.get_proc_address(module, "GetLastActivePopup");
   }
 
-  if (*hooks.cached_get_active_window != 0U) {
-    owner = hooks.get_active_window(*hooks.cached_get_active_window);
+  if (*cached_active != 0U) {
+    owner = hooks.get_active_window(*cached_active);
   }
-  if (owner != 0U && *hooks.cached_get_last_active_popup != 0U) {
+  if (owner != 0U && *cached_popup != 0U) {
     owner = hooks.get_last_active_popup(
-        *hooks.cached_get_last_active_popup, owner);
+        *cached_popup, owner);
   }
 
   return hooks.message_box(
-      *hooks.cached_message_box, owner, text, caption, type);
+      *cached_box, owner, text, caption, type);
 }
 
 }  // namespace caocao::native
