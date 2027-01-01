@@ -268,6 +268,17 @@
       "evidence": "verification/scenario41-round12-enemy-round-overlap-segment.json",
       "budgetSeconds": 90,
       "default": false
+    },
+    {
+      "name": "scenario41-round12-unit-action-wait",
+      "scenario": 41,
+      "checkpointRound": 12,
+      "boundary": "unit-action-menu-and-wait",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": ["-ExerciseLoadedBattle", "-LoadedBattleUnitActionOnly", "-LoadSlotIndex", "0", "-TimeoutSeconds", "180", "-LoadedBattleReadyTimeoutSeconds", "90"],
+      "evidence": "verification/scenario41-round12-unit-action-segment.json",
+      "budgetSeconds": 45,
+      "default": false
     }
   ]
 }
