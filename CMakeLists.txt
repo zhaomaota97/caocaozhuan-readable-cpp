@@ -7467,6 +7467,11 @@ if(BUILD_TESTING)
     tests/support/koeicda_runtime_probe.cpp)
   target_link_libraries(koeicda_runtime_probe PRIVATE caocao_core)
 
+  add_executable(koeicda_native_state_test
+    tests/koeicda_native_state_test.cpp)
+  target_link_libraries(koeicda_native_state_test PRIVATE caocao_core)
+  add_test(NAME koeicda_native_state COMMAND koeicda_native_state_test)
+
   add_executable(autodll_locks_test tests/autodll_locks_test.cpp)
   target_link_libraries(autodll_locks_test PRIVATE caocao_core)
   target_compile_definitions(autodll_locks_test PRIVATE

@@ -1,0 +1,252 @@
+#include <caocao/native/autodll_crt_startup.hpp>
+#include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/autodll_runtime_support.hpp>
+#include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/koeicda_crt_init.hpp>
+#include <caocao/native/koeicda_dll_main_crt_startup.hpp>
+#include <caocao/native/koeicda_runtime.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
+
+#include <cstdint>
+#include <cstring>
+#include <iostream>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
+namespace {
+
+constexpr std::uintptr_t kSupportBase = 0x10000000U;
+constexpr std::size_t kSupportSize = 0x10000U;
+
+int callback_count = 0;
+int critical_section_count = 0;
+
+template <typename T>
+void store_value(std::uintptr_t address, T value) noexcept {
+  std::memcpy(reinterpret_cast<void*>(address), &value, sizeof(value));
+}
+
+int __stdcall registered_callback(
+    void*, std::uint32_t, void*) noexcept {
+  ++callback_count;
+  return 1;
+}
+
+int __stdcall fixed_callback(void*, std::uint32_t, void*) noexcept {
+  return 1;
+}
+
+int __stdcall initialize_runtime(void*, std::uint32_t, void*) noexcept {
+  return 1;
+}
+
+int __stdcall initialize_critical_section(
+    void*, std::uint32_t) noexcept {
+  ++critical_section_count;
+  return 1;
+}
+
+void* __stdcall tls_get(std::uint32_t) noexcept {
+  return nullptr;
+}
+
+int __stdcall tls_set(std::uint32_t, void*) noexcept {
+  return 1;
+}
+
+void __stdcall tls_free(std::uint32_t) noexcept {}
+
+bool verify_koeicda_state() {
+  using namespace caocao::native;
+
+  constexpr auto kHeapHandle = 0x12345678U;
+  constexpr auto kSmallBlockAllocation = 0x23456789U;
+  constexpr auto kLockSection = 0x3456789AU;
+  constexpr auto kIoBlock = 0x456789ABU;
+  constexpr auto kTlsIndex = 0x55U;
+  constexpr auto kEnvironment = 0x56789ABCU;
+  constexpr auto kShared = 0x6789ABCDU;
+  constexpr auto kNumeric = 0x789ABCDEU;
+  constexpr auto kMonetary = 0x89ABCDEFU;
+  constexpr auto kCategory = 0x9ABCDEF0U;
+  constexpr auto kTime = 0xABCDEF01U;
+  constexpr auto kThread = 0xBCDEF012U;
+
+  store_value<std::uint32_t>(kSupportBase + 0x9000U, kHeapHandle);
+  store_value<std::uint32_t>(kSupportBase + 0x9004U, 3U);
+  store_value<std::uint32_t>(kSupportBase + 0x8DB0U, 0U);
+  store_value<std::uint32_t>(kSupportBase + 0x8DB4U, 2U);
+  store_value<std::uint32_t>(kSupportBase + 0x8DB8U,
+                             kSmallBlockAllocation);
+  store_value<std::uint32_t>(kSupportBase + 0x8DBCU, 0x3F8U);
+  store_value<std::uint32_t>(kSupportBase + 0x8190U, kLockSection);
+  store_value<std::uint32_t>(kSupportBase + 0x8194U, 1U);
+  store_value<std::uint8_t>(kSupportBase + 0x8A88U, 0x5AU);
+  store_value<std::uint32_t>(kSupportBase + 0x9020U, kIoBlock);
+  store_value<std::uint32_t>(
+      kSupportBase + 0x8BF0U,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &initialize_critical_section)));
+  store_value<std::uint32_t>(
+      kSupportBase + 0x8968U,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &tls_get)));
+  store_value<std::uint32_t>(
+      kSupportBase + 0x896CU,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &tls_set)));
+  store_value<std::uint32_t>(
+      kSupportBase + 0x8970U,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &tls_free)));
+  store_value<std::uint32_t>(kSupportBase + 0x8038U, kTlsIndex);
+  store_value<std::uint32_t>(kSupportBase + 0x8920U, 2U);
+  store_value<std::uint32_t>(kSupportBase + 0x892CU, 6U);
+  store_value<std::uint32_t>(kSupportBase + 0x8BECU, 1U);
+  store_value<std::uint32_t>(kSupportBase + 0x890CU, kEnvironment);
+  store_value<std::uint32_t>(kSupportBase + 0x8C60U, kShared);
+  store_value<std::uint32_t>(kSupportBase + 0x8DACU, kNumeric);
+  store_value<std::uint32_t>(kSupportBase + 0x8DA8U, kMonetary);
+  store_value<std::uint32_t>(kSupportBase + 0x8DA4U, kCategory);
+  store_value<std::uint32_t>(kSupportBase + 0x8C5CU, kTime);
+  store_value<std::uint32_t>(kSupportBase + 0x830CU, kThread);
+  store_value<std::uint32_t>(kSupportBase + 0x8908U, 1);
+  store_value<std::uint32_t>(
+      kSupportBase + 0x9138U,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &registered_callback)));
+
+  reset_koeicda_crt_dependencies();
+  reset_koeicda_crt_init_dependencies();
+  reset_koeicda_runtime_dependencies();
+  reset_koeicda_dll_main_crt_startup_dependencies();
+
+  auto& crt = koeicda_crt_dependencies();
+  if (resolve_koeicda_crt_heap_handle(&crt.heap_handle) !=
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(kHeapHandle))) {
+    return false;
+  }
+  if (resolve_koeicda_crt_heap_mode(&crt.heap_mode) != 3U) return false;
+  if (resolve_koeicda_crt_small_block_region_size(
+          &crt.small_block_heap.region_size) != 0x3F8U) {
+    return false;
+  }
+  if (resolve_koeicda_crt_tls_index(&crt.tls_index) != kTlsIndex) {
+    return false;
+  }
+  if (koeicda_crt_tls_get_entry() != &tls_get ||
+      koeicda_crt_tls_set_entry() != &tls_set ||
+      koeicda_crt_tls_free_entry() != &tls_free) {
+    return false;
+  }
+
+  if (koeicda_heap_type_value() != 2U ||
+      koeicda_heap_version_value() != 6U ||
+      koeicda_new_handler_mode_value() != 1U ||
+      koeicda_environment_strings_value() !=
+          reinterpret_cast<char*>(
+              static_cast<std::uintptr_t>(kEnvironment))) {
+    return false;
+  }
+  if (resolve_koeicda_new_handler_mode(
+          &koeicda_runtime_dependencies().new_handler_mode) != 1U) {
+    return false;
+  }
+  const auto defaults = koeicda_locale_defaults();
+  if (defaults.shared != reinterpret_cast<const void*>(
+                             static_cast<std::uintptr_t>(kShared)) ||
+      defaults.numeric != reinterpret_cast<const void*>(
+                              static_cast<std::uintptr_t>(kNumeric)) ||
+      defaults.monetary != reinterpret_cast<const void*>(
+                               static_cast<std::uintptr_t>(kMonetary)) ||
+      defaults.category != reinterpret_cast<const void*>(
+                               static_cast<std::uintptr_t>(kCategory)) ||
+      defaults.time != reinterpret_cast<const void*>(
+                           static_cast<std::uintptr_t>(kTime)) ||
+      defaults.thread != reinterpret_cast<const void*>(
+                             static_cast<std::uintptr_t>(kThread))) {
+    return false;
+  }
+
+  critical_section_count = 0;
+  if (initialize_critical_section_and_spin_count(nullptr, 4000U) != 1 ||
+      critical_section_count != 1) {
+    return false;
+  }
+
+  auto& dll_main = koeicda_dll_main_crt_startup_dependencies();
+  dll_main.fixed_callback = &fixed_callback;
+  dll_main.initialize_runtime = &initialize_runtime;
+  callback_count = 0;
+  if (run_dll_main_crt_startup(nullptr, 0U, nullptr) != 1 ||
+      callback_count != 1) {
+    return false;
+  }
+  store_value<std::uint32_t>(kSupportBase + 0x8908U, 0U);
+  callback_count = 0;
+  if (run_dll_main_crt_startup(nullptr, 0U, nullptr) != 0 ||
+      callback_count != 0) {
+    return false;
+  }
+  return true;
+}
+
+bool verify_autodll_state() {
+  using namespace caocao::native;
+
+  store_value<std::uint32_t>(kSupportBase + 0xA404U, 1U);
+  store_value<std::uint32_t>(kSupportBase + 0x9068U, 0x55U);
+  reset_autodll_runtime_dependencies();
+  reset_autodll_lock_dependencies();
+  reset_autodll_crt_startup_dependencies();
+
+  if (resolve_autodll_new_handler_mode(
+          autodll_runtime_dependencies().new_handler_mode) != 1U) {
+    return false;
+  }
+  if (resolve_autodll_lock_fls_index(
+          autodll_lock_dependencies().fls_index) != 0x55) {
+    return false;
+  }
+  if (resolve_autodll_lock_fls_index(
+          autodll_crt_startup_dependencies().state.thread_slot) != 0x55) {
+    return false;
+  }
+  return true;
+}
+
+}  // namespace
+
+int main() {
+  static_assert(sizeof(void*) == 4U);
+  void* const support = ::VirtualAlloc(
+      reinterpret_cast<void*>(kSupportBase), kSupportSize,
+      MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+  if (support == nullptr) {
+    std::cerr << "cannot allocate support-image address range\n";
+    return 2;
+  }
+
+  caocao::native::set_native_image_mapped(true);
+  const bool koeicda_ok = verify_koeicda_state();
+  const bool autodll_ok = verify_autodll_state();
+  caocao::native::set_native_image_mapped(false);
+  caocao::native::reset_koeicda_crt_dependencies();
+  caocao::native::reset_koeicda_runtime_dependencies();
+  caocao::native::reset_koeicda_dll_main_crt_startup_dependencies();
+  caocao::native::reset_autodll_runtime_dependencies();
+  caocao::native::reset_autodll_lock_dependencies();
+  caocao::native::reset_autodll_crt_startup_dependencies();
+  ::VirtualFree(support, 0, MEM_RELEASE);
+
+  if (!koeicda_ok || !autodll_ok) {
+    std::cerr << "native state mapping failed: koeicda=" << koeicda_ok
+              << " autodll=" << autodll_ok << '\n';
+    return 1;
+  }
+  std::cout << "Koeicda/AutoDLL native state mapping tests passed\n";
+  return 0;
+}
