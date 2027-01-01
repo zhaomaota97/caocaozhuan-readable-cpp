@@ -82,7 +82,7 @@ ActionWindowProcedureState current_state = {
     reinterpret_cast<void*>(kTerrainCompanion),
     reinterpret_cast<void*>(kUnitCompanion),
     reinterpret_cast<void*>(kMainWindow),
-    fixed_action_panel_object(),
+    nullptr,
 };
 
 ActionWindowProcedureDependencies current_dependencies = {
@@ -136,7 +136,7 @@ void reset_action_window_procedure_state() noexcept {
       reinterpret_cast<void*>(kTerrainCompanion),
       reinterpret_cast<void*>(kUnitCompanion),
       reinterpret_cast<void*>(kMainWindow),
-      fixed_action_panel_object(),
+      nullptr,
   };
 }
 
@@ -210,12 +210,14 @@ std::uint32_t __stdcall dispatch_action_panel_dialog(
     std::uintptr_t lparam) noexcept {
   auto& hooks = current_dependencies;
   auto& state = current_state;
+  void* const action_panel = state.action_panel != nullptr
+      ? state.action_panel : fixed_action_panel_object();
   if (message == 0x110U) {
     return hooks.dispatch_action_panel(
-        state.action_panel, nullptr, window, message, wparam, 0x521U);
+        action_panel, nullptr, window, message, wparam, 0x521U);
   }
   return hooks.dispatch_action_panel(
-      state.action_panel, nullptr, window, message, wparam, lparam);
+      action_panel, nullptr, window, message, wparam, lparam);
 }
 
 }  // namespace caocao::native

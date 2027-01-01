@@ -4482,12 +4482,20 @@ std::uint8_t* differential_global_object_default_camera(
 std::uint8_t* differential_global_object_default_refresh_fixed_object(
     std::size_t& byte_count) noexcept {
   byte_count = global_object_differential_global_object_slot_2.size();
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(0x004B6C78U));
+  }
   return global_object_differential_global_object_slot_2.data();
 }
 
 std::uint8_t* differential_global_object_dispatch_action_command(
     std::size_t& byte_count) noexcept {
   byte_count = global_object_differential_global_object_slot_3.size();
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(0x004B5DF0U));
+  }
   return global_object_differential_global_object_slot_3.data();
 }
 
