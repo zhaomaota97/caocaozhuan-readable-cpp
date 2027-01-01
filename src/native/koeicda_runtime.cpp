@@ -530,6 +530,10 @@ char*& koeicda_environment_strings_value() noexcept {
   return environment_strings_value();
 }
 
+char** koeicda_environment_strings_fallback_storage() noexcept {
+  return &dependencies.process_environment.strings;
+}
+
 void*& koeicda_onexit_allocation_fallback() noexcept {
   return default_onexit_storage.allocation;
 }

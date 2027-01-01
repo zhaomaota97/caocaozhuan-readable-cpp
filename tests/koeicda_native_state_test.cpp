@@ -792,10 +792,20 @@ int main() {
       crt_init.state.major_version != &runtime.heap_state.version ||
       crt_init.state.command_line !=
           caocao::native::koeicda_command_line_fallback_storage() ||
+      crt_init.state.environment_strings !=
+          caocao::native::koeicda_environment_strings_fallback_storage() ||
       crt_init.state.shutdown_started !=
           &caocao::native::koeicda_exit_termination_started_fallback()) {
     ::VirtualFree(support, 0, MEM_RELEASE);
     std::cerr << "Koeicda CRT fallback storage is not shared\n";
+    return 1;
+  }
+  *koeicda_environment_strings_fallback_storage() =
+      reinterpret_cast<char*>(std::uintptr_t{0x13572468U});
+  if (koeicda_environment_strings_value() !=
+      reinterpret_cast<char*>(std::uintptr_t{0x13572468U})) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda environment string storage is not shared\n";
     return 1;
   }
   std::array<KoeicdaExitTerminator, 2> onexit_table{

@@ -36,7 +36,6 @@ constexpr std::uintptr_t kNativeThreadLocalIndexPreferredAddress = 0x10008038U;
 std::uint32_t minor_version = 0U;
 std::uint32_t build_number = 0U;
 std::uint32_t composed_version = 0U;
-char* environment_strings = nullptr;
 std::int32_t startup_reference_count = 0;
 
 template <typename T>
@@ -85,7 +84,8 @@ char*& command_line_value(char** configured) noexcept {
 }
 
 char*& environment_strings_value(char** configured) noexcept {
-  return crt_state_value(configured, &environment_strings,
+  return crt_state_value(configured,
+                         koeicda_environment_strings_fallback_storage(),
                          koeicda_native_address(
                              kNativeEnvironmentStringsPreferredAddress));
 }
@@ -146,12 +146,7 @@ void __cdecl default_release_current_thread_data() noexcept {
 }
 
 int __cdecl default_initialize_environment() noexcept {
-  auto& state_environment = environment_strings_value(&environment_strings);
-  auto& runtime_environment = koeicda_environment_strings_value();
-  runtime_environment = state_environment;
-  const int result = initialize_process_environment();
-  state_environment = runtime_environment;
-  return result;
+  return initialize_process_environment();
 }
 
 KoeicdaCrtInitState make_default_state() noexcept {
@@ -162,7 +157,7 @@ KoeicdaCrtInitState make_default_state() noexcept {
       &build_number,
       &composed_version,
       koeicda_command_line_fallback_storage(),
-      &environment_strings,
+      koeicda_environment_strings_fallback_storage(),
       &startup_reference_count,
       &koeicda_exit_termination_started_fallback(),
       nullptr,
@@ -288,7 +283,7 @@ void reset_koeicda_crt_init_dependencies() noexcept {
     build_number = 0U;
     composed_version = 0U;
     *koeicda_command_line_fallback_storage() = nullptr;
-    environment_strings = nullptr;
+    *koeicda_environment_strings_fallback_storage() = nullptr;
     startup_reference_count = 0;
     koeicda_exit_termination_started_fallback() = 0U;
   }
