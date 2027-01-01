@@ -118,6 +118,10 @@ void reset_koeicda_command_line_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
+char** koeicda_command_line_fallback_storage() noexcept {
+  return &process_command_line_storage;
+}
+
 void __cdecl parse_koeicda_command_line(
     char* command, char** argv, char* output, int* argument_count,
     int* character_count) noexcept {

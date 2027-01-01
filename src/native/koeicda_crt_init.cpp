@@ -33,15 +33,11 @@ constexpr std::uintptr_t kNativeShutdownStartedPreferredAddress = 0x1000895CU;
 constexpr std::uintptr_t kNativeCommandLinePreferredAddress = 0x10009134U;
 constexpr std::uintptr_t kNativeThreadLocalIndexPreferredAddress = 0x10008038U;
 
-std::uint32_t platform_id = 0U;
-std::uint32_t major_version = 0U;
 std::uint32_t minor_version = 0U;
 std::uint32_t build_number = 0U;
 std::uint32_t composed_version = 0U;
-char* command_line = nullptr;
 char* environment_strings = nullptr;
 std::int32_t startup_reference_count = 0;
-std::uint32_t shutdown_started = 0U;
 
 template <typename T>
 T& crt_state_value(
@@ -54,13 +50,13 @@ T& crt_state_value(
 
 std::uint32_t& platform_id_value(std::uint32_t* configured) noexcept {
   return crt_state_value(
-      configured, &platform_id,
+      configured, &koeicda_runtime_dependencies().heap_state.type,
       koeicda_native_address(kNativePlatformIdPreferredAddress));
 }
 
 std::uint32_t& major_version_value(std::uint32_t* configured) noexcept {
   return crt_state_value(
-      configured, &major_version,
+      configured, &koeicda_runtime_dependencies().heap_state.version,
       koeicda_native_address(kNativeMajorVersionPreferredAddress));
 }
 
@@ -84,7 +80,7 @@ std::uint32_t& composed_version_value(std::uint32_t* configured) noexcept {
 
 char*& command_line_value(char** configured) noexcept {
   return crt_state_value(
-      configured, &command_line,
+      configured, koeicda_command_line_fallback_storage(),
       koeicda_native_address(kNativeCommandLinePreferredAddress));
 }
 
@@ -102,7 +98,8 @@ std::int32_t& startup_reference_count_value(
 }
 
 std::uint32_t& shutdown_started_value(std::uint32_t* configured) noexcept {
-  return crt_state_value(configured, &shutdown_started,
+  return crt_state_value(
+      configured, &koeicda_exit_termination_started_fallback(),
                          koeicda_native_address(
                              kNativeShutdownStartedPreferredAddress));
 }
@@ -159,15 +156,15 @@ int __cdecl default_initialize_environment() noexcept {
 
 KoeicdaCrtInitState make_default_state() noexcept {
   return {
-      &platform_id,
-      &major_version,
+      &koeicda_runtime_dependencies().heap_state.type,
+      &koeicda_runtime_dependencies().heap_state.version,
       &minor_version,
       &build_number,
       &composed_version,
-      &command_line,
+      koeicda_command_line_fallback_storage(),
       &environment_strings,
       &startup_reference_count,
-      &shutdown_started,
+      &koeicda_exit_termination_started_fallback(),
       nullptr,
   };
 }
@@ -285,15 +282,15 @@ KoeicdaCrtInitDependencies& koeicda_crt_init_dependencies() noexcept {
 
 void reset_koeicda_crt_init_dependencies() noexcept {
   if (!native_image_is_mapped()) {
-    platform_id = 0U;
-    major_version = 0U;
+    koeicda_runtime_dependencies().heap_state.type = 0U;
+    koeicda_runtime_dependencies().heap_state.version = 0U;
     minor_version = 0U;
     build_number = 0U;
     composed_version = 0U;
-    command_line = nullptr;
+    *koeicda_command_line_fallback_storage() = nullptr;
     environment_strings = nullptr;
     startup_reference_count = 0;
-    shutdown_started = 0U;
+    koeicda_exit_termination_started_fallback() = 0U;
   }
   dependencies = make_default_dependencies();
 }

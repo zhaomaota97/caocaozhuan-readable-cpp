@@ -4,7 +4,9 @@
 #include <caocao/native/autodll_thread_cleanup.hpp>
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_crt_init.hpp>
+#include <caocao/native/koeicda_command_line.hpp>
 #include <caocao/native/koeicda_dll_main_crt_startup.hpp>
+#include <caocao/native/koeicda_exit.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -238,6 +240,9 @@ int main() {
   caocao::native::set_native_image_mapped(false);
   caocao::native::reset_koeicda_crt_dependencies();
   caocao::native::reset_koeicda_runtime_dependencies();
+  caocao::native::reset_koeicda_command_line_dependencies();
+  caocao::native::reset_koeicda_exit_dependencies();
+  caocao::native::reset_koeicda_crt_init_dependencies();
   caocao::native::reset_koeicda_dll_main_crt_startup_dependencies();
   caocao::native::reset_autodll_runtime_dependencies();
   caocao::native::reset_autodll_lock_dependencies();
@@ -257,6 +262,19 @@ int main() {
               .state.thread_slot) != 0x33) {
     ::VirtualFree(support, 0, MEM_RELEASE);
     std::cerr << "AutoDLL FLS fallback read/write mismatch\n";
+    return 1;
+  }
+  const auto& crt_init =
+      caocao::native::koeicda_crt_init_dependencies();
+  auto& runtime = caocao::native::koeicda_runtime_dependencies();
+  if (crt_init.state.platform_id != &runtime.heap_state.type ||
+      crt_init.state.major_version != &runtime.heap_state.version ||
+      crt_init.state.command_line !=
+          caocao::native::koeicda_command_line_fallback_storage() ||
+      crt_init.state.shutdown_started !=
+          &caocao::native::koeicda_exit_termination_started_fallback()) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda CRT fallback storage is not shared\n";
     return 1;
   }
   ::VirtualFree(support, 0, MEM_RELEASE);

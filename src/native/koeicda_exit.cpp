@@ -119,6 +119,10 @@ void reset_koeicda_exit_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
+std::uint32_t& koeicda_exit_termination_started_fallback() noexcept {
+  return termination_started;
+}
+
 void __cdecl perform_runtime_exit(
     std::uint32_t code, int skip_handlers, int retain_lock) noexcept {
   std::fprintf(stderr,

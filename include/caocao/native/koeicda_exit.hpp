@@ -36,6 +36,7 @@ struct KoeicdaExitDependencies {
 
 KoeicdaExitDependencies& koeicda_exit_dependencies() noexcept;
 void reset_koeicda_exit_dependencies() noexcept;
+std::uint32_t& koeicda_exit_termination_started_fallback() noexcept;
 
 // Native entry 0x100014E2. Acquire the file-I/O lock, honor the immediate
 // process-termination mode, run the registered handlers in reverse order when

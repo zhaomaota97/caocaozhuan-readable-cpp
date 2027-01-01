@@ -31,6 +31,7 @@ struct KoeicdaCommandLineDependencies {
 
 KoeicdaCommandLineDependencies& koeicda_command_line_dependencies() noexcept;
 void reset_koeicda_command_line_dependencies() noexcept;
+char** koeicda_command_line_fallback_storage() noexcept;
 
 // Parse the Koeicda command line into optional argv and output buffers. The
 // two counters must be valid. This CRT revision has its own first-argument
