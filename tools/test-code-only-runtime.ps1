@@ -8834,6 +8834,16 @@ try {
                     throw ('enemy round finished without returning player ' +
                         'control to an unspent friendly unit')
                 }
+                $nextPlayerUnit = [int] $returnToPlayerUnits[0]
+                $nextPlayerAction = Start-PlaythroughUnitAction `
+                    -Unit $nextPlayerUnit -X 0 -Y 0 -SkipRoundReadyWait
+                if ($null -eq $nextPlayerAction) {
+                    throw 'next player turn was interrupted before unit input'
+                }
+                if (-not $nextPlayerAction) {
+                    throw ('next player turn did not accept input for ' +
+                        'unit {0}' -f $nextPlayerUnit)
+                }
 
                 $playthroughEvidence = [ordered] @{
                     scenario = 'loaded-save'
@@ -8849,6 +8859,7 @@ try {
                     overlapCount = $enemyGateOverlaps.Count
                     nextPlayerTurnReady = $returnToPlayerReady
                     nextPlayerTurnUnits = @($returnToPlayerUnits)
+                    nextPlayerInputAccepted = [bool] $nextPlayerAction.Started
                     initialPositions = @($enemyGateInitialEntries |
                         Sort-Object Unit)
                     finalPositions = @($enemyGateFinalEntries |
