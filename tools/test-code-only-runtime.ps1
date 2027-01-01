@@ -7646,10 +7646,19 @@ try {
                     'battle-active-candidate unit='
                 $readyActionMenu = $readyWindows -match
                     'id=1287 class=Button .* visible=True'
+                # The active-round entry publishes readiness after its first
+                # cursor update and then remains inside the native input loop.
+                # Initial unit masks are not a readiness predicate: the round
+                # may legitimately resume after an earlier action, and the
+                # original loop still waits for the player to hover, cancel or
+                # open the round action dialog.
+                $readyRoundReady = $readyTrace -match
+                    '(?m)^battle-active-round ready\r?$'
                 # Post-action candidates have already passed the native scan;
                 # an already-open menu is likewise authoritative.
                 $readyForInput = $readyInitialCandidate -or
-                    $readyActiveCandidate -or $readyActionMenu
+                    $readyActiveCandidate -or $readyActionMenu -or
+                    $readyRoundReady
                 if ($readyForInput) {
                     $playthroughReady = $true
                     break
@@ -8777,6 +8786,55 @@ try {
                         $enemyGateRoundsObserved)
                 }
 
+                # Completing the side round is not enough: the original
+                # phase loop must re-enter the active round and hand control
+                # back to at least one unspent friendly unit. This catches a
+                # regression where AI phases run indefinitely and the player
+                # never receives another turn.
+                $returnToPlayerDeadline = (Get-Date).AddSeconds(10)
+                $returnToPlayerReady = $false
+                $returnToPlayerUnits = @()
+                do {
+                    $returnTrace = Get-RuntimeTraceText
+                    $lastSideRoundEnd = $returnTrace.LastIndexOf(
+                        'battle-side-round end ', [StringComparison]::Ordinal)
+                    $lastActiveRoundReady = $returnTrace.LastIndexOf(
+                        'battle-active-round ready', [StringComparison]::Ordinal)
+                    if ($lastSideRoundEnd -ge 0 -and
+                            $lastActiveRoundReady -gt $lastSideRoundEnd) {
+                        $returnRoundAt = $returnTrace.LastIndexOf(
+                            'battle-active-round enter',
+                            [StringComparison]::Ordinal)
+                        if ($returnRoundAt -ge 0) {
+                            $returnRoundWindow =
+                                $returnTrace.Substring($returnRoundAt)
+                            $returnToPlayerUnits = @([regex]::Matches(
+                                $returnRoundWindow,
+                                '(?m)^battle-initial-candidate ' +
+                                'unit=(?<unit>\d+) x=\d+ y=\d+ ' +
+                                'selection_flags=(?<selection>\d+) ' +
+                                'action_flags=(?<action>\d+)\r?$') |
+                                Where-Object {
+                                    ([int] $_.Groups['selection'].Value -band
+                                        0x82) -eq 0 -and
+                                    ([int] $_.Groups['action'].Value -band
+                                        8) -eq 0
+                                } | ForEach-Object {
+                                    [int] $_.Groups['unit'].Value
+                                } | Sort-Object -Unique)
+                            if ($returnToPlayerUnits.Count -gt 0) {
+                                $returnToPlayerReady = $true
+                                break
+                            }
+                        }
+                    }
+                    Start-Sleep -Milliseconds 100
+                } while ((Get-Date) -lt $returnToPlayerDeadline)
+                if (-not $returnToPlayerReady) {
+                    throw ('enemy round finished without returning player ' +
+                        'control to an unspent friendly unit')
+                }
+
                 $playthroughEvidence = [ordered] @{
                     scenario = 'loaded-save'
                     checkpoint = 'enemy-round-no-overlap'
@@ -8789,6 +8847,8 @@ try {
                     enemyMovementObserved = $movedEnemyUnits.Count -gt 0
                     logicalUnitCount = $enemyGateFinalEntries.Count
                     overlapCount = $enemyGateOverlaps.Count
+                    nextPlayerTurnReady = $returnToPlayerReady
+                    nextPlayerTurnUnits = @($returnToPlayerUnits)
                     initialPositions = @($enemyGateInitialEntries |
                         Sort-Object Unit)
                     finalPositions = @($enemyGateFinalEntries |
