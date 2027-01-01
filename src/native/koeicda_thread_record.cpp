@@ -10,7 +10,6 @@ namespace {
 
 constexpr std::uintptr_t kDefaultInitializerPreferredAddress = 0x10008070U;
 constexpr std::uintptr_t kStaticTemporaryReferencePreferredAddress = 0x10008DD0U;
-constexpr std::uintptr_t kStaticLocaleInformationPreferredAddress = 0x100082B8U;
 
 void* default_initializer_address() noexcept {
   return reinterpret_cast<void*>(
@@ -20,11 +19,6 @@ void* default_initializer_address() noexcept {
 void* static_temporary_reference() noexcept {
   return *reinterpret_cast<void**>(
       koeicda_native_address(kStaticTemporaryReferencePreferredAddress));
-}
-
-auto static_locale_address() noexcept {
-  return reinterpret_cast<KoeicdaLocaleInfo*>(
-      koeicda_native_address(kStaticLocaleInformationPreferredAddress));
 }
 
 void release_owned_pointer(void* pointer) noexcept {
@@ -52,8 +46,7 @@ KoeicdaThreadRecordDependencies dependencies = make_default_dependencies();
 
 KoeicdaLocaleInfo* resolved_default_locale(
     const KoeicdaThreadRecordDependencies& hooks) noexcept {
-  if (hooks.default_locale_information == nullptr &&
-      native_image_is_mapped()) {
+  if (hooks.default_locale_information == nullptr) {
     return static_cast<KoeicdaLocaleInfo*>(
         const_cast<void*>(koeicda_locale_defaults().thread));
   }
@@ -81,9 +74,9 @@ void* resolved_static_temporary_reference(
 
 KoeicdaLocaleInfo* resolved_static_locale(
     const KoeicdaThreadRecordDependencies& hooks) noexcept {
-  if (hooks.static_locale_information == nullptr &&
-      native_image_is_mapped()) {
-    return static_locale_address();
+  if (hooks.static_locale_information == nullptr) {
+    return static_cast<KoeicdaLocaleInfo*>(
+        const_cast<void*>(koeicda_locale_defaults().static_thread));
   }
   return hooks.static_locale_information;
 }

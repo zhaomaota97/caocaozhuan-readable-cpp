@@ -232,6 +232,24 @@ std::uint32_t __cdecl default_memory_size(const void* memory) noexcept {
   return koeicda_memory_size(memory);
 }
 
+KoeicdaLocaleTimeData static_locale_time_storage{};
+KoeicdaLocaleInfo static_locale_storage{};
+KoeicdaLocaleInfo* default_thread_locale_pointer = nullptr;
+
+void reset_locale_fallback_storage() noexcept {
+  static_locale_time_storage = {};
+  static_locale_storage = {};
+  static_locale_storage.reference_count = 1U;
+  static_locale_storage.time_reference = &static_locale_time_storage;
+  default_thread_locale_pointer = &static_locale_storage;
+}
+
+struct LocaleFallbackInitializer {
+  LocaleFallbackInitializer() noexcept { reset_locale_fallback_storage(); }
+};
+
+LocaleFallbackInitializer locale_fallback_initializer{};
+
 void* __cdecl default_reallocate(void* memory, std::uint32_t size) noexcept {
   return reallocate_memory(memory, size);
 }
@@ -475,7 +493,15 @@ KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept {
 
 KoeicdaLocaleDefaults koeicda_locale_defaults() noexcept {
   auto defaults = dependencies.locale_defaults;
-  if (!native_image_is_mapped()) return defaults;
+  if (!native_image_is_mapped()) {
+    if (defaults.thread == nullptr) {
+      defaults.thread = default_thread_locale_pointer;
+    }
+    if (defaults.static_thread == nullptr) {
+      defaults.static_thread = &static_locale_storage;
+    }
+    return defaults;
+  }
   const auto address = [](std::uintptr_t preferred) noexcept {
     return reinterpret_cast<const void*>(
         koeicda_native_address(preferred));
@@ -495,6 +521,14 @@ KoeicdaLocaleDefaults koeicda_locale_defaults() noexcept {
     defaults.static_thread = address(0x100082B8U);
   }
   return defaults;
+}
+
+KoeicdaLocaleInfo*& koeicda_default_thread_locale_fallback() noexcept {
+  return default_thread_locale_pointer;
+}
+
+KoeicdaLocaleInfo* koeicda_static_thread_locale_fallback() noexcept {
+  return &static_locale_storage;
 }
 
 std::uint32_t& koeicda_heap_type_value() noexcept {
@@ -553,6 +587,7 @@ std::uint32_t& resolve_koeicda_new_handler_mode(
 
 void reset_koeicda_runtime_dependencies() noexcept {
   default_sbcs_state = {};
+  reset_locale_fallback_storage();
   reset_koeicda_get_string_type_dependencies();
   dependencies = kDefaultDependencies;
 }

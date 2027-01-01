@@ -211,6 +211,8 @@ struct KoeicdaRuntimeDependencies {
 KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept;
 void reset_koeicda_runtime_dependencies() noexcept;
 KoeicdaLocaleDefaults koeicda_locale_defaults() noexcept;
+KoeicdaLocaleInfo*& koeicda_default_thread_locale_fallback() noexcept;
+KoeicdaLocaleInfo* koeicda_static_thread_locale_fallback() noexcept;
 std::uint32_t& koeicda_heap_type_value() noexcept;
 std::uint32_t& koeicda_heap_version_value() noexcept;
 std::uint32_t& koeicda_new_handler_mode_value() noexcept;

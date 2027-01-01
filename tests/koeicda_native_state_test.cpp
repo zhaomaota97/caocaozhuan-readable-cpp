@@ -70,6 +70,7 @@ std::array<std::uint32_t, 2> autodll_banner_messages{};
 std::array<std::uint8_t, 0x220> autodll_code_page_cache{};
 std::array<std::uint8_t, 0x180> autodll_heap_storage{};
 caocao::native::AutoDllThreadRecord autodll_locale_test_record{};
+caocao::native::KoeicdaThreadData koeicda_locale_thread{};
 std::uint32_t autosave_slot_seen = 0U;
 std::uint32_t unhooked_handle_seen = 0U;
 
@@ -217,6 +218,11 @@ void* __stdcall allocate_autodll_heap_block(
 
 void __cdecl count_autodll_allocator_lock(std::uint32_t) noexcept {
   ++autodll_allocator_lock_count;
+}
+
+caocao::native::KoeicdaThreadData* __cdecl
+get_koeicda_locale_thread() noexcept {
+  return &koeicda_locale_thread;
 }
 
 bool verify_koeicda_state() {
@@ -450,6 +456,32 @@ int main() {
   caocao::native::reset_autodll_lock_dependencies();
   caocao::native::reset_autodll_thread_cleanup_dependencies();
   caocao::native::reset_autodll_crt_startup_dependencies();
+  const auto koeicda_defaults_unmapped = koeicda_locale_defaults();
+  auto* const koeicda_static_locale =
+      koeicda_static_thread_locale_fallback();
+  if (koeicda_static_locale == nullptr ||
+      koeicda_defaults_unmapped.thread != koeicda_static_locale ||
+      koeicda_defaults_unmapped.static_thread != koeicda_static_locale ||
+      koeicda_default_thread_locale_fallback() != koeicda_static_locale ||
+      koeicda_static_locale->reference_count != 1U ||
+      koeicda_static_locale->time_reference == nullptr) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda static/default locale fallback is not wired\n";
+    return 1;
+  }
+  koeicda_locale_thread = {};
+  koeicda_crt_dependencies().get_thread_data = &get_koeicda_locale_thread;
+  auto* const koeicda_updated_locale = update_locale_information_locked();
+  if (koeicda_updated_locale != koeicda_static_locale ||
+      koeicda_locale_thread.locale_information != koeicda_static_locale ||
+      koeicda_static_locale->reference_count != 2U ||
+      koeicda_static_locale->time_reference->reference_marker != 1U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda locale update did not install static locale\n";
+    return 1;
+  }
+  reset_koeicda_runtime_dependencies();
+  reset_koeicda_crt_dependencies();
   if (caocao::native::autodll_crt_startup_dependencies().state.thread_slot !=
           caocao::native::autodll_fls_index_fallback_storage() ||
       caocao::native::autodll_thread_cleanup_dependencies().fls_index !=
