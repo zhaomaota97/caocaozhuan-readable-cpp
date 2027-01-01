@@ -32,6 +32,12 @@ constexpr std::uint32_t kSmallBlockLimit = 0x1e0U;
 constexpr std::uint32_t kEmptyPageUnits = 0xf0U;
 constexpr std::uint32_t kEmptyPageBound = 0xf1U;
 constexpr std::uint32_t kReclaimThreshold = 0x20U;
+constexpr std::uintptr_t kNativePrivateHeap = 0x004BD764U;
+constexpr std::uintptr_t kNativeCurrentMetadata = 0x00491588U;
+constexpr std::uintptr_t kNativeReclaimCount = 0x004BD010U;
+constexpr std::uintptr_t kNativeRetryFlag = 0x004BD00CU;
+constexpr std::uintptr_t kNativeHeapVectorBegin = 0x004BD890U;
+constexpr std::uintptr_t kNativeHeapVectorEnd = 0x004BD88CU;
 
 alignas(4) std::array<std::uint8_t, kMetadataSize> static_metadata{};
 HANDLE private_heap = nullptr;
@@ -41,6 +47,38 @@ std::uint32_t reclaim_count = 0;
 std::uint32_t retry_flag = 0;
 std::uint32_t heap_vector_begin = 0;
 std::uint32_t heap_vector_end = 0;
+
+template <typename T>
+T& mapped_value(std::uintptr_t address, T& fallback) noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<T*>(address);
+  }
+  return fallback;
+}
+
+HANDLE& private_heap_storage() noexcept {
+  return mapped_value(kNativePrivateHeap, private_heap);
+}
+
+std::uint32_t& current_metadata_storage() noexcept {
+  return mapped_value(kNativeCurrentMetadata, current_metadata);
+}
+
+std::uint32_t& reclaim_count_storage() noexcept {
+  return mapped_value(kNativeReclaimCount, reclaim_count);
+}
+
+std::uint32_t& retry_flag_storage() noexcept {
+  return mapped_value(kNativeRetryFlag, retry_flag);
+}
+
+std::uint32_t& heap_vector_begin_storage() noexcept {
+  return mapped_value(kNativeHeapVectorBegin, heap_vector_begin);
+}
+
+std::uint32_t& heap_vector_end_storage() noexcept {
+  return mapped_value(kNativeHeapVectorEnd, heap_vector_end);
+}
 
 std::array<std::uint8_t, kMetadataSize>& static_metadata_storage() noexcept {
   if (native_image_is_mapped()) {
@@ -134,8 +172,8 @@ std::uint32_t payload_address(std::uint32_t page,
 void release_heap_region_pointer(void* metadata) noexcept {
   VirtualFree(native_pointer(load_u32(metadata, 0x10)), 0, MEM_RELEASE);
   const auto metadata_model = model_address(metadata);
-  if (current_metadata == metadata_model) {
-    current_metadata = load_u32(metadata, 4);
+  if (current_metadata_storage() == metadata_model) {
+    current_metadata_storage() = load_u32(metadata, 4);
   }
   if (metadata == static_metadata_storage().data()) {
     store_u32(metadata, 0x10, kUninitializedRegion);
@@ -146,7 +184,7 @@ void release_heap_region_pointer(void* metadata) noexcept {
   const auto previous = load_u32(metadata, 4);
   store_u32(model_pointer(previous), 0, next);
   store_u32(model_pointer(next), 4, previous);
-  HeapFree(private_heap, 0, metadata);
+  HeapFree(private_heap_storage(), 0, metadata);
 }
 
 void ensure_static_metadata() noexcept {
@@ -157,9 +195,9 @@ void ensure_static_metadata() noexcept {
     store_u32(storage.data(), 0x08, kStaticMetadataAddress + 0x18);
     store_u32(storage.data(), 0x0c, kStaticMetadataAddress + 0x98);
     store_u32(storage.data(), 0x10, kUninitializedRegion);
-    current_metadata = kStaticMetadataAddress;
-    reclaim_count = 0;
-    retry_flag = 0;
+    current_metadata_storage() = kStaticMetadataAddress;
+    reclaim_count_storage() = 0;
+    retry_flag_storage() = 0;
     return true;
   }();
   (void)initialized;
@@ -167,7 +205,7 @@ void ensure_static_metadata() noexcept {
 
 void release_dynamic_metadata(void* metadata) noexcept {
   if (metadata != static_metadata_storage().data()) {
-    HeapFree(private_heap, 0, metadata);
+    HeapFree(private_heap_storage(), 0, metadata);
   }
 }
 
@@ -197,7 +235,7 @@ std::uint32_t initialize_private_heap() noexcept {
   auto& static_storage = static_metadata_storage();
   void* metadata = static_storage.data();
   if (load_u32(static_storage.data(), 0x10) != kUninitializedRegion) {
-    metadata = HeapAlloc(private_heap, 0, kMetadataSize);
+    metadata = HeapAlloc(private_heap_storage(), 0, kMetadataSize);
     if (metadata == nullptr) return 0;
   }
 
@@ -248,12 +286,12 @@ std::uint32_t initialize_private_heap() noexcept {
 }
 
 std::uint32_t initialize_startup_heap() noexcept {
-  private_heap = HeapCreate(HEAP_NO_SERIALIZE, 0x1000, 0);
-  private_heap_address = native_address(private_heap);
-  if (private_heap == nullptr) return 0;
+  private_heap_storage() = HeapCreate(HEAP_NO_SERIALIZE, 0x1000, 0);
+  private_heap_address = native_address(private_heap_storage());
+  if (private_heap_storage() == nullptr) return 0;
 
   if (initialize_private_heap() == 0) {
-    HeapDestroy(private_heap);
+    HeapDestroy(private_heap_storage());
     return 0;
   }
   return 1;
@@ -409,7 +447,7 @@ std::uint32_t reallocate_page_block(
 
 std::uint32_t allocate_small_block(std::uint32_t units) noexcept {
   ensure_static_metadata();
-  const auto first_metadata = current_metadata;
+  const auto first_metadata = current_metadata_storage();
   auto metadata_model = first_metadata;
 
   do {
@@ -432,7 +470,7 @@ std::uint32_t allocate_small_block(std::uint32_t units) noexcept {
           const auto block = allocate_page_block(
               page, available, units);
           if (block != 0) {
-            current_metadata = metadata_model;
+            current_metadata_storage() = metadata_model;
             *cursor -= units;
             store_u32(metadata, 8, cursor_model);
             return block;
@@ -456,7 +494,7 @@ std::uint32_t allocate_small_block(std::uint32_t units) noexcept {
           const auto block = allocate_page_block(
               page, available, units);
           if (block != 0) {
-            current_metadata = metadata_model;
+            current_metadata_storage() = metadata_model;
             *cursor -= units;
             store_u32(metadata, 8, cursor_model);
             return block;
@@ -488,7 +526,7 @@ std::uint32_t allocate_small_block(std::uint32_t units) noexcept {
       auto* const bitmap = static_cast<std::uint8_t*>(
           native_pointer(region + 8U));
       *bitmap = static_cast<std::uint8_t>(units);
-      current_metadata = metadata_model;
+      current_metadata_storage() = metadata_model;
       store_u32(native_pointer(region), 0, region + units + 8U);
       store_u32(native_pointer(region), 4, kEmptyPageUnits - units);
       store_u32(model_pointer(metadata_model), 0x18,
@@ -536,7 +574,7 @@ std::uint32_t allocate_small_block(std::uint32_t units) noexcept {
          load_u32(model_pointer(descriptor_model), 0) != 0xffffffffU) {
     descriptor_model += 8U;
   }
-  current_metadata = metadata_model_address;
+  current_metadata_storage() = metadata_model_address;
   store_u32(metadata, 0x0c,
             descriptor_model < table_end ? descriptor_model : 0);
 
@@ -557,7 +595,7 @@ std::uint32_t allocate_heap_block_startup_heap_slot_2(std::uint32_t size) noexce
     const auto block = allocate_small_block(aligned >> 4U);
     if (block != 0) return block;
   }
-  return native_address(HeapAlloc(private_heap, 0, aligned));
+  return native_address(HeapAlloc(private_heap_storage(), 0, aligned));
 }
 
 std::uint32_t allocate_zeroed_block(
@@ -576,10 +614,10 @@ std::uint32_t allocate_zeroed_block(
       }
       if (block == 0) {
         block = native_address(
-            HeapAlloc(private_heap, HEAP_ZERO_MEMORY, bytes));
+            HeapAlloc(private_heap_storage(), HEAP_ZERO_MEMORY, bytes));
       }
     }
-    if (block != 0 || retry_flag == 0) return block;
+    if (block != 0 || retry_flag_storage() == 0) return block;
     if (retry_heap_allocation(bytes) == 0) return 0;
   }
 }
@@ -605,7 +643,7 @@ std::uint32_t reallocate_heap_block(
           locate_block_header(block, &metadata, &page);
       if (header == 0) {
         result = native_address(HeapReAlloc(
-            private_heap, 0, native_pointer(block), size));
+            private_heap_storage(), 0, native_pointer(block), size));
       } else {
         auto* const header_bytes =
             static_cast<std::uint8_t*>(native_pointer(header));
@@ -626,7 +664,7 @@ std::uint32_t reallocate_heap_block(
                         copied);
             release_page_block(metadata, page, header);
           } else {
-            result = native_address(HeapAlloc(private_heap, 0, size));
+            result = native_address(HeapAlloc(private_heap_storage(), 0, size));
             if (result != 0) {
               const auto copied = size < copy_size ? size : copy_size;
               std::memcpy(native_pointer(result), native_pointer(block),
@@ -639,7 +677,7 @@ std::uint32_t reallocate_heap_block(
     }
 
     if (result != 0) return result;
-    if (retry_flag == 0 ||
+    if (retry_flag_storage() == 0 ||
         retry_heap_allocation(size) == 0) {
       return 0;
     }
@@ -656,7 +694,7 @@ std::uint32_t heap_block_size(std::uint32_t block) noexcept {
            << 4U;
   }
   return static_cast<std::uint32_t>(HeapSize(
-      private_heap, 0, native_pointer(block)));
+      private_heap_storage(), 0, native_pointer(block)));
 }
 
 std::uint32_t allocate_heap_block_startup_heap_slot_1(
@@ -674,7 +712,8 @@ std::uint32_t allocate_heap_block_startup_heap_slot_1(
 }
 
 std::uint32_t allocate_heap_block_main(std::uint32_t size) noexcept {
-  return allocate_heap_block_startup_heap_slot_1(size, retry_flag);
+  return allocate_heap_block_startup_heap_slot_1(
+      size, retry_flag_storage());
 }
 
 std::uint32_t allocate_heap_block_default_allocate(std::uint32_t size) noexcept {
@@ -687,31 +726,33 @@ void free_heap_block_default_free_heap_block(std::uint32_t block) noexcept {
 
 std::uint32_t initialize_heap_vector() noexcept {
   const auto block = allocate_heap_block_main(0x80U);
-  heap_vector_begin = block;
+  heap_vector_begin_storage() = block;
   if (block == 0) std::abort();
   store_u32(native_pointer(block), 0, 0);
-  heap_vector_end = block;
+  heap_vector_end_storage() = block;
   return block;
 }
 
 std::uint32_t append_heap_vector(std::uint32_t value) noexcept {
-  auto capacity = heap_block_size(heap_vector_begin);
-  auto required = heap_vector_end + sizeof(value) - heap_vector_begin;
+  auto capacity = heap_block_size(heap_vector_begin_storage());
+  auto required = heap_vector_end_storage() + sizeof(value) -
+                  heap_vector_begin_storage();
   if (capacity < required) {
-    capacity = heap_block_size(heap_vector_begin);
+    capacity = heap_block_size(heap_vector_begin_storage());
     const auto block =
-        reallocate_heap_block(heap_vector_begin, capacity + 0x10U);
+        reallocate_heap_block(heap_vector_begin_storage(), capacity + 0x10U);
     if (block == 0) return 0;
-    const auto byte_delta = heap_vector_end - heap_vector_begin;
+    const auto byte_delta =
+        heap_vector_end_storage() - heap_vector_begin_storage();
     const auto element_offset =
         std::bit_cast<std::int32_t>(byte_delta) >> 2;
-    heap_vector_begin = block;
-    heap_vector_end =
+    heap_vector_begin_storage() = block;
+    heap_vector_end_storage() =
         block + static_cast<std::uint32_t>(element_offset * sizeof(value));
   }
 
-  store_u32(native_pointer(heap_vector_end), 0, value);
-  heap_vector_end += sizeof(value);
+  store_u32(native_pointer(heap_vector_end_storage()), 0, value);
+  heap_vector_end_storage() += sizeof(value);
   return value;
 }
 
@@ -756,8 +797,8 @@ void release_page_block(
   *header = 0;
   store_u32(descriptor, 4, kEmptyPageBound);
   if (load_u32(descriptor, 0) == kEmptyPageUnits) {
-    ++reclaim_count;
-    if (reclaim_count == kReclaimThreshold) {
+    ++reclaim_count_storage();
+    if (reclaim_count_storage() == kReclaimThreshold) {
       reclaim_committed_pages(0x10U);
     }
   }
@@ -771,7 +812,7 @@ void free_heap_block_main(std::uint32_t block) noexcept {
   if (header != 0) {
     release_page_block(metadata, page, header);
   } else {
-    HeapFree(private_heap, 0, native_pointer(block));
+    HeapFree(private_heap_storage(), 0, native_pointer(block));
   }
 }
 
@@ -791,7 +832,7 @@ void reclaim_committed_pages(std::uint32_t limit) noexcept {
             VirtualFree(native_pointer(load_u32(metadata, 0x10) + page_offset),
                         0x1000U, MEM_DECOMMIT) != 0) {
           store_u32(descriptor, 0, 0xffffffffU);
-          --reclaim_count;
+          --reclaim_count_storage();
           const auto candidate = load_u32(metadata, 0x0c);
           if (candidate == 0 || descriptor_model < candidate) {
             store_u32(metadata, 0x0c, descriptor_model);
@@ -865,30 +906,30 @@ std::uint32_t startup_heap_handle() noexcept {
 }
 
 std::uint32_t startup_heap_current_metadata() noexcept {
-  return current_metadata;
+  return current_metadata_storage();
 }
 
 std::uint32_t startup_heap_reclaim_count() noexcept {
-  return reclaim_count;
+  return reclaim_count_storage();
 }
 
 void set_startup_heap_retry_flag(std::uint32_t value) noexcept {
-  retry_flag = value;
+  retry_flag_storage() = value;
 }
 
 std::uint32_t swap_startup_heap_retry_flag(
     std::uint32_t value) noexcept {
-  const auto previous = retry_flag;
-  retry_flag = value;
+  const auto previous = retry_flag_storage();
+  retry_flag_storage() = value;
   return previous;
 }
 
 std::uint32_t startup_heap_vector_begin() noexcept {
-  return heap_vector_begin;
+  return heap_vector_begin_storage();
 }
 
 std::uint32_t startup_heap_vector_end() noexcept {
-  return heap_vector_end;
+  return heap_vector_end_storage();
 }
 
 }  // namespace caocao::native
