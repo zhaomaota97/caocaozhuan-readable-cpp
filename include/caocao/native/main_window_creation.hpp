@@ -109,6 +109,10 @@ MainWindowCreationDependencies& main_window_creation_dependencies() noexcept;
 void reset_main_window_creation_dependencies() noexcept;
 ApplicationWindowState& application_window_state() noexcept;
 void reset_application_window_state() noexcept;
+void*& application_window_instance() noexcept;
+void*& application_main_window() noexcept;
+std::int32_t application_maximum_width() noexcept;
+std::int32_t application_maximum_height() noexcept;
 
 // Resolve and activate an existing fixed-class window, or create the original
 // 640x480-capable game window. The function reads two stdcall arguments and

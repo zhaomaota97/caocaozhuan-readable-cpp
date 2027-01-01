@@ -151,18 +151,20 @@ std::uint32_t __cdecl initialize_window_resources(void* instance) noexcept {
     if (register_class(instance) == 0U) return 0U;
   }
 
-  auto& application = application_window_state();
+  auto* const main_window = application_main_window();
+  const auto maximum_width = application_maximum_width();
+  const auto maximum_height = application_maximum_height();
   for (std::size_t index = 0; index < kRegisteredWindowCount; ++index) {
     WindowResourcePoint point{kWindowLayouts[index].x, kWindowLayouts[index].y};
-    (void)hooks.client_to_screen(application.main_window, &point);
+    (void)hooks.client_to_screen(main_window, &point);
 
     const bool is_small_map = index == 2U;
     void* const window = hooks.create_window(
         0U, kWindowClasses[index], is_small_map ? kSmallMapTitle : nullptr,
         is_small_map ? kSmallMapStyle : kChildWindowStyle,
-        wrapping_negate(application.maximum_width),
-        wrapping_add(point.y, application.maximum_height), kUseDefault,
-        kUseDefault, application.main_window, nullptr, instance, nullptr);
+        wrapping_negate(maximum_width),
+        wrapping_add(point.y, maximum_height), kUseDefault,
+        kUseDefault, main_window, nullptr, instance, nullptr);
     window_resource_setup_state().windows[index] = window;
     if (window == nullptr) {
       hooks.select_surface(0);

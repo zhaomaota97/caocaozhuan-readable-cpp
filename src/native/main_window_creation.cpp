@@ -3,6 +3,7 @@
 #include <caocao/native/cursor_resource_loading.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_window_procedure.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/window_initialization.hpp>
 #include <caocao/native/window_module_state.hpp>
@@ -28,6 +29,10 @@ constexpr std::uintptr_t kCursorHolder = 0x00497FB0U;
 constexpr std::uintptr_t kAlreadyRunningMessage = 0x0048E958U;
 constexpr std::uintptr_t kColorDepthMessage = 0x0048E964U;
 constexpr std::uintptr_t kScreenSizeMessage = 0x0048E988U;
+constexpr std::uintptr_t kNativeApplicationInstance = 0x004B6A60U;
+constexpr std::uintptr_t kNativeMainWindow = 0x004B6A68U;
+constexpr std::uintptr_t kNativeMaximumWidth = 0x0048E858U;
+constexpr std::uintptr_t kNativeMaximumHeight = 0x0048E85CU;
 constexpr std::int32_t kMinimumClientWidth = 0x280;
 constexpr std::int32_t kMinimumClientHeight = 0x188;
 constexpr std::int32_t kMinimumRequestedHeight = 0x1E0;
@@ -180,7 +185,37 @@ ApplicationWindowState& application_window_state() noexcept {
 }
 
 void reset_application_window_state() noexcept {
-  state = {nullptr, nullptr, 640, 480};
+  if (!native_image_is_mapped()) {
+    state = {nullptr, nullptr, 640, 480};
+  }
+}
+
+void*& application_window_instance() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeApplicationInstance);
+  }
+  return state.application_instance;
+}
+
+void*& application_main_window() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeMainWindow);
+  }
+  return state.main_window;
+}
+
+std::int32_t application_maximum_width() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::int32_t*>(kNativeMaximumWidth);
+  }
+  return state.maximum_width;
+}
+
+std::int32_t application_maximum_height() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::int32_t*>(kNativeMaximumHeight);
+  }
+  return state.maximum_height;
 }
 
 std::uint32_t __stdcall create_main_window(
@@ -194,7 +229,7 @@ std::uint32_t __stdcall create_main_window(
     return 0;
   }
 
-  state.application_instance = instance;
+  application_window_instance() = instance;
   set_program_instance_handle(
       reinterpret_cast<std::uintptr_t>(instance));
   void* const context = hooks.get_device_context(nullptr);
@@ -241,12 +276,12 @@ std::uint32_t __stdcall create_main_window(
   }
   hooks.constrain_layout(requested_width, requested_height);
 
-  state.main_window = hooks.create_window(
+  application_main_window() = hooks.create_window(
       0U, class_name, class_name, kWindowStyle, kUseDefault, kUseDefault,
       kUseDefault, kUseDefault, nullptr, nullptr, instance, nullptr);
   set_game_window_handle(
-      reinterpret_cast<std::uintptr_t>(state.main_window));
-  if (state.main_window == nullptr) return 0;
+      reinterpret_cast<std::uintptr_t>(application_main_window()));
+  if (application_main_window() == nullptr) return 0;
 
   ApplicationWindowRectangle work_area{};
   (void)hooks.system_parameters(0x30U, 0U, &work_area, 0U);
@@ -258,26 +293,30 @@ std::uint32_t __stdcall create_main_window(
   }
 
   (void)hooks.register_surface(
-      state.main_window, work_width, work_height, 1U);
+      application_main_window(), work_width, work_height, 1U);
   hooks.set_layout_origin(
       work_area.right - work_area.left,
       work_area.bottom - work_area.top);
   hooks.select_surface(0);
 
-  const auto bounded_height = state.maximum_height < requested_height
-      ? state.maximum_height : requested_height;
+  const auto maximum_height = application_maximum_height();
+  const auto bounded_height = maximum_height < requested_height
+      ? maximum_height : requested_height;
   hooks.resize_window(
-      state.maximum_width, bounded_height - 0x28, 0U);
+      application_maximum_width(), bounded_height - 0x28, 0U);
 
   if (hooks.load_cursors(
           reinterpret_cast<void*>(kCursorHolder), nullptr) == 0U) {
     return 0;
   }
-  const auto resource_result = hooks.setup_resources(state.application_instance);
+  const auto resource_result =
+      hooks.setup_resources(application_window_instance());
   if (resource_result == 0U) return 0;
-  const auto session_result = hooks.initialize_session(state.main_window);
+  const auto session_result =
+      hooks.initialize_session(application_main_window());
   if (session_result != 0) return 0;
-  (void)hooks.set_timer(state.main_window, 999U, 500U, nullptr);
+  (void)hooks.set_timer(
+      application_main_window(), 999U, 500U, nullptr);
   return 1U;
 }
 
