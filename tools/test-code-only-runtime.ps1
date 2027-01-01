@@ -1590,6 +1590,20 @@ try {
             $candidateAt = $trace.LastIndexOf(
                 'battle-active-candidate-count value=',
                 [StringComparison]::Ordinal)
+            $candidateCount = -1
+            if ($candidateAt -ge 0) {
+                $candidateLineEnd = $trace.IndexOf(
+                    [char] 10, $candidateAt, [StringComparison]::Ordinal)
+                $candidateLine = if ($candidateLineEnd -gt $candidateAt) {
+                    $trace.Substring(
+                        $candidateAt, $candidateLineEnd - $candidateAt)
+                } else {
+                    $trace.Substring($candidateAt)
+                }
+                if ($candidateLine -match 'value=(?<count>\d+)') {
+                    $candidateCount = [int] $Matches['count']
+                }
+            }
             $actionBeginAt = $trace.LastIndexOf(
                 'battle-unit-action begin unit=',
                 [StringComparison]::Ordinal)
@@ -1608,7 +1622,11 @@ try {
             $hoverSelectionAt = $trace.LastIndexOf(
                 'battle-hover-selected unit=', [StringComparison]::Ordinal)
             if ($readyAt -gt $blockerAt -or
-                    $hoverSelectionAt -gt $blockerAt) {
+                    $hoverSelectionAt -gt $blockerAt -or
+                    ($candidateCount -gt 0 -and
+                        $candidateAt -gt [Math]::Max(
+                            $enterAt,
+                            [Math]::Max($actionBeginAt, $actionEndAt)))) {
                 return $true
             }
             Start-Sleep -Milliseconds 25
@@ -2963,7 +2981,35 @@ try {
                 $beginsAfter = Get-CumulativeTraceMatchCount `
                     -TraceText $postClickTrace -Pattern $beginPattern
                 if ($beginsAfter -gt $beginsBefore) {
-                    return $true
+                    # Opening an action can recenter the native map before the
+                    # first target-selection mouse move. The range header is
+                    # the selector's authoritative source cell, while the
+                    # transform probe binds that cell to the new viewport.
+                    Start-Sleep -Milliseconds 100
+                    $actionTransform = Sync-PlaythroughTargetMapTransform
+                    $actionRange = Get-PlaythroughNativeRangeMap -Unit $Unit
+                    if ([int] $actionRange.Unit -ne $Unit) {
+                        throw ('native range started for unit={0} while ' +
+                            'activating unit={1}' -f $actionRange.Unit, $Unit)
+                    }
+                    $actionPoint = Convert-MapCellToClientPoint `
+                        -X ([int] $actionRange.StartX) `
+                        -Y ([int] $actionRange.StartY) `
+                        -Transform $actionTransform
+                    Write-Output (('playthrough action anchor: unit={0} ' +
+                        'cell={1},{2} point={3},{4}') -f
+                        $Unit, $actionRange.StartX, $actionRange.StartY,
+                        $actionPoint.X, $actionPoint.Y)
+                    return [pscustomobject] @{
+                        Started = $true
+                        Unit = $Unit
+                        StartX = [int] $actionRange.StartX
+                        StartY = [int] $actionRange.StartY
+                        X = [int] $actionPoint.X
+                        Y = [int] $actionPoint.Y
+                        Transform = $actionTransform
+                        NativeRange = $actionRange
+                    }
                 }
                 if ((Get-GameWindows) -match
                         'id=1287 class=Button .* visible=True') {
@@ -3617,6 +3663,8 @@ try {
                         $currentDestination = [pscustomobject] @{
                             X = [int] $currentPoint.X
                             Y = [int] $currentPoint.Y
+                            CellX = [int] $cell.X
+                            CellY = [int] $cell.Y
                             Priority = 0
                             PathDistance = 0
                             RouteDistance = $routeDistance
@@ -3658,6 +3706,8 @@ try {
                 $destinations += [pscustomobject] @{
                     X = [int] $x
                     Y = [int] $y
+                    CellX = [int] $cell.X
+                    CellY = [int] $cell.Y
                     Priority = [int] $cell.Cost
                     PathDistance = $pathDistance
                     RouteDistance = $routeDistance
@@ -3668,16 +3718,54 @@ try {
                 }
             }
             if ($destinations.Count -gt 0) {
-                $targetIsAdjacent =
-                    [Math]::Abs($NativeRange.StartX - $TargetCellX) +
-                        [Math]::Abs($NativeRange.StartY - $TargetCellY) -eq 1
                 if ($null -eq $currentDestination) { return @() }
-                if ($targetIsAdjacent) {
-                    $destinations += $currentDestination
+                # Keep waiting on the current cell in the same candidate set.
+                # Excluding it whenever any neighbour was available forced the
+                # driver to spend a whole turn moving away from the best route
+                # and then move back on the next round. That produced the
+                # observed 14,7 <-> 16,7 oscillation. A strictly better route
+                # still sorts first. When a real move has the same terrain
+                # route cost, explore it instead of stalling on the current
+                # cell; otherwise a flat corridor never becomes a usable
+                # multi-turn route. The previous map cell is penalized so the
+                # driver cannot immediately undo that exploration.
+                $destinations += $currentDestination
+                $previousMapCellKey = if (
+                        $script:playthroughLastMapCellByUnit.ContainsKey(
+                            [int] $NativeRange.Unit)) {
+                    [string] $script:playthroughLastMapCellByUnit[
+                        [int] $NativeRange.Unit]
+                } else {
+                    ''
+                }
+                $hasEqualRouteMove = @($destinations | Where-Object {
+                    -not $_.IsCurrentCell -and
+                        $_.RouteDistance -eq $currentRouteDistance
+                }).Count -gt 0
+                foreach ($candidateDestination in $destinations) {
+                    $candidateMapCellKey = '{0},{1}' -f
+                        $candidateDestination.CellX,
+                        $candidateDestination.CellY
+                    Add-Member -InputObject $candidateDestination `
+                        -NotePropertyName BacktrackPenalty `
+                        -NotePropertyValue $(if (
+                            -not [string]::IsNullOrEmpty(
+                                $previousMapCellKey) -and
+                            $candidateMapCellKey -eq $previousMapCellKey) {
+                            1
+                        } else {
+                            0
+                        })
+                    Add-Member -InputObject $candidateDestination `
+                        -NotePropertyName StallPenalty `
+                        -NotePropertyValue $(if (
+                            $candidateDestination.IsCurrentCell -and
+                            $hasEqualRouteMove) { 1 } else { 0 })
                 }
                 return @($destinations |
                     Sort-Object X, Y -Unique |
-                    Sort-Object RouteDistance, PathDistance, Score, Priority, X, Y |
+                    Sort-Object RouteDistance, BacktrackPenalty,
+                        StallPenalty, PathDistance, Score, Priority, X, Y |
                     Select-Object -First 96)
             }
             if ($null -ne $currentDestination -and
@@ -7367,6 +7455,7 @@ try {
             $script:playthroughRejectedDestinations = @{}
             $script:playthroughRejectedDestinationRound = -1
             $script:playthroughRejectedDestinationUnit = -1
+            $script:playthroughLastMapCellByUnit = @{}
             $script:playthroughUnavailableSelfCells = @{}
             $script:playthroughWalkableCells = @{}
             $script:playthroughWalkableTraceLength = 0
@@ -7634,6 +7723,16 @@ try {
                 if (-not $fastStarted) {
                     throw 'loaded attack unit did not enter native target selection'
                 }
+                $fastDeltaX = [int] $fastStarted.X -
+                    [int] $fastAttackPair.UnitX
+                $fastDeltaY = [int] $fastStarted.Y -
+                    [int] $fastAttackPair.UnitY
+                $fastAttackPair.UnitX = [int] $fastStarted.X
+                $fastAttackPair.UnitY = [int] $fastStarted.Y
+                $fastAttackPair.TargetX = [int] $fastAttackPair.TargetX +
+                    $fastDeltaX
+                $fastAttackPair.TargetY = [int] $fastAttackPair.TargetY +
+                    $fastDeltaY
                 $fastWindows = Get-GameWindows
                 $fastClient = Get-VisibleNativeGameClientSize `
                     -Windows $fastWindows
@@ -7827,6 +7926,10 @@ try {
                 }
                 if (-not $unitActionStarted) {
                     throw 'loaded battle unit did not enter native target selection'
+                }
+                $actionPosition = [pscustomobject] @{
+                    X = [int] $unitActionStarted.X
+                    Y = [int] $unitActionStarted.Y
                 }
                 # This mirrors the original ordering: the first click selects
                 # the unit and exposes its range; a destination click animates
@@ -8296,7 +8399,7 @@ try {
                             'selection while closing the friendly round' -f
                             $enemyGateUnit)
                     }
-                    $enemyGateTargetTransform = Get-LatestMapCursorTransform
+                    $enemyGateTargetTransform = $enemyGateStartedUnit.Transform
                     if ($null -eq $enemyGateTargetTransform) {
                         throw 'loaded battle target coordinate transform is unavailable'
                     }
@@ -9406,6 +9509,16 @@ try {
                             $targetUnit = [int] $_
                             if (-not $menuLiveUnitsBySlot.ContainsKey(
                                     $targetUnit)) {
+                                return $false
+                            }
+                            # Status one marks staged records that are present
+                            # in the live table but are not yet legal combat
+                            # targets. Selecting one makes the native selector
+                            # reject the cell and leaves the positional driver
+                            # in an unrelated attack submenu. Gate defenders
+                            # and ordinary active enemies use status two.
+                            if ($latestStatuses.ContainsKey($targetUnit) -and
+                                    $latestStatuses[$targetUnit].Status -eq 1) {
                                 return $false
                             }
                             $targetPosition =
@@ -10542,6 +10655,25 @@ try {
                 # resolves movement-range occupants to the unit being moved.
                 $unit = [int] $candidateUnits[0]
                 $unitPosition = $positions[$unit]
+                # The rendered sprite table is intentionally a paint-order
+                # snapshot and can still contain the previous enemy-phase cell
+                # when a new friendly round is published. Convert the live
+                # 0x24-byte unit record through the current map transform
+                # before computing adjacency or a self-cell confirmation;
+                # otherwise a stale screen point can turn the current-cell
+                # click into an out-of-range destination while the native
+                # target selector remains open.
+                $movementLiveUnit = @(Get-LiveBattleUnitRoster |
+                    Where-Object { [int] $_.Unit -eq $unit }) |
+                    Select-Object -First 1
+                $movementTransform = Get-LatestMapCursorTransform
+                if ($null -ne $movementLiveUnit -and
+                        $null -ne $movementTransform) {
+                    $unitPosition = Convert-MapCellToClientPoint `
+                        -X ([int] $movementLiveUnit.X) `
+                        -Y ([int] $movementLiveUnit.Y) `
+                        -Transform $movementTransform
+                }
                 Write-Output (('playthrough movement candidate: unit={0} ' +
                     'x={1} y={2}') -f $unit, $unitPosition.X,
                     $unitPosition.Y)
@@ -10605,6 +10737,10 @@ try {
                         continue
                     }
                     if ($currentActivated) {
+                        $unitPosition = [pscustomobject] @{
+                            X = [int] $currentActivated.X
+                            Y = [int] $currentActivated.Y
+                        }
                         $currentDestination = Invoke-PlaythroughDestination `
                             -X $unitPosition.X `
                             -Y $unitPosition.Y `
@@ -10633,6 +10769,28 @@ try {
                         # adjacent. Remember that result and move on to the real
                         # reachable-cell scan instead of reopening the same
                         # cancelled action menu forever.
+                        $selfEndBefore =
+                            Get-CumulativeTraceMatchCount `
+                                -TraceText (Get-RuntimeTraceText) `
+                                -Pattern ('battle-unit-action end unit={0}\b' -f
+                                    $unit)
+                        $selfEndDeadline = (Get-Date).AddSeconds(2)
+                        do {
+                            Start-Sleep -Milliseconds 50
+                            $selfEndAfter =
+                                Get-CumulativeTraceMatchCount `
+                                    -TraceText (Get-RuntimeTraceText) `
+                                    -Pattern ('battle-unit-action end unit={0}\b' -f
+                                        $unit)
+                            if ($selfEndAfter -gt $selfEndBefore) { break }
+                        } while ((Get-Date) -lt $selfEndDeadline)
+                        if ($selfEndAfter -le $selfEndBefore) {
+                            # A rejected current-cell probe may leave the native
+                            # selector active. Return to the map before the next
+                            # round-ready wait, otherwise that waiter can never
+                            # observe a new round and reports a false failure.
+                            [void] (Invoke-PlaythroughRightClickCancel)
+                        }
                         $script:playthroughRejectedDestinations[
                             $currentCellKey] = $true
                         $script:playthroughUnavailableSelfCells[
@@ -10676,6 +10834,12 @@ try {
                     Start-Sleep -Milliseconds 250
                     continue
                 }
+                if ($unitActionStarted) {
+                    $unitPosition = [pscustomobject] @{
+                        X = [int] $unitActionStarted.X
+                        Y = [int] $unitActionStarted.Y
+                    }
+                }
                 if (-not $unitActionStarted) {
                     if ((Get-GameWindows) -match
                             'id=1287 class=Button .* visible=True' -and
@@ -10694,8 +10858,12 @@ try {
                 # Rebind every live unit to the transform that owns the range
                 # overlay before translating range cells into client points;
                 # the rendered positions from the preceding round are stale.
-                $actionTransform = Sync-PlaythroughTargetMapTransform
-                $nativeRange = Get-PlaythroughNativeRangeMap -Unit $unit
+                # Start-PlaythroughUnitAction already probed the recentered
+                # viewport and captured the exact range owned by this action.
+                # Probing the same center again is a no-op in the native
+                # message loop and must not be mistaken for a stale transform.
+                $actionTransform = $unitActionStarted.Transform
+                $nativeRange = $unitActionStarted.NativeRange
                 $actionLiveUnits = @(Get-LiveBattleUnitRoster)
                 $assignedSnapshots = Get-LatestAssignedBattleUnitSnapshots
                 $actionOccupiedCells = Get-LiveBattleOccupiedCells
@@ -10855,7 +11023,16 @@ try {
                 # probes the wrong end of that corridor. The native selector
                 # remains authoritative and may still reject a stale cell.
                 $destinations = @($destinations | Sort-Object `
-                    RouteDistance, PathDistance, Score,
+                    RouteDistance,
+                    { if ($null -ne $_.PSObject.Properties[
+                            'BacktrackPenalty']) {
+                        $_.BacktrackPenalty
+                    } else { 0 } },
+                    { if ($null -ne $_.PSObject.Properties[
+                            'StallPenalty']) {
+                        $_.StallPenalty
+                    } else { 0 } },
+                    PathDistance, Score,
                     { [Math]::Abs($_.X - $unitPosition.X) +
                         [Math]::Abs($_.Y - $unitPosition.Y) }, X, Y)
                 Write-Output (('playthrough move plan: unit={0} start={1},{2} ' +
@@ -10912,6 +11089,14 @@ try {
                     if ($destinationResult) {
                         $moved = $true
                         $playthroughUnitMoved = $true
+                        if ($null -ne $destination.PSObject.Properties[
+                                'CellX'] -and
+                                $null -ne $destination.PSObject.Properties[
+                                    'CellY']) {
+                            $script:playthroughLastMapCellByUnit[
+                                [int] $unit] = '{0},{1}' -f
+                                    $destination.CellX, $destination.CellY
+                        }
                         $script:playthroughRejectedDestinations.Clear()
                         break
                     }
@@ -10997,6 +11182,10 @@ try {
                         throw ('unit={0} could not re-enter native target ' +
                             'selection at its current cell' -f $unit)
                     }
+                    $unitPosition = [pscustomobject] @{
+                        X = [int] $reactivated.X
+                        Y = [int] $reactivated.Y
+                    }
                     $currentDestinationResult = Invoke-PlaythroughDestination `
                             -X $unitPosition.X `
                             -Y $unitPosition.Y `
@@ -11010,6 +11199,11 @@ try {
                     if (-not $currentDestinationResult) {
                         throw ('playthrough could not find a native-reachable ' +
                             'move destination or confirm the current cell')
+                    }
+                    if ($null -ne $nativeRange) {
+                        $script:playthroughLastMapCellByUnit[[int] $unit] =
+                            '{0},{1}' -f $nativeRange.StartX,
+                                $nativeRange.StartY
                     }
                     $playthroughUnitMoved = $true
                     ++$playthroughActions
