@@ -1,6 +1,7 @@
 #include <caocao/native/dialog_control_actions.hpp>
 
 #include <caocao/native/direct_sound.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/timing_wait.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
@@ -21,8 +22,16 @@ constexpr std::size_t kWindowOffset = 0x04U;
 constexpr std::size_t kDialogModeOffset = 0x3cU;
 constexpr std::uint32_t kWmCommand = 0x111U;
 constexpr std::uint32_t kPrimaryControl = 1U;
+constexpr std::uintptr_t kNativeDirectSoundState = 0x004B69B0U;
 
 DirectSoundState dialog_sound_state{};
+
+DirectSoundState* dialog_sound_state_pointer() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<DirectSoundState*>(kNativeDirectSoundState);
+  }
+  return &dialog_sound_state;
+}
 
 void __cdecl set_two_tick_deadline(std::uint32_t amount) noexcept {
   set_timing_deadline_default_set_deadline(
@@ -35,7 +44,7 @@ void __cdecl wait_for_two_tick_deadline() noexcept {
 
 void __cdecl play_dialog_sound(
     std::int32_t sound, std::int32_t restart) noexcept {
-  play_sound_reset(&dialog_sound_state, sound, restart);
+  play_sound_reset(dialog_sound_state_pointer(), sound, restart);
 }
 
 int __stdcall end_dialog(void* window, std::int32_t result) noexcept {
