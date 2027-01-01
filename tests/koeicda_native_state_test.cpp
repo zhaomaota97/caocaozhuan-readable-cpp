@@ -499,6 +499,12 @@ int main() {
     std::cerr << "Koeicda locale update did not install static locale\n";
     return 1;
   }
+  if (koeicda_static_locale->classification_table == nullptr ||
+      koeicda_atol(" +123") != 123) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda static locale classification table is missing\n";
+    return 1;
+  }
   reset_koeicda_runtime_dependencies();
   reset_koeicda_crt_dependencies();
   auto& koeicda_locale_runtime = koeicda_runtime_dependencies();

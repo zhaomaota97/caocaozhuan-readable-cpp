@@ -105,7 +105,7 @@ struct KoeicdaLocaleInfo {
   void* shared;
   void* category;
   std::uintptr_t category_tail;
-  std::array<std::uint8_t, 4> reserved_48;
+  void* classification_table;
   KoeicdaLocaleTimeData* time_reference;
   void* time;
 };
@@ -117,6 +117,7 @@ static_assert(offsetof(KoeicdaLocaleInfo, monetary) == 0x34);
 static_assert(offsetof(KoeicdaLocaleInfo, shared) == 0x3C);
 static_assert(offsetof(KoeicdaLocaleInfo, category) == 0x40);
 static_assert(offsetof(KoeicdaLocaleInfo, category_tail) == 0x44);
+static_assert(offsetof(KoeicdaLocaleInfo, classification_table) == 0x48);
 static_assert(offsetof(KoeicdaLocaleInfo, time_reference) == 0x4C);
 static_assert(offsetof(KoeicdaLocaleInfo, time) == 0x50);
 
