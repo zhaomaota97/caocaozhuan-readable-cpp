@@ -1,4 +1,6 @@
 #include <caocao/native/autodll_hook_worker.hpp>
+#include <caocao/native/autodll_autosave_configuration.hpp>
+#include <caocao/native/autodll_process_notification.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -33,28 +35,59 @@ T& state_value(AutoDllHookWorkerState* state, T AutoDllHookWorkerState::*field,
 }
 
 std::uint8_t& hook_enabled_value(AutoDllHookWorkerState* state) noexcept {
-  return state_value(state, &AutoDllHookWorkerState::hook_enabled,
-                     autodll_native_address(kNativeHookEnabledPreferredAddress));
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint8_t*>(
+        autodll_native_address(kNativeHookEnabledPreferredAddress));
+  }
+  if (state == &default_state) {
+    return reinterpret_cast<std::uint8_t&>(
+        autodll_autosave_enable_fast_key_fallback());
+  }
+  return state->hook_enabled;
 }
 
 std::uint32_t& module_handle_value(AutoDllHookWorkerState* state) noexcept {
-  return state_value(state, &AutoDllHookWorkerState::module_handle,
-                     autodll_native_address(kNativeModuleHandlePreferredAddress));
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint32_t*>(
+        autodll_native_address(kNativeModuleHandlePreferredAddress));
+  }
+  if (state == &default_state) {
+    return autodll_process_module_handle_fallback();
+  }
+  return state->module_handle;
 }
 
 std::uint32_t& hook_handle_value(AutoDllHookWorkerState* state) noexcept {
-  return state_value(state, &AutoDllHookWorkerState::hook_handle,
-                     autodll_native_address(kNativeHookHandlePreferredAddress));
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint32_t*>(
+        autodll_native_address(kNativeHookHandlePreferredAddress));
+  }
+  if (state == &default_state) {
+    return autodll_process_hook_handle_fallback();
+  }
+  return state->hook_handle;
 }
 
 std::uint32_t& fast_key_value(AutoDllHookWorkerState* state) noexcept {
-  return state_value(state, &AutoDllHookWorkerState::fast_key,
-                     autodll_native_address(kNativeFastKeyPreferredAddress));
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint32_t*>(
+        autodll_native_address(kNativeFastKeyPreferredAddress));
+  }
+  if (state == &default_state) {
+    return autodll_autosave_hot_key_fallback();
+  }
+  return state->fast_key;
 }
 
 std::uint32_t& delay_time_value(AutoDllHookWorkerState* state) noexcept {
-  return state_value(state, &AutoDllHookWorkerState::delay_time,
-                     autodll_native_address(kNativeDelayTimePreferredAddress));
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint32_t*>(
+        autodll_native_address(kNativeDelayTimePreferredAddress));
+  }
+  if (state == &default_state) {
+    return autodll_autosave_delay_time_fallback();
+  }
+  return state->delay_time;
 }
 
 std::uint8_t& fast_key_active_value(AutoDllHookWorkerState* state) noexcept {
@@ -64,8 +97,14 @@ std::uint8_t& fast_key_active_value(AutoDllHookWorkerState* state) noexcept {
 
 std::uint8_t& shutdown_requested_value(
     AutoDllHookWorkerState* state) noexcept {
-  return state_value(state, &AutoDllHookWorkerState::shutdown_requested,
-                     autodll_native_address(kNativeShutdownRequestedPreferredAddress));
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint8_t*>(
+        autodll_native_address(kNativeShutdownRequestedPreferredAddress));
+  }
+  if (state == &default_state) {
+    return autodll_process_shutdown_started_fallback();
+  }
+  return state->shutdown_requested;
 }
 
 // Original AutoDLL.dll stores the ANSI game window class as CP936 bytes and

@@ -124,6 +124,26 @@ void reset_autodll_autosave_configuration_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
+bool& autodll_autosave_enable_auto_save_fallback() noexcept {
+  return default_state.configuration.enable_auto_save;
+}
+
+std::int32_t& autodll_autosave_slot_fallback() noexcept {
+  return default_state.configuration.auto_save_slot;
+}
+
+bool& autodll_autosave_enable_fast_key_fallback() noexcept {
+  return default_state.configuration.enable_fast_key;
+}
+
+std::uint32_t& autodll_autosave_hot_key_fallback() noexcept {
+  return default_state.configuration.hot_key;
+}
+
+std::uint32_t& autodll_autosave_delay_time_fallback() noexcept {
+  return default_state.configuration.delay_time;
+}
+
 void __cdecl load_autodll_autosave_configuration() noexcept {
   auto& hooks = dependencies;
   auto& state = *hooks.state;

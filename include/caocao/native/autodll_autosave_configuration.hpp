@@ -36,6 +36,11 @@ struct AutoDllAutoSaveConfigurationDependencies {
 AutoDllAutoSaveConfigurationDependencies&
 autodll_autosave_configuration_dependencies() noexcept;
 void reset_autodll_autosave_configuration_dependencies() noexcept;
+bool& autodll_autosave_enable_auto_save_fallback() noexcept;
+std::int32_t& autodll_autosave_slot_fallback() noexcept;
+bool& autodll_autosave_enable_fast_key_fallback() noexcept;
+std::uint32_t& autodll_autosave_hot_key_fallback() noexcept;
+std::uint32_t& autodll_autosave_delay_time_fallback() noexcept;
 
 // Native entry 0x10001000. Replace the final path component of the loaded
 // module with AutoDLL.ini, then load the five shipped settings from the DEFAULT,

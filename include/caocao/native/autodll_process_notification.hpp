@@ -22,6 +22,9 @@ struct AutoDllProcessNotificationDependencies {
 AutoDllProcessNotificationDependencies&
 autodll_process_notification_dependencies() noexcept;
 void reset_autodll_process_notification_dependencies() noexcept;
+std::uint32_t& autodll_process_module_handle_fallback() noexcept;
+std::uint32_t& autodll_process_hook_handle_fallback() noexcept;
+std::uint8_t& autodll_process_shutdown_started_fallback() noexcept;
 
 // Native entry 0x10001250: process attach initializes the module, caches the
 // instance and installs the hook worker. Process detach marks the worker and

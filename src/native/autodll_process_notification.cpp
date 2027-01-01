@@ -25,30 +25,42 @@ bool uses_native_state(AutoDllProcessNotificationState* state) noexcept {
 
 std::uint8_t& hook_enabled_value(
     AutoDllProcessNotificationState* state) noexcept {
-  return uses_native_state(state)
-             ? *reinterpret_cast<std::uint8_t*>(autodll_native_address(kNativeHookEnabledPreferredAddress))
-             : state->hook_enabled;
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint8_t*>(
+        autodll_native_address(kNativeHookEnabledPreferredAddress));
+  }
+  if (state == &default_state) {
+    return reinterpret_cast<std::uint8_t&>(
+        autodll_autosave_enable_fast_key_fallback());
+  }
+  return state->hook_enabled;
 }
 
 std::uint32_t& module_handle_value(
     AutoDllProcessNotificationState* state) noexcept {
-  return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeModuleHandlePreferredAddress))
-             : state->module_handle;
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint32_t*>(
+        autodll_native_address(kNativeModuleHandlePreferredAddress));
+  }
+  return state->module_handle;
 }
 
 std::uint32_t& hook_handle_value(
     AutoDllProcessNotificationState* state) noexcept {
-  return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeHookHandlePreferredAddress))
-             : state->hook_handle;
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint32_t*>(
+        autodll_native_address(kNativeHookHandlePreferredAddress));
+  }
+  return state->hook_handle;
 }
 
 std::uint8_t& shutdown_started_value(
     AutoDllProcessNotificationState* state) noexcept {
-  return uses_native_state(state)
-             ? *reinterpret_cast<std::uint8_t*>(autodll_native_address(kNativeShutdownStartedPreferredAddress))
-             : state->shutdown_started;
+  if (uses_native_state(state)) {
+    return *reinterpret_cast<std::uint8_t*>(
+        autodll_native_address(kNativeShutdownStartedPreferredAddress));
+  }
+  return state->shutdown_started;
 }
 
 void __cdecl default_initialize_module() noexcept {
@@ -98,6 +110,18 @@ autodll_process_notification_dependencies() noexcept {
 void reset_autodll_process_notification_dependencies() noexcept {
   default_state = AutoDllProcessNotificationState{};
   dependencies = kDefaultDependencies;
+}
+
+std::uint32_t& autodll_process_module_handle_fallback() noexcept {
+  return default_state.module_handle;
+}
+
+std::uint32_t& autodll_process_hook_handle_fallback() noexcept {
+  return default_state.hook_handle;
+}
+
+std::uint8_t& autodll_process_shutdown_started_fallback() noexcept {
+  return default_state.shutdown_started;
 }
 
 std::uint32_t __stdcall run_autodll_process_notification(

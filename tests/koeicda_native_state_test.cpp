@@ -1,5 +1,9 @@
 #include <caocao/native/autodll_crt_startup.hpp>
+#include <caocao/native/autodll_autosave_configuration.hpp>
+#include <caocao/native/autodll_autosave_hook.hpp>
+#include <caocao/native/autodll_hook_worker.hpp>
 #include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/autodll_process_notification.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/autodll_thread_cleanup.hpp>
 #include <caocao/native/koeicda_crt.hpp>
@@ -35,6 +39,8 @@ int critical_section_count = 0;
 int record_free_count = 0;
 void* record_freed_pointer = nullptr;
 int onexit_handler_count = 0;
+std::uint32_t autosave_slot_seen = 0U;
+std::uint32_t unhooked_handle_seen = 0U;
 
 template <typename T>
 void store_value(std::uintptr_t address, T value) noexcept {
@@ -85,6 +91,15 @@ void __cdecl onexit_handler() noexcept {
 void __cdecl ignore_terminators(
     caocao::native::KoeicdaExitTerminator*,
     caocao::native::KoeicdaExitTerminator*) noexcept {}
+
+void __stdcall autosave_callback(std::uint32_t slot) noexcept {
+  autosave_slot_seen = slot;
+}
+
+std::uint32_t __stdcall record_unhook(std::uint32_t hook) noexcept {
+  unhooked_handle_seen = hook;
+  return 1U;
+}
 
 bool verify_koeicda_state() {
   using namespace caocao::native;
@@ -394,6 +409,50 @@ int main() {
   }
   reset_koeicda_get_string_type_dependencies();
   reset_koeicda_lcmap_string_dependencies();
+  reset_autodll_autosave_configuration_dependencies();
+  reset_autodll_autosave_hook_dependencies();
+  reset_autodll_hook_worker_dependencies();
+  reset_autodll_process_notification_dependencies();
+  autodll_autosave_enable_auto_save_fallback() = true;
+  autodll_autosave_slot_fallback() = 7;
+  autodll_autosave_enable_fast_key_fallback() = true;
+  autodll_autosave_hot_key_fallback() = 0x41U;
+  autodll_autosave_delay_time_fallback() = 5U;
+  auto& autosave_hook = autodll_autosave_hook_dependencies();
+  std::array<std::uint8_t, 0x20> first{};
+  std::array<std::uint8_t, 8> second{};
+  autosave_hook.state->callback = &autosave_callback;
+  autosave_hook.memory = {first.data(), second.data()};
+  autosave_slot_seen = 0U;
+  (void)run_autodll_autosave_hook(false);
+  if (autosave_slot_seen != 7U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL autosave hook did not read shared config\n";
+    return 1;
+  }
+  (void)run_autodll_cbt_hook(0, 0x41U, 0);
+  if (autodll_hook_worker_dependencies().state->fast_key_active != 1U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL hook worker did not read shared fast key\n";
+    return 1;
+  }
+  autodll_process_shutdown_started_fallback() = 0U;
+  autodll_process_hook_handle_fallback() = 0x5678U;
+  auto& notification_hooks =
+      autodll_process_notification_dependencies();
+  notification_hooks.unhook = &record_unhook;
+  unhooked_handle_seen = 0U;
+  (void)run_autodll_process_notification(nullptr, 0U, nullptr);
+  if (unhooked_handle_seen != 0x5678U ||
+      autodll_process_shutdown_started_fallback() != 1U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL process notification did not share hook state\n";
+    return 1;
+  }
+  reset_autodll_autosave_configuration_dependencies();
+  reset_autodll_autosave_hook_dependencies();
+  reset_autodll_hook_worker_dependencies();
+  reset_autodll_process_notification_dependencies();
   ::VirtualFree(support, 0, MEM_RELEASE);
 
   if (!koeicda_ok || !autodll_ok) {
