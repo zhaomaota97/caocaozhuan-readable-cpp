@@ -30,10 +30,9 @@ constexpr std::uint32_t kRedrawTextFormat = 0x0048C834U;
 constexpr std::uintptr_t kCursorTracker = 0x00497FB0U;
 constexpr std::uintptr_t kResourceContainer = 0x004AE4C8U;
 constexpr std::uintptr_t kScratchImages = 0x004AF490U;
+constexpr std::uintptr_t kNativeDialogWindow = 0x004B6930U;
 
 alignas(8) std::array<std::uint8_t, 0x79> dialog_window{};
-alignas(8) std::array<std::uint8_t, 0x134> title_list{};
-alignas(8) std::array<std::uint8_t, 0x18> title_scrollbar{};
 alignas(8) std::array<std::uint8_t, 0x40> cursor_tracker{};
 alignas(8) std::array<std::uint8_t, 4> resource_container{};
 alignas(8) std::array<std::uint8_t, 0x5000> overlay_default_overlay{};
@@ -92,6 +91,13 @@ void* title_resource_container() noexcept {
   return native_image_is_mapped()
              ? reinterpret_cast<void*>(kResourceContainer)
              : resource_container.data();
+}
+
+std::uint8_t* title_dialog_window() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(kNativeDialogWindow);
+  }
+  return dialog_window.data();
 }
 
 std::uint32_t __fastcall default_lookup_resource(
@@ -225,6 +231,8 @@ std::uint8_t __cdecl run_title_string_dialog(
     visible_rows = total_rows;
   }
 
+  alignas(8) std::array<std::uint8_t, 0x134> title_list{};
+  alignas(8) std::array<std::uint8_t, 0x18> title_scrollbar{};
   auto& list = title_list;
   hooks.initialize_list_title_string_dialog_dependencies(
       list.data(), nullptr, strings, fixed_data, text_width, visible_rows);
@@ -250,7 +258,7 @@ std::uint8_t __cdecl run_title_string_dialog(
   const std::uint32_t dialog_width_pixels = dialog_width * 0x30U;
   if (!plain_background) {
     hooks.draw_window(
-        dialog_window.data(), nullptr, x, y, dialog_width_pixels,
+        title_dialog_window(), nullptr, x, y, dialog_width_pixels,
         dialog_height, 0U);
     const auto bitmap = hooks.lookup_resource(
         resources, nullptr, 0U, 0U, 4U);
@@ -262,7 +270,7 @@ std::uint8_t __cdecl run_title_string_dialog(
             static_cast<std::uintptr_t>(bitmap)));
   } else {
     hooks.draw_background(
-        dialog_window.data(), nullptr, x, y, dialog_width_pixels,
+        title_dialog_window(), nullptr, x, y, dialog_width_pixels,
         dialog_height, 0U, 0U);
   }
 
@@ -467,7 +475,7 @@ std::uint8_t __cdecl run_title_string_dialog(
 
   hooks.wait_for_interaction_end();
   if (!plain_background) {
-    hooks.pop_window(dialog_window.data(), nullptr);
+    hooks.pop_window(title_dialog_window(), nullptr);
   }
   if (selected != nullptr && (flags_byte & 0x20U) != 0U) {
     *selected = static_cast<std::uint8_t>(initial_selection);
