@@ -7,7 +7,10 @@
 #include <caocao/native/koeicda_command_line.hpp>
 #include <caocao/native/koeicda_dll_main_crt_startup.hpp>
 #include <caocao/native/koeicda_exit.hpp>
+#include <caocao/native/koeicda_io_init.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
+#include <caocao/native/koeicda_runtime_message.hpp>
+#include <caocao/native/koeicda_thread_record.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdint>
@@ -26,6 +29,8 @@ constexpr std::size_t kSupportSize = 0x10000U;
 
 int callback_count = 0;
 int critical_section_count = 0;
+int record_free_count = 0;
+void* record_freed_pointer = nullptr;
 
 template <typename T>
 void store_value(std::uintptr_t address, T value) noexcept {
@@ -61,6 +66,13 @@ int __stdcall tls_set(std::uint32_t, void*) noexcept {
 }
 
 void __stdcall tls_free(std::uint32_t) noexcept {}
+
+void __cdecl record_free(void* pointer) noexcept {
+  ++record_free_count;
+  record_freed_pointer = pointer;
+}
+
+void __cdecl ignore_lock(int) noexcept {}
 
 bool verify_koeicda_state() {
   using namespace caocao::native;
@@ -116,6 +128,11 @@ bool verify_koeicda_state() {
   store_value<std::uint32_t>(kSupportBase + 0x8DA4U, kCategory);
   store_value<std::uint32_t>(kSupportBase + 0x8C5CU, kTime);
   store_value<std::uint32_t>(kSupportBase + 0x830CU, kThread);
+  std::uint32_t temporary_reference = 1U;
+  store_value<std::uint32_t>(
+      kSupportBase + 0x8DD0U,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &temporary_reference)));
   store_value<std::uint32_t>(kSupportBase + 0x8908U, 1);
   store_value<std::uint32_t>(
       kSupportBase + 0x9138U,
@@ -125,6 +142,8 @@ bool verify_koeicda_state() {
   reset_koeicda_crt_dependencies();
   reset_koeicda_crt_init_dependencies();
   reset_koeicda_runtime_dependencies();
+  reset_koeicda_runtime_message_dependencies();
+  reset_koeicda_io_init_dependencies();
   reset_koeicda_dll_main_crt_startup_dependencies();
 
   auto& crt = koeicda_crt_dependencies();
@@ -152,6 +171,20 @@ bool verify_koeicda_state() {
       koeicda_environment_strings_value() !=
           reinterpret_cast<char*>(
               static_cast<std::uintptr_t>(kEnvironment))) {
+    return false;
+  }
+  if (koeicda_multibyte_cache_block_value() !=
+      reinterpret_cast<std::uint8_t*>(&temporary_reference)) {
+    return false;
+  }
+  if (koeicda_runtime_message_dependencies().shutdown_mode !=
+          &koeicda_runtime_dependencies().banner_mode ||
+      koeicda_runtime_message_dependencies().diagnostic_mode !=
+          &koeicda_runtime_dependencies().banner_secondary_mode) {
+    return false;
+  }
+  if (koeicda_io_init_dependencies().blocks !=
+      &koeicda_crt_io_blocks_fallback()) {
     return false;
   }
   if (resolve_koeicda_new_handler_mode(
@@ -194,6 +227,24 @@ bool verify_koeicda_state() {
       callback_count != 0) {
     return false;
   }
+
+  reset_koeicda_thread_record_dependencies();
+  auto& thread_hooks = koeicda_thread_record_dependencies();
+  thread_hooks.free_memory = &record_free;
+  thread_hooks.lock = &ignore_lock;
+  thread_hooks.unlock = &ignore_lock;
+  KoeicdaThreadRecord record{};
+  record.initializer_address = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(0x10008070U));
+  record.temporary_reference = &temporary_reference;
+  record_free_count = 0;
+  record_freed_pointer = nullptr;
+  release_thread_record(&record);
+  if (temporary_reference != 0U || record_free_count != 1 ||
+      record_freed_pointer != &record) {
+    return false;
+  }
+  reset_koeicda_thread_record_dependencies();
   return true;
 }
 
@@ -240,6 +291,9 @@ int main() {
   caocao::native::set_native_image_mapped(false);
   caocao::native::reset_koeicda_crt_dependencies();
   caocao::native::reset_koeicda_runtime_dependencies();
+  caocao::native::reset_koeicda_runtime_message_dependencies();
+  caocao::native::reset_koeicda_io_init_dependencies();
+  caocao::native::reset_koeicda_thread_record_dependencies();
   caocao::native::reset_koeicda_command_line_dependencies();
   caocao::native::reset_koeicda_exit_dependencies();
   caocao::native::reset_koeicda_crt_init_dependencies();

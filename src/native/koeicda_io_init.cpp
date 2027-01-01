@@ -23,7 +23,6 @@ constexpr std::uintptr_t kNativeCapacityPreferredAddress = 0x10009008U;
 constexpr std::uintptr_t kNativeBlocksPreferredAddress = 0x10009020U;
 
 std::uint32_t io_capacity = 0U;
-std::array<void*, kKoeicdaIoHandleChunkCount> io_blocks{};
 
 std::uint32_t& io_capacity_value(std::uint32_t* configured) noexcept {
   if (configured == &io_capacity && native_image_is_mapped()) {
@@ -35,7 +34,8 @@ std::uint32_t& io_capacity_value(std::uint32_t* configured) noexcept {
 
 void** io_blocks_value(
     std::array<void*, kKoeicdaIoHandleChunkCount>* configured) noexcept {
-  if (configured == &io_blocks && native_image_is_mapped()) {
+  if (configured == &koeicda_crt_io_blocks_fallback() &&
+      native_image_is_mapped()) {
     return reinterpret_cast<void**>(
         koeicda_native_address(kNativeBlocksPreferredAddress));
   }
@@ -75,7 +75,7 @@ KoeicdaIoInitDependencies make_default_dependencies() noexcept {
       &default_get_standard_handle,
       &default_set_handle_count,
       &io_capacity,
-      &io_blocks,
+      &koeicda_crt_io_blocks_fallback(),
   };
 }
 
@@ -104,7 +104,7 @@ KoeicdaIoInitDependencies& koeicda_io_init_dependencies() noexcept {
 void reset_koeicda_io_init_dependencies() noexcept {
   if (!native_image_is_mapped()) {
     io_capacity = 0U;
-    io_blocks.fill(nullptr);
+    koeicda_crt_io_blocks_fallback().fill(nullptr);
   }
   dependencies = make_default_dependencies();
 }

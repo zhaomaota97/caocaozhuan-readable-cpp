@@ -457,6 +457,10 @@ void reset_koeicda_crt_dependencies() noexcept {
   reset_exception_validation_state();
 }
 
+std::array<void*, 64>& koeicda_crt_io_blocks_fallback() noexcept {
+  return dependencies.io_blocks;
+}
+
 std::uint32_t& resolve_koeicda_crt_tls_index(
     std::uint32_t* configured) noexcept {
   if (configured == &dependencies.tls_index && native_image_is_mapped()) {

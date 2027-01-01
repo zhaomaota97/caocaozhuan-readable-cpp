@@ -22,8 +22,6 @@ constexpr std::uint32_t kMessageBoxType = 0x12010U;
 constexpr std::uint32_t kMaximumPath = 0x104U;
 constexpr std::size_t kPathTruncationThreshold = 0x3cU;
 constexpr std::size_t kDiagnosticMessageCapacity = 0x1000U;
-constexpr std::uintptr_t kNativeShutdownModePreferredAddress = 0x10008914U;
-constexpr std::uintptr_t kNativeDiagnosticModePreferredAddress = 0x10008918U;
 constexpr char kProgramUnknown[] = "<program name unknown>";
 constexpr char kMessagePrefix[] = "Runtime Error!\n\nProgram: ";
 constexpr char kMessageSeparator[] = "\n\n";
@@ -63,21 +61,17 @@ constexpr std::array<RuntimeMessage, 19> kRuntimeMessages = {{
     {0xffU, "runtime error "},
 }};
 
-std::uint32_t shutdown_mode_storage = 0U;
-std::uint32_t diagnostic_mode_storage = 0U;
-
 std::uint32_t& shutdown_mode_value(std::uint32_t* configured) noexcept {
-  if (configured == &shutdown_mode_storage && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(
-        koeicda_native_address(kNativeShutdownModePreferredAddress));
+  if (configured == &koeicda_runtime_dependencies().banner_mode) {
+    return koeicda_banner_mode_value();
   }
   return *configured;
 }
 
 std::uint32_t& diagnostic_mode_value(std::uint32_t* configured) noexcept {
-  if (configured == &diagnostic_mode_storage && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(
-        koeicda_native_address(kNativeDiagnosticModePreferredAddress));
+  if (configured ==
+      &koeicda_runtime_dependencies().banner_secondary_mode) {
+    return koeicda_banner_secondary_mode_value();
   }
   return *configured;
 }
@@ -114,8 +108,8 @@ std::int32_t __cdecl default_message_box(
 }
 
 const KoeicdaRuntimeMessageDependencies kDefaultDependencies = {
-    &shutdown_mode_storage,
-    &diagnostic_mode_storage,
+    &koeicda_runtime_dependencies().banner_mode,
+    &koeicda_runtime_dependencies().banner_secondary_mode,
     &default_get_standard_handle,
     &default_write_file,
     &default_get_module_file_name,
@@ -174,8 +168,8 @@ koeicda_runtime_message_dependencies() noexcept {
 
 void reset_koeicda_runtime_message_dependencies() noexcept {
   if (!native_image_is_mapped()) {
-    shutdown_mode_storage = 0U;
-    diagnostic_mode_storage = 0U;
+    koeicda_banner_mode_value() = 0U;
+    koeicda_banner_secondary_mode_value() = 0U;
   }
   dependencies = kDefaultDependencies;
 }

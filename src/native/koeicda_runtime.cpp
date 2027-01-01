@@ -510,6 +510,18 @@ std::uint32_t& koeicda_new_handler_mode_value() noexcept {
                        kNativeNewHandlerModePreferredAddress);
 }
 
+std::uint32_t& koeicda_banner_mode_value() noexcept {
+  return banner_mode_value();
+}
+
+std::uint32_t& koeicda_banner_secondary_mode_value() noexcept {
+  return banner_secondary_mode_value();
+}
+
+std::uint8_t*& koeicda_multibyte_cache_block_value() noexcept {
+  return multibyte_cache_block(&default_sbcs_state);
+}
+
 char*& koeicda_environment_strings_value() noexcept {
   return environment_strings_value();
 }

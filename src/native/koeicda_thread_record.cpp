@@ -18,7 +18,7 @@ void* default_initializer_address() noexcept {
 }
 
 void* static_temporary_reference() noexcept {
-  return reinterpret_cast<void*>(
+  return *reinterpret_cast<void**>(
       koeicda_native_address(kStaticTemporaryReferencePreferredAddress));
 }
 
@@ -71,9 +71,10 @@ void* resolved_default_initializer(
 
 void* resolved_static_temporary_reference(
     const KoeicdaThreadRecordDependencies& hooks) noexcept {
-  if (hooks.static_temporary_reference == nullptr &&
-      native_image_is_mapped()) {
-    return static_temporary_reference();
+  if (hooks.static_temporary_reference == nullptr) {
+    return native_image_is_mapped()
+               ? static_temporary_reference()
+               : static_cast<void*>(koeicda_multibyte_cache_block_value());
   }
   return hooks.static_temporary_reference;
 }
