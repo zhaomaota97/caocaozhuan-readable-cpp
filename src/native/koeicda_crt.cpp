@@ -1,5 +1,6 @@
 #include <caocao/native/koeicda_crt.hpp>
 
+#include <caocao/native/koeicda_exit.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -44,14 +45,9 @@ void __cdecl default_unlock(int lock_number) noexcept {
 }
 
 void __cdecl default_exit(
-    int code, int terminate_quickly, int) noexcept {
-  std::fprintf(stderr, "koeicda-exit path=default code=%d quick=%d\n",
-               code, terminate_quickly);
-  std::fflush(stderr);
-  if (terminate_quickly != 0) {
-    std::_Exit(code);
-  }
-  std::exit(code);
+    int code, int terminate_quickly, int retain_lock) noexcept {
+  perform_runtime_exit(static_cast<std::uint32_t>(code), terminate_quickly,
+                       retain_lock);
 }
 
 KoeicdaThreadData* __cdecl default_get_thread_data() noexcept {

@@ -73,6 +73,8 @@ int koeicda_free_count = 0;
 void* koeicda_freed_pointer = nullptr;
 bool autodll_runtime_error_exit_seen = false;
 std::uint32_t autodll_runtime_error_exit_code = 0U;
+bool koeicda_exit_process_seen = false;
+int koeicda_exit_process_code = 0;
 std::uint32_t autodll_heap_allocate_count = 0U;
 std::uint32_t autodll_special_allocate_count = 0U;
 std::uint32_t autodll_allocator_lock_count = 0U;
@@ -140,6 +142,11 @@ void __cdecl onexit_handler() noexcept {
 void __cdecl ignore_terminators(
     caocao::native::KoeicdaExitTerminator*,
     caocao::native::KoeicdaExitTerminator*) noexcept {}
+
+void __cdecl record_koeicda_exit_process(int code) noexcept {
+  koeicda_exit_process_seen = true;
+  koeicda_exit_process_code = code;
+}
 
 void __stdcall autosave_callback(std::uint32_t slot) noexcept {
   autosave_slot_seen = slot;
@@ -534,6 +541,22 @@ int main() {
     return 1;
   }
   reset_koeicda_runtime_dependencies();
+  reset_koeicda_crt_dependencies();
+  reset_koeicda_exit_dependencies();
+  auto& koeicda_exit_hooks = koeicda_exit_dependencies();
+  koeicda_exit_hooks.lock = &ignore_lock;
+  koeicda_exit_hooks.unlock = &ignore_lock;
+  koeicda_exit_hooks.call_terminators = &ignore_terminators;
+  koeicda_exit_hooks.exit_process = &record_koeicda_exit_process;
+  koeicda_exit_process_seen = false;
+  koeicda_exit_process_code = 0;
+  exit_with_code(7);
+  if (!koeicda_exit_process_seen || koeicda_exit_process_code != 7) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda exit_with_code bypassed runtime exit\n";
+    return 1;
+  }
+  reset_koeicda_exit_dependencies();
   reset_koeicda_crt_dependencies();
   auto& koeicda_locale_runtime = koeicda_runtime_dependencies();
   if (koeicda_locale_runtime.default_locale_numeric.values[0] == nullptr ||
