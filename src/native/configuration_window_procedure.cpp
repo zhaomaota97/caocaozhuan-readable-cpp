@@ -136,7 +136,7 @@ std::intptr_t __cdecl system_item_descriptor(
 void __cdecl system_store_selection(std::uint32_t selection) noexcept {
   *reinterpret_cast<volatile std::uint32_t*>(
       static_cast<std::uintptr_t>(kSelectionStateAddress)) = selection;
-  dialog_flow_state().selected_option = selection;
+  dialog_flow_selected_option() = selection;
 }
 
 constexpr ConfigurationWindowDependencies kDefaultDependencies = {

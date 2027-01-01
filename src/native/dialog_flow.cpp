@@ -30,6 +30,11 @@ constexpr std::uintptr_t kActionRecord = 0x004b0770U;
 constexpr std::uintptr_t kLoadedDataBuffer = 0x00496f60U;
 constexpr std::uintptr_t kWindowState = 0x004b69b8U;
 constexpr std::uintptr_t kSelectionError = 0x0048b608U;
+constexpr std::uintptr_t kNativeDialogStatus = 0x0048B4C8U;
+constexpr std::uintptr_t kNativeSelectedOption = 0x0049773CU;
+constexpr std::uintptr_t kNativeSaveMarker = 0x00497740U;
+constexpr std::uintptr_t kNativeEndMarker = 0x0048BAD8U;
+constexpr std::uintptr_t kNativeContainerResult = 0x00496F60U;
 
 int report_dialog_exception(PEXCEPTION_POINTERS exception) noexcept;
 
@@ -155,6 +160,41 @@ DialogFlowState& dialog_flow_state() noexcept {
   return current_state;
 }
 
+std::int32_t& dialog_flow_status() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::int32_t*>(kNativeDialogStatus);
+  }
+  return current_state.status_run_start_dialog_flow;
+}
+
+std::uint32_t& dialog_flow_selected_option() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeSelectedOption);
+  }
+  return current_state.selected_option;
+}
+
+std::uint32_t& dialog_flow_save_marker() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeSaveMarker);
+  }
+  return current_state.save_marker;
+}
+
+std::uint32_t& dialog_flow_end_marker() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeEndMarker);
+  }
+  return current_state.end_marker;
+}
+
+std::uint32_t& dialog_flow_container_result() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeContainerResult);
+  }
+  return current_state.container_result;
+}
+
 void choose_load_state_with_status() noexcept {
   (void)load_state_dialog();
 }
@@ -164,15 +204,14 @@ void* start_dialog_window_procedure() noexcept {
 }
 
 std::int32_t __cdecl run_start_dialog_flow() noexcept {
-  auto& state = current_state;
   const auto& dependencies = current_dependencies;
 
-  state.status_run_start_dialog_flow = 0xff;
-  state.container_result = dependencies.container_extent(
+  dialog_flow_status() = 0xff;
+  dialog_flow_container_result() = dependencies.container_extent(
       reinterpret_cast<void*>(kContainerObject), nullptr, 0, 0, 4);
   if (native_image_is_mapped()) {
     *reinterpret_cast<std::uint32_t*>(kLoadedDataBuffer) =
-        state.container_result;
+        dialog_flow_container_result();
   }
   dependencies.fill_bytes(
       reinterpret_cast<std::uint8_t*>(kClearBytes), 0x16, 0);
@@ -187,8 +226,8 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
         readable_native_diagnostic_enabled()) {
       std::fprintf(stderr,
                    "dialog-flow start-menu begin selected=%lu status=%08x\n",
-                   static_cast<unsigned long>(state.selected_option),
-                   static_cast<unsigned int>(state.status_run_start_dialog_flow));
+                   static_cast<unsigned long>(dialog_flow_selected_option()),
+                   static_cast<unsigned int>(dialog_flow_status()));
       std::fflush(stderr);
     }
     const auto entry = dialog_box_param_a_entry();
@@ -202,14 +241,14 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
         readable_native_diagnostic_enabled()) {
       std::fprintf(stderr,
                    "dialog-flow start-menu end selected=%lu status=%08x\n",
-                   static_cast<unsigned long>(state.selected_option),
-                   static_cast<unsigned int>(state.status_run_start_dialog_flow));
+                   static_cast<unsigned long>(dialog_flow_selected_option()),
+                   static_cast<unsigned int>(dialog_flow_status()));
       std::fflush(stderr);
     }
 
-    switch (state.selected_option) {
+    switch (dialog_flow_selected_option()) {
       case 0:
-        state.status_run_start_dialog_flow = 0;
+        dialog_flow_status() = 0;
         break;
       case 1:
         dependencies.choose_new_game();
@@ -222,7 +261,7 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
       default:
         break;
     }
-    if (state.status_run_start_dialog_flow != 0xff) break;
+    if (dialog_flow_status() != 0xff) break;
   }
 
   if (dependencies.check_selection() == 0) {
@@ -232,16 +271,16 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
   }
 
   dependencies.reset_status();
-  state.end_marker = 0xffff;
+  dialog_flow_end_marker() = 0xffff;
   if (readable_runtime_trace_enabled() ||
       readable_native_diagnostic_enabled()) {
     std::fprintf(stderr,
                  "dialog-flow start-menu return status=%08x selected=%lu\n",
-                 static_cast<unsigned int>(state.status_run_start_dialog_flow),
-                 static_cast<unsigned long>(state.selected_option));
+                 static_cast<unsigned int>(dialog_flow_status()),
+                 static_cast<unsigned long>(dialog_flow_selected_option()));
     std::fflush(stderr);
   }
-  return state.status_run_start_dialog_flow;
+  return dialog_flow_status();
 }
 
 }  // namespace caocao::native

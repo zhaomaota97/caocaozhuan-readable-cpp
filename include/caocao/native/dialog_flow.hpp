@@ -42,6 +42,11 @@ struct DialogFlowState {
 DialogFlowDependencies& dialog_flow_dependencies() noexcept;
 void reset_dialog_flow_dependencies() noexcept;
 DialogFlowState& dialog_flow_state() noexcept;
+std::int32_t& dialog_flow_status() noexcept;
+std::uint32_t& dialog_flow_selected_option() noexcept;
+std::uint32_t& dialog_flow_save_marker() noexcept;
+std::uint32_t& dialog_flow_end_marker() noexcept;
+std::uint32_t& dialog_flow_container_result() noexcept;
 
 // Expose the readable replacement for native selection-window procedure
 // 0x0041C069 so the dialog entry wrapper can resolve the original pointer.

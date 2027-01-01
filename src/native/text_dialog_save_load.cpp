@@ -366,7 +366,14 @@ void reset_text_dialog_save_load_state() noexcept {
   if (auto* const data = data_buffer_storage(); data != nullptr) {
     std::memset(data, 0, kStateBytes);
   }
-  dialog_flow_state() = {};
+  if (!native_image_is_mapped()) dialog_flow_state() = {};
+  else {
+    dialog_flow_status() = 0;
+    dialog_flow_selected_option() = 0;
+    dialog_flow_save_marker() = 0;
+    dialog_flow_end_marker() = 0;
+    dialog_flow_container_result() = 0;
+  }
   set_state_flag(0U);
   set_map_resource_selection(0U);
   set_scene_status_mode(0U);
@@ -457,7 +464,7 @@ std::uint32_t __fastcall load_text_dialog_progress(
   hooks.format_stage_name(path.data(), index, 1);
   (void)hooks.load_scene(pointer(kSceneState), nullptr, path.data());
   set_scene_status_mode(1U);
-  dialog_flow_state().status_run_start_dialog_flow = 1;
+  dialog_flow_status() = 1;
   attract_transition_state() |= 8U;
   set_state_flag(0U);
 
@@ -497,8 +504,8 @@ std::uint32_t __fastcall save_text_dialog_progress(
       static_cast<const char*>(object) + slot_offset;
 
   hooks.init_handle(handle.data(), nullptr);
-  dialog_flow_state().selected_option = index;
-  dialog_flow_state().save_marker = 0U;
+  dialog_flow_selected_option() = index;
+  dialog_flow_save_marker() = 0U;
   (void)hooks.format_dialog(
       path.data(), kSavePrompt,
       static_cast<int>(index + 1U), slot_text);
