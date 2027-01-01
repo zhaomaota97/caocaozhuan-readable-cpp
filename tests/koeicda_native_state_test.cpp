@@ -799,6 +799,7 @@ int main() {
   reset_autodll_get_string_type_dependencies();
   reset_autodll_lcmap_string_dependencies();
   reset_autodll_code_page_dependencies();
+  reset_autodll_locale_parsing_dependencies();
   const auto& autodll_get_string = autodll_get_string_type_dependencies();
   const auto& autodll_map_string = autodll_lcmap_string_dependencies();
   if (autodll_get_string.default_locale !=
@@ -822,6 +823,19 @@ int main() {
       autodll_code_page_process_code_page_value() != 0x3A8U) {
     ::VirtualFree(support, 0, MEM_RELEASE);
     std::cerr << "AutoDLL locale/code-page fallback read mismatch\n";
+    return 1;
+  }
+  const auto& autodll_parsing = autodll_locale_parsing_dependencies();
+  if (classify_autodll_locale_character(
+          autodll_parsing.thread_locale, '1', 4U) != 4U ||
+      classify_autodll_locale_character(
+          autodll_parsing.thread_locale, 'A', 1U) != 1U ||
+      classify_autodll_locale_character(
+          autodll_parsing.thread_locale, 'a', 2U) != 2U ||
+      classify_autodll_locale_character(
+          autodll_parsing.thread_locale, ' ', 8U) != 8U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL default classification table is incomplete\n";
     return 1;
   }
   reset_autodll_runtime_dependencies();
