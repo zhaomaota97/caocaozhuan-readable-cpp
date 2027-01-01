@@ -1151,8 +1151,21 @@ void __cdecl release_locale_numeric_data(
   if (data == nullptr) return;
   for (std::size_t index = 0; index < data->values.size(); ++index) {
     const void* value = data->values[index];
-    if (value != dependencies.default_locale_numeric.values[index] &&
-        value != dependencies.static_locale_numeric.values[index]) {
+    const auto default_value =
+        dependencies.default_locale_numeric.values[index] != nullptr
+            ? dependencies.default_locale_numeric.values[index]
+            : (native_image_is_mapped()
+                   ? *reinterpret_cast<const void* const*>(
+                         koeicda_native_address(0x1000878CU + index * 4U))
+                   : nullptr);
+    const auto static_value =
+        dependencies.static_locale_numeric.values[index] != nullptr
+            ? dependencies.static_locale_numeric.values[index]
+            : (native_image_is_mapped()
+                   ? *reinterpret_cast<const void* const*>(
+                         koeicda_native_address(0x1000878CU + index * 4U))
+                   : nullptr);
+    if (value != default_value && value != static_value) {
       dependencies.free(const_cast<void*>(value));
     }
   }
@@ -1177,8 +1190,21 @@ void __cdecl release_locale_monetary_data(
   if (data == nullptr) return;
   for (std::size_t index = 0; index < data->values.size(); ++index) {
     const void* value = data->values[index];
-    if (value != dependencies.default_locale_monetary.values[index] &&
-        value != dependencies.static_locale_monetary.values[index]) {
+    const auto default_value =
+        dependencies.default_locale_monetary.values[index] != nullptr
+            ? dependencies.default_locale_monetary.values[index]
+            : (native_image_is_mapped()
+                   ? *reinterpret_cast<const void* const*>(
+                         koeicda_native_address(0x10008798U + index * 4U))
+                   : nullptr);
+    const auto static_value =
+        dependencies.static_locale_monetary.values[index] != nullptr
+            ? dependencies.static_locale_monetary.values[index]
+            : (native_image_is_mapped()
+                   ? *reinterpret_cast<const void* const*>(
+                         koeicda_native_address(0x10008798U + index * 4U))
+                   : nullptr);
+    if (value != default_value && value != static_value) {
       dependencies.free(const_cast<void*>(value));
     }
   }
