@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "suite": "code-only-runtime-segment-catalog",
+  "executable": "build-win32/RelWithDebInfo/caocao_readable_remake.exe",
+  "segments": [
+    {
+      "name": "scenario41-round12-ready",
+      "scenario": 41,
+      "checkpointRound": 12,
+      "boundary": "loaded-battle-ready",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": [
+        "-ExerciseLoadedBattle",
+        "-LoadedCheckpointOnly",
+        "-LoadSlotIndex",
+        "0",
+        "-TimeoutSeconds",
+        "120",
+        "-LoadedCheckpointWaitSeconds",
+        "3"
+      ],
+      "evidence": "verification/scenario41-round12-ready-segment.json",
+      "budgetSeconds": 35,
+      "default": true
+    },
+    {
+      "name": "scenario41-round12-attack",
+      "scenario": 41,
+      "checkpointRound": 12,
+      "boundary": "single-native-attack",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": [
+        "-ExerciseLoadedBattle",
+        "-LoadedBattleAttackOnly",
+        "-LoadSlotIndex",
+        "0",
+        "-TimeoutSeconds",
+        "180",
+        "-LoadedBattleReadyTimeoutSeconds",
+        "90"
+      ],
+      "evidence": "verification/scenario41-round12-attack-segment.json",
+      "budgetSeconds": 45,
+      "default": true
+    },
+    {
+      "name": "scenario41-round12-movement-cancel",
+      "scenario": 41,
+      "checkpointRound": 12,
+      "boundary": "movement-commit-and-cancel-restore",
+      "nativeDirectory": "build-win32/runtime-sandboxes/f732708148d44135ab662cf0e4b23271/native",
+      "arguments": [
+        "-ExerciseLoadedBattle",
+        "-LoadedBattleMovementCancelOnly",
+        "-LoadSlotIndex",
+        "0",
+        "-TimeoutSeconds",
+        "180",
+        "-LoadedBattleReadyTimeoutSeconds",
+        "90"
+      ],
+      "evidence": "verification/scenario41-round12-movement-cancel-segment.json",
+      "budgetSeconds": 45,
+      "default": true
+    }
+  ]
+}
