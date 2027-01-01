@@ -98,6 +98,7 @@ void reset_dialog_session_destroy_dependencies() noexcept;
 DialogSessionOrderDependencies& dialog_session_order_dependencies() noexcept;
 void reset_dialog_session_order_dependencies() noexcept;
 DialogSessionOrderState& dialog_session_order_state() noexcept;
+std::uint32_t& dialog_session_active_order_mode() noexcept;
 void reset_dialog_session_order_state() noexcept;
 
 void* __fastcall initialize_render_block_default_initialize_block(

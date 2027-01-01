@@ -12,6 +12,7 @@
 #include <caocao/native/action_stats.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_dialog_procedure.hpp>
 #include <caocao/native/session_initialization.hpp>
@@ -25,6 +26,7 @@ namespace {
 constexpr std::uintptr_t kObjectSlot = 0x004b5e84U;
 constexpr std::uintptr_t kValues = 0x004b5e08U;
 constexpr std::uintptr_t kSecondary = 0x004b5e44U;
+constexpr std::uintptr_t kNativeActiveOrderMode = 0x0048E3A8U;
 constexpr std::uintptr_t kErrorCaption = 0x0048e488U;
 constexpr std::uintptr_t kErrorText = 0x0048e498U;
 constexpr std::size_t kValueCount = 0x1fU;
@@ -375,7 +377,7 @@ void __fastcall order_session(
 }
 
 void __fastcall refresh_session_order(void* object) noexcept {
-  order_session(object, nullptr, current_order_state.active_mode);
+  order_session(object, nullptr, dialog_session_active_order_mode());
 }
 
 DialogSessionDependencies& dialog_session_dependencies() noexcept {
@@ -448,6 +450,13 @@ void reset_dialog_session_order_dependencies() noexcept {
 
 DialogSessionOrderState& dialog_session_order_state() noexcept {
   return current_order_state;
+}
+
+std::uint32_t& dialog_session_active_order_mode() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeActiveOrderMode);
+  }
+  return current_order_state.active_mode;
 }
 
 void reset_dialog_session_order_state() noexcept {

@@ -1,4 +1,5 @@
 #include <support/dialog_session_constructor_harness.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
 #include <cstdlib>
@@ -203,6 +204,12 @@ void test_ordering() {
 }  // namespace
 
 int main() {
+  caocao::native::set_native_image_mapped(true);
+  const bool mapped_order_mode =
+      &caocao::native::dialog_session_active_order_mode() ==
+      reinterpret_cast<std::uint32_t*>(0x0048E3A8U);
+  caocao::native::set_native_image_mapped(false);
+  if (!mapped_order_mode) return 9;
   test_constructor();
   test_render_block();
   test_lifecycle();
