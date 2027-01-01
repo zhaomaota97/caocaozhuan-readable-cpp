@@ -8,6 +8,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/tile_lookup.hpp>
 
@@ -18,6 +19,7 @@ namespace {
 
 constexpr std::uintptr_t kCandidateList = 0x004AC748U;
 constexpr std::uintptr_t kBlockContainer = 0x004AAB68U;
+constexpr std::uintptr_t kNativeSelectionState = 0x004B2C20U;
 constexpr std::uint32_t kBlockOffset = 0x0640U;
 constexpr std::uint8_t kEmpty = 0xFFU;
 
@@ -78,6 +80,7 @@ std::uint8_t __cdecl default_test_bits(
 }
 
 ActionRangeSelectionState selection_state{};
+static_assert(sizeof(ActionRangeSelectionState) == 0x2DU);
 
 const ActionRangeExtensionDependencies kExtensionDefaults = {
     &default_variant,
@@ -114,11 +117,15 @@ ActionRangeBonusDependencies bonus_dependencies = kBonusDefaults;
 }  // namespace
 
 ActionRangeSelectionState& action_range_selection_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<ActionRangeSelectionState*>(
+        kNativeSelectionState);
+  }
   return selection_state;
 }
 
 void reset_action_range_selection_state() noexcept {
-  selection_state = {};
+  if (!native_image_is_mapped()) selection_state = {};
 }
 
 ActionRangeExtensionDependencies&
