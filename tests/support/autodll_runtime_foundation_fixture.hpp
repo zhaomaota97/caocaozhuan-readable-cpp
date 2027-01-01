@@ -2,6 +2,7 @@
 
 #include <caocao/native/autodll_record_arena.hpp>
 #include <caocao/native/autodll_runtime_allocator.hpp>
+#include <caocao/native/autodll_runtime_heap.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
 
 #include <array>
@@ -151,18 +152,18 @@ inline void execute(const std::string& operation, std::uint32_t& result) {
     record_allocation_succeeds = parts[2] == "1";
     result = initialize_autodll_record_arena(parse_hex(parts[1]));
   } else if (parts[0] == "allocRuntime") {
-    auto& state = *autodll_runtime_allocator_dependencies().state;
-    state.startup_mode = parse_hex(parts[1]);
-    state.heap = reinterpret_cast<void*>(std::uintptr_t{parse_hex(parts[2])});
-    state.small_allocation_limit = parse_hex(parts[3]);
+    autodll_runtime_heap_mode_fallback() = parse_hex(parts[1]);
+    autodll_runtime_heap_fallback() =
+        reinterpret_cast<void*>(std::uintptr_t{parse_hex(parts[2])});
+    autodll_record_region_size_fallback() = parse_hex(parts[3]);
     configure_patterns(parts[5], parts[6], {});
     result = pointer_offset(allocate_autodll_runtime_block(parse_hex(parts[4])),
                             allocation_storage.data());
   } else if (parts[0] == "allocRetry") {
-    auto& state = *autodll_runtime_allocator_dependencies().state;
-    state.startup_mode = 1;
-    state.heap = reinterpret_cast<void*>(std::uintptr_t{0x3000});
-    state.small_allocation_limit = 0;
+    autodll_runtime_heap_mode_fallback() = 1U;
+    autodll_runtime_heap_fallback() =
+        reinterpret_cast<void*>(std::uintptr_t{0x3000});
+    autodll_record_region_size_fallback() = 0U;
     configure_patterns({}, parts[3], parts.size() > 4 ? parts[4] : "");
     result = pointer_offset(
         allocate_autodll_block_with_retry(
@@ -190,6 +191,7 @@ inline std::string run(const AutoDllRuntimeFoundationVector& vector) {
 
   reset_autodll_record_arena_dependencies();
   reset_autodll_runtime_allocator_dependencies();
+  reset_autodll_runtime_heap_dependencies();
   reset_autodll_runtime_dependencies();
 
   auto& record_dependencies = autodll_record_arena_dependencies();
@@ -215,7 +217,6 @@ inline std::string run(const AutoDllRuntimeFoundationVector& vector) {
   }
 
   const auto& record_state = *record_dependencies.state;
-  const auto& allocator_state = *allocator_dependencies.state;
   std::ostringstream output;
   output << vector.name << ' ' << detail::hex32(result)
          << " events=" << detail::events << ' ';
@@ -232,10 +233,12 @@ inline std::string run(const AutoDllRuntimeFoundationVector& vector) {
            << ':' << detail::hex32(record_state.group_capacity) << ':'
            << detail::hex32(record_state.current_group_index);
   } else {
-    output << "allocator=" << detail::hex32(allocator_state.startup_mode) << ':'
+    output << "allocator="
+           << detail::hex32(autodll_runtime_heap_mode_fallback()) << ':'
            << detail::hex32(static_cast<std::uint32_t>(
-                  reinterpret_cast<std::uintptr_t>(allocator_state.heap)))
-           << ':' << detail::hex32(allocator_state.small_allocation_limit);
+                  reinterpret_cast<std::uintptr_t>(
+                      autodll_runtime_heap_fallback())))
+           << ':' << detail::hex32(autodll_record_region_size_fallback());
   }
   return output.str();
 }

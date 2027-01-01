@@ -9,8 +9,11 @@
 #include <caocao/native/autodll_locale.hpp>
 #include <caocao/native/autodll_onexit.hpp>
 #include <caocao/native/autodll_process_notification.hpp>
+#include <caocao/native/autodll_record_arena.hpp>
 #include <caocao/native/autodll_runtime_banner.hpp>
+#include <caocao/native/autodll_runtime_allocator.hpp>
 #include <caocao/native/autodll_runtime_diagnostics.hpp>
+#include <caocao/native/autodll_runtime_heap.hpp>
 #include <caocao/native/autodll_runtime_queries.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/autodll_runtime_doexit.hpp>
@@ -58,8 +61,14 @@ int autodll_locale_release_count = 0;
 int autodll_record_free_count = 0;
 void* autodll_record_freed_pointer = nullptr;
 std::uint32_t autodll_code_page_lock_count = 0U;
+std::uint32_t autodll_heap_allocate_count = 0U;
+std::uint32_t autodll_special_allocate_count = 0U;
+std::uint32_t autodll_allocator_lock_count = 0U;
+void* autodll_seen_heap = nullptr;
+std::uint32_t autodll_seen_heap_bytes = 0U;
 std::array<std::uint32_t, 2> autodll_banner_messages{};
 std::array<std::uint8_t, 0x220> autodll_code_page_cache{};
+std::array<std::uint8_t, 0x180> autodll_heap_storage{};
 caocao::native::AutoDllThreadRecord autodll_locale_test_record{};
 std::uint32_t autosave_slot_seen = 0U;
 std::uint32_t unhooked_handle_seen = 0U;
@@ -191,6 +200,23 @@ void __cdecl count_autodll_code_page_lock(std::uint32_t) noexcept {
 void __cdecl free_autodll_record(void* pointer) noexcept {
   ++autodll_record_free_count;
   autodll_record_freed_pointer = pointer;
+}
+
+void* __cdecl special_allocate_autodll_block(std::uint32_t) noexcept {
+  ++autodll_special_allocate_count;
+  return autodll_heap_storage.data() + 0x80U;
+}
+
+void* __stdcall allocate_autodll_heap_block(
+    void* heap, std::uint32_t, std::uint32_t bytes) noexcept {
+  ++autodll_heap_allocate_count;
+  autodll_seen_heap = heap;
+  autodll_seen_heap_bytes = bytes;
+  return autodll_heap_storage.data();
+}
+
+void __cdecl count_autodll_allocator_lock(std::uint32_t) noexcept {
+  ++autodll_allocator_lock_count;
 }
 
 bool verify_koeicda_state() {
@@ -509,6 +535,118 @@ int main() {
     std::cerr << "AutoDLL runtime initialized state was not shared\n";
     return 1;
   }
+  reset_autodll_record_arena_dependencies();
+  reset_autodll_runtime_heap_dependencies();
+  reset_autodll_runtime_allocator_dependencies();
+  reset_autodll_runtime_query_dependencies();
+  const auto& autodll_record_state =
+      *autodll_record_arena_dependencies().state;
+  const auto& autodll_heap_state =
+      *autodll_runtime_heap_dependencies().state;
+  if (&autodll_record_state.first_group !=
+          &autodll_record_first_group_fallback() ||
+      &autodll_record_state.region_count !=
+          &autodll_record_region_count_fallback() ||
+      &autodll_record_state.allocation !=
+          &autodll_record_allocation_fallback() ||
+      &autodll_record_state.region_size !=
+          &autodll_record_region_size_fallback() ||
+      &autodll_record_state.current_group !=
+          &autodll_record_current_group_fallback() ||
+      &autodll_record_state.group_capacity !=
+          &autodll_record_group_capacity_fallback() ||
+      &autodll_record_state.current_group_index !=
+          &autodll_record_current_group_index_fallback() ||
+      &autodll_heap_state.heap != &autodll_runtime_heap_fallback() ||
+      &autodll_heap_state.heap_mode !=
+          &autodll_runtime_heap_mode_fallback() ||
+      autodll_heap_state.arena != &autodll_record_state) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL heap/record fallback storage is not shared\n";
+    return 1;
+  }
+  auto& autodll_allocator = autodll_runtime_allocator_dependencies();
+  autodll_allocator.enter_lock = &count_autodll_allocator_lock;
+  autodll_allocator.release_lock = &count_autodll_allocator_lock;
+  autodll_allocator.special_allocate = &special_allocate_autodll_block;
+  autodll_allocator.heap_allocate = &allocate_autodll_heap_block;
+  autodll_runtime_heap_mode_fallback() = 1U;
+  autodll_runtime_heap_fallback() =
+      reinterpret_cast<void*>(std::uintptr_t{0x12345678U});
+  autodll_record_region_size_fallback() = 0U;
+  autodll_heap_allocate_count = 0U;
+  autodll_special_allocate_count = 0U;
+  autodll_allocator_lock_count = 0U;
+  autodll_seen_heap = nullptr;
+  autodll_seen_heap_bytes = 0U;
+  if (allocate_autodll_runtime_block(0x21U) !=
+          autodll_heap_storage.data() ||
+      autodll_heap_allocate_count != 1U ||
+      autodll_special_allocate_count != 0U ||
+      autodll_allocator_lock_count != 0U ||
+      autodll_seen_heap !=
+          reinterpret_cast<void*>(std::uintptr_t{0x12345678U}) ||
+      autodll_seen_heap_bytes != 0x21U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL allocator did not read shared heap/mode\n";
+    return 1;
+  }
+  autodll_runtime_heap_mode_fallback() = 3U;
+  autodll_record_region_size_fallback() = 0x3F8U;
+  autodll_heap_allocate_count = 0U;
+  autodll_special_allocate_count = 0U;
+  autodll_allocator_lock_count = 0U;
+  if (allocate_autodll_runtime_block(0x20U) !=
+          autodll_heap_storage.data() + 0x80U ||
+      autodll_heap_allocate_count != 0U ||
+      autodll_special_allocate_count != 1U ||
+      autodll_allocator_lock_count != 2U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL allocator did not read shared small-block limit\n";
+    return 1;
+  }
+  reset_autodll_record_arena_dependencies();
+  auto& autodll_arena = autodll_record_arena_dependencies();
+  autodll_arena.heap_allocate = &allocate_autodll_heap_block;
+  autodll_runtime_heap_fallback() =
+      reinterpret_cast<void*>(std::uintptr_t{0x87654321U});
+  autodll_heap_allocate_count = 0U;
+  autodll_seen_heap = nullptr;
+  autodll_seen_heap_bytes = 0U;
+  if (initialize_autodll_record_arena(0x3F8U) != 1U ||
+      autodll_heap_allocate_count != 1U ||
+      autodll_seen_heap !=
+          reinterpret_cast<void*>(std::uintptr_t{0x87654321U}) ||
+      autodll_seen_heap_bytes != 0x140U ||
+      autodll_record_allocation_fallback() != autodll_heap_storage.data() ||
+      autodll_record_current_group_fallback() !=
+          autodll_heap_storage.data() ||
+      autodll_record_region_count_fallback() != 0U ||
+      autodll_record_region_size_fallback() != 0x3F8U ||
+      autodll_record_group_capacity_fallback() != 0x10U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL record arena did not read shared heap state\n";
+    return 1;
+  }
+  std::array<AutoDllRuntimeRecord, 2> autodll_query_records{};
+  autodll_query_records[0].base_address = 0x1000U;
+  autodll_query_records[1].base_address = 0x2000U;
+  autodll_record_allocation_fallback() = autodll_query_records.data();
+  autodll_record_region_count_fallback() = 2U;
+  reset_autodll_runtime_query_dependencies();
+  if (find_autodll_containing_record(0x1010U) !=
+          &autodll_query_records[0] ||
+      find_autodll_containing_record(0x101FFFU) !=
+          &autodll_query_records[1] ||
+      find_autodll_containing_record(0x300000U) != nullptr) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "AutoDLL runtime query did not read shared record arena\n";
+    return 1;
+  }
+  reset_autodll_record_arena_dependencies();
+  reset_autodll_runtime_heap_dependencies();
+  reset_autodll_runtime_allocator_dependencies();
+  reset_autodll_runtime_query_dependencies();
   reset_autodll_get_string_type_dependencies();
   reset_autodll_lcmap_string_dependencies();
   reset_autodll_code_page_dependencies();

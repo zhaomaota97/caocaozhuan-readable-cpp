@@ -2,6 +2,7 @@
 
 #include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/autodll_record_arena.hpp>
 #include <caocao/native/autodll_runtime_queries.hpp>
 
 #include <array>
@@ -151,9 +152,9 @@ inline void execute(const std::string& operation, std::uint32_t& result) {
     result = select_autodll_startup_mode();
   } else if (parts[0] == "prepareRecords") {
     record_offset = parse_hex(parts[1]);
-    state.record_count = parse_hex(parts[2]);
-    state.records = reinterpret_cast<AutoDllRuntimeRecord*>(
-        record_buffer.data() + record_offset);
+    autodll_record_region_count_fallback() = parse_hex(parts[2]);
+    autodll_record_allocation_fallback() =
+        record_buffer.data() + record_offset;
   } else if (parts[0] == "setRecord") {
     const auto index = static_cast<std::size_t>(parse_hex(parts[1]));
     write_word(record_buffer.data() + record_offset + index * 0x14U,
@@ -189,6 +190,7 @@ inline std::string run(const AutoDllRuntimeQueryVector& vector) {
   detail::record_offset = 0xFFFFFFFFU;
   autodll_platform_type_fallback() = 0U;
   autodll_runtime_version_fallback() = 0U;
+  reset_autodll_record_arena_dependencies();
   reset_autodll_lock_dependencies();
   reset_autodll_runtime_query_dependencies();
   auto& lock_dependencies = autodll_lock_dependencies();
@@ -221,7 +223,8 @@ inline std::string run(const AutoDllRuntimeQueryVector& vector) {
          << ':' << detail::hex32(detail::normalized_vtable())
          << ':' << detail::hex32(detail::read_word(detail::object_buffer.data(),
                                                    0x5C))
-         << " records=" << detail::hex32(state.record_count) << ':'
+         << " records=" << detail::hex32(autodll_record_region_count_fallback())
+         << ':'
          << detail::hex32(detail::record_offset);
   return output.str();
 }

@@ -3,6 +3,7 @@
 
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_record_arena.hpp>
+#include <caocao/native/autodll_runtime_heap.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -19,29 +20,40 @@ AutoDllRuntimeAllocatorState default_state{};
 constexpr std::uintptr_t kNativeSmallAllocationLimitPreferredAddress = 0x1000A5D4U;
 constexpr std::uintptr_t kNativeHeapPreferredAddress = 0x1000A820U;
 constexpr std::uintptr_t kNativeStartupModePreferredAddress = 0x1000A824U;
-bool uses_native_state(AutoDllRuntimeAllocatorState* state) noexcept {
-  return state == &default_state && native_image_is_mapped();
-}
 
 std::uint32_t& startup_mode_value(
     AutoDllRuntimeAllocatorState* state) noexcept {
-  return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeStartupModePreferredAddress))
-             : state->startup_mode;
+  if (state == &default_state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<std::uint32_t*>(
+          autodll_native_address(kNativeStartupModePreferredAddress));
+    }
+    return autodll_runtime_heap_mode_fallback();
+  }
+  return state->startup_mode;
 }
 
 void*& heap_value(AutoDllRuntimeAllocatorState* state) noexcept {
-  return uses_native_state(state)
-             ? *reinterpret_cast<void**>(autodll_native_address(kNativeHeapPreferredAddress))
-             : state->heap;
+  if (state == &default_state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<void**>(
+          autodll_native_address(kNativeHeapPreferredAddress));
+    }
+    return autodll_runtime_heap_fallback();
+  }
+  return state->heap;
 }
 
 std::uint32_t& small_allocation_limit_value(
     AutoDllRuntimeAllocatorState* state) noexcept {
-  return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(
-                   autodll_native_address(kNativeSmallAllocationLimitPreferredAddress))
-             : state->small_allocation_limit;
+  if (state == &default_state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<std::uint32_t*>(
+          autodll_native_address(kNativeSmallAllocationLimitPreferredAddress));
+    }
+    return autodll_record_region_size_fallback();
+  }
+  return state->small_allocation_limit;
 }
 
 void* __cdecl default_special_allocate(std::uint32_t size) noexcept {

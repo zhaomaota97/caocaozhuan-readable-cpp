@@ -115,6 +115,14 @@ void reset_autodll_runtime_heap_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
+void*& autodll_runtime_heap_fallback() noexcept {
+  return default_state.heap;
+}
+
+std::uint32_t& autodll_runtime_heap_mode_fallback() noexcept {
+  return default_state.heap_mode;
+}
+
 std::uint32_t __cdecl initialize_autodll_runtime_heap(
     std::uint32_t heap_argument) noexcept {
   auto& hooks = dependencies;
@@ -123,7 +131,8 @@ std::uint32_t __cdecl initialize_autodll_runtime_heap(
       hooks.create_heap(heap_argument == 0U ? 1U : 0U, 0x1000U, 0U);
   if (heap_value(&state) == nullptr) return 0;
   heap_mode_value(&state) = hooks.select_heap_mode();
-  autodll_record_arena_dependencies().heap = heap_value(&state);
+  autodll_record_arena_dependencies().heap =
+      hooks.state == &default_state ? nullptr : heap_value(&state);
   if (heap_mode_value(&state) == 3U &&
       hooks.initialize_small_block_heap(0x3F8U) == 0U) {
     hooks.destroy_heap(heap_value(&state));

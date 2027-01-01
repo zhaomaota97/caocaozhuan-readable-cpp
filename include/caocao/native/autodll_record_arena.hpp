@@ -39,6 +39,13 @@ struct AutoDllRecordArenaDependencies {
 
 AutoDllRecordArenaDependencies& autodll_record_arena_dependencies() noexcept;
 void reset_autodll_record_arena_dependencies() noexcept;
+void*& autodll_record_first_group_fallback() noexcept;
+std::uint32_t& autodll_record_region_count_fallback() noexcept;
+void*& autodll_record_allocation_fallback() noexcept;
+std::uint32_t& autodll_record_region_size_fallback() noexcept;
+void*& autodll_record_current_group_fallback() noexcept;
+std::uint32_t& autodll_record_group_capacity_fallback() noexcept;
+std::uint32_t& autodll_record_current_group_index_fallback() noexcept;
 
 // True only when the supplied state is the default state and the original
 // image is mapped. Small-block operations use this to address the same

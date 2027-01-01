@@ -4,6 +4,7 @@
 #include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_onexit.hpp>
+#include <caocao/native/autodll_record_arena.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdlib>
@@ -32,8 +33,13 @@ std::uint32_t& state_word_value(
 
 AutoDllRuntimeRecord* records_value(
     AutoDllRuntimeQueryState* state) noexcept {
-  if (state == &default_state && native_image_is_mapped()) {
-    return *reinterpret_cast<AutoDllRuntimeRecord**>(autodll_native_address(kNativeRecordsPreferredAddress));
+  if (state == &default_state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<AutoDllRuntimeRecord**>(
+          autodll_native_address(kNativeRecordsPreferredAddress));
+    }
+    return static_cast<AutoDllRuntimeRecord*>(
+        autodll_record_allocation_fallback());
   }
   return state->records;
 }
@@ -61,7 +67,14 @@ std::uint32_t runtime_version_value(AutoDllRuntimeQueryState* state) noexcept {
 }
 
 std::uint32_t record_count_value(AutoDllRuntimeQueryState* state) noexcept {
-  return state_word_value(state, &state->record_count, autodll_native_address(kNativeRecordCountPreferredAddress));
+  if (state == &default_state) {
+    if (native_image_is_mapped()) {
+      return *reinterpret_cast<std::uint32_t*>(
+          autodll_native_address(kNativeRecordCountPreferredAddress));
+    }
+    return autodll_record_region_count_fallback();
+  }
+  return state->record_count;
 }
 
 std::uint32_t expected_cookie_value(AutoDllRuntimeQueryState* state) noexcept {

@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_record_arena.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
+#include <caocao/native/autodll_runtime_heap.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstring>
@@ -113,9 +114,14 @@ AutoDllRecordArenaDependencies make_default_dependencies() noexcept {
 AutoDllRecordArenaDependencies dependencies = make_default_dependencies();
 
 void*& heap_dependency_value() noexcept {
-  return uses_native_state(dependencies.state)
-             ? *reinterpret_cast<void**>(autodll_native_address(kNativeHeapPreferredAddress))
-             : dependencies.heap;
+  if (uses_native_state(dependencies.state)) {
+    return *reinterpret_cast<void**>(
+        autodll_native_address(kNativeHeapPreferredAddress));
+  }
+  if (dependencies.heap == nullptr) {
+    return autodll_runtime_heap_fallback();
+  }
+  return dependencies.heap;
 }
 
 }  // namespace
@@ -128,6 +134,34 @@ autodll_record_arena_dependencies() noexcept {
 void reset_autodll_record_arena_dependencies() noexcept {
   default_state = {};
   dependencies = make_default_dependencies();
+}
+
+void*& autodll_record_first_group_fallback() noexcept {
+  return default_state.first_group;
+}
+
+std::uint32_t& autodll_record_region_count_fallback() noexcept {
+  return default_state.region_count;
+}
+
+void*& autodll_record_allocation_fallback() noexcept {
+  return default_state.allocation;
+}
+
+std::uint32_t& autodll_record_region_size_fallback() noexcept {
+  return default_state.region_size;
+}
+
+void*& autodll_record_current_group_fallback() noexcept {
+  return default_state.current_group;
+}
+
+std::uint32_t& autodll_record_group_capacity_fallback() noexcept {
+  return default_state.group_capacity;
+}
+
+std::uint32_t& autodll_record_current_group_index_fallback() noexcept {
+  return default_state.current_group_index;
 }
 
 bool autodll_record_arena_uses_native_state(

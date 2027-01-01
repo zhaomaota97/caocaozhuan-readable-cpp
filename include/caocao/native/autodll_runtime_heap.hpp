@@ -44,6 +44,8 @@ struct AutoDllRuntimeHeapDependencies {
 
 AutoDllRuntimeHeapDependencies& autodll_runtime_heap_dependencies() noexcept;
 void reset_autodll_runtime_heap_dependencies() noexcept;
+void*& autodll_runtime_heap_fallback() noexcept;
+std::uint32_t& autodll_runtime_heap_mode_fallback() noexcept;
 
 // Native entry 0x100022A8: create AutoDLL's private heap, select the allocator
 // mode, and initialize the mode-three small-block table. A mode-three table

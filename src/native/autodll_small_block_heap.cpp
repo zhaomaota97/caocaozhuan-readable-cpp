@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_record_arena.hpp>
+#include <caocao/native/autodll_runtime_heap.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
 #include <cstring>
@@ -76,9 +77,14 @@ std::uint32_t& current_group_index_value(
 }
 
 void*& heap_value(AutoDllRecordArenaDependencies& dependencies) noexcept {
-  return uses_native_state(dependencies.state)
-             ? *reinterpret_cast<void**>(autodll_native_address(kNativeHeapPreferredAddress))
-             : dependencies.heap;
+  if (uses_native_state(dependencies.state)) {
+    return *reinterpret_cast<void**>(
+        autodll_native_address(kNativeHeapPreferredAddress));
+  }
+  if (dependencies.heap == nullptr) {
+    return autodll_runtime_heap_fallback();
+  }
+  return dependencies.heap;
 }
 
 std::uint32_t small_block_class(std::uint32_t size) noexcept {
