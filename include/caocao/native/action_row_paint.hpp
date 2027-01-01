@@ -72,6 +72,8 @@ struct ActionRowPaintDependencies {
 ActionRowPaintDependencies& action_row_paint_dependencies() noexcept;
 void reset_action_row_paint_dependencies() noexcept;
 ActionRowPaintState& action_row_paint_state() noexcept;
+std::uint32_t& action_row_paint_initialized_storage() noexcept;
+std::uint8_t* action_row_paint_resources_storage() noexcept;
 
 // Paint one action-list row beneath an owner-drawn item. Initialize the four
 // fixed 2-by-5 tile resources once, convert the control origin into the

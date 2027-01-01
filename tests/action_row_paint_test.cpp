@@ -1,4 +1,5 @@
 #include <caocao/native/action_row_paint.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstddef>
 #include <cstdio>
@@ -271,6 +272,14 @@ void test_laid_out_row_skips_tile_and_fill() {
 }  // namespace
 
 int main() {
+  native::set_native_image_mapped(true);
+  const bool mapped_storage_matches =
+      &native::action_row_paint_initialized_storage() ==
+          reinterpret_cast<std::uint32_t*>(0x004B6050U) &&
+      native::action_row_paint_resources_storage() ==
+          reinterpret_cast<std::uint8_t*>(0x004B6168U);
+  native::set_native_image_mapped(false);
+  if (!mapped_storage_matches) return 1;
   test_first_color();
   test_laid_out_row_skips_tile_and_fill();
   test_resource_selection_and_one_time_initialization();

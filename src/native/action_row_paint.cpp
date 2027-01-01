@@ -1,6 +1,7 @@
 #include <caocao/native/action_row_paint.hpp>
 
 #include <caocao/native/action_panel_runtime.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/window_paint_tiled.hpp>
@@ -25,6 +26,8 @@ constexpr std::size_t kFirstRowColorOffset = 0x28U;
 constexpr std::size_t kSecondRowColorOffset = 0x2cU;
 constexpr std::size_t kResourceStride = 0x10cU;
 constexpr std::uint32_t kChildWindowStyle = 0x40000000U;
+constexpr std::uintptr_t kNativeInitialized = 0x004B6050U;
+constexpr std::uintptr_t kNativeResources = 0x004B6168U;
 
 template <typename T>
 T read_field(const void* object, std::size_t offset) noexcept {
@@ -126,6 +129,20 @@ std::intptr_t __stdcall default_send_message(
 
 ActionRowPaintState state;
 
+std::uint32_t& row_paint_initialized(ActionRowPaintState& value) noexcept {
+  if (native_image_is_mapped() && &value == &state) {
+    return action_row_paint_initialized_storage();
+  }
+  return value.initialized;
+}
+
+std::uint8_t* row_paint_resources(ActionRowPaintState& value) noexcept {
+  if (native_image_is_mapped() && &value == &state) {
+    return action_row_paint_resources_storage();
+  }
+  return value.resources.data();
+}
+
 const ActionRowPaintDependencies kDefaultDependencies = {
     &state,
     &default_initialize_resource,
@@ -151,11 +168,13 @@ ActionRowPaintDependencies dependencies = kDefaultDependencies;
 
 void initialize_resources(ActionRowPaintDependencies& hooks) noexcept {
   auto& value = *hooks.state;
-  if (value.initialized != 0U) return;
-  value.initialized = 1U;
+  auto& initialized = row_paint_initialized(value);
+  if (initialized != 0U) return;
+  initialized = 1U;
+  auto* const resources = row_paint_resources(value);
   for (std::size_t index = 0; index < 4U; ++index) {
     hooks.initialize_resource(
-        value.resources.data() + index * kResourceStride, nullptr, 2U, 5U);
+        resources + index * kResourceStride, nullptr, 2U, 5U);
   }
   (void)hooks.register_cleanup(static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(&destroy_fixed_action_panel_objects)));
@@ -176,7 +195,7 @@ void* choose_resource(
   } else if (row_color == 0x010000aaU) {
     selected = 2U;
   }
-  return hooks.state->resources.data() + selected * kResourceStride;
+  return row_paint_resources(*hooks.state) + selected * kResourceStride;
 }
 
 }  // namespace
@@ -191,6 +210,20 @@ void reset_action_row_paint_dependencies() noexcept {
 
 ActionRowPaintState& action_row_paint_state() noexcept {
   return state;
+}
+
+std::uint32_t& action_row_paint_initialized_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeInitialized);
+  }
+  return state.initialized;
+}
+
+std::uint8_t* action_row_paint_resources_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(kNativeResources);
+  }
+  return state.resources.data();
 }
 
 void __fastcall paint_action_row_background(
