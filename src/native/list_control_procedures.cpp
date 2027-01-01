@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_dialog_list_window.hpp>
 #include <caocao/native/action_dialog_window_routing.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/rich_edit_container_message.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -18,12 +19,14 @@ namespace {
 
 constexpr std::uint32_t kActionTableBase = 0x004AE4E0U;
 constexpr std::uint32_t kActionTableStride = 0x3CU;
+constexpr std::uintptr_t kNativeReceiverState = 0x004B68D8U;
 const char* const kDecimalFormat =
     reinterpret_cast<const char*>(static_cast<std::uintptr_t>(0x0048E778U));
 const char* const kEmptyFormat =
     reinterpret_cast<const char*>(static_cast<std::uintptr_t>(0x0048E77CU));
 
 ListControlProcedureState current_state = {};
+static_assert(sizeof(ListControlProcedureState) == 0x10U);
 
 #if defined(_M_IX86)
 __declspec(naked) std::uint32_t __stdcall call_thiscall_u32x2_return_raw(
@@ -217,6 +220,10 @@ extern "C" std::uint32_t __cdecl list_control_format_impl(
 }
 
 ListControlProcedureState& list_control_procedure_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<ListControlProcedureState*>(
+        kNativeReceiverState);
+  }
   return current_state;
 }
 
@@ -226,7 +233,7 @@ list_control_procedure_dependencies() noexcept {
 }
 
 void reset_list_control_procedure_state() noexcept {
-  current_state = {};
+  if (!native_image_is_mapped()) current_state = {};
 }
 
 void reset_list_control_procedure_dependencies() noexcept {

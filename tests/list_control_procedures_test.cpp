@@ -1,5 +1,7 @@
 #include "support/list_control_procedures_fixture.hpp"
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #include <cstddef>
 #include <iostream>
 #include <string>
@@ -113,6 +115,13 @@ std::string expected_output(const Vector& vector) {
 
 int main() {
   using namespace list_control_procedures_test_support;
+  caocao::native::set_native_image_mapped(true);
+  const bool mapped_state_matches =
+      &caocao::native::list_control_procedure_state() ==
+      reinterpret_cast<caocao::native::ListControlProcedureState*>(
+          0x004B68D8U);
+  caocao::native::set_native_image_mapped(false);
+  if (!mapped_state_matches) return 9;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/list_control_procedures.tsv");
   if (vectors.size() != 24U) return 10;
