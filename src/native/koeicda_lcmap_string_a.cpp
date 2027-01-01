@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_lcmap_string_a.hpp>
 #include <caocao/native/koeicda_convert_code_page.hpp>
 #include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/koeicda_get_string_type_a.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -18,12 +19,9 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uintptr_t kNativeDefaultLocalePreferredAddress = 0x10008C90U;
-constexpr std::uintptr_t kNativeDefaultCodePagePreferredAddress = 0x10008CA0U;
 constexpr std::uintptr_t kNativeModePreferredAddress = 0x10008CD0U;
 
 std::uint32_t default_mode = 0U;
-std::uint32_t default_locale = 0U;
-std::uint32_t default_code_page = 0U;
 
 std::uint32_t& state_value(
     std::uint32_t* configured, std::uint32_t* fallback,
@@ -41,14 +39,16 @@ std::uint32_t& mode_value(std::uint32_t* configured) noexcept {
 
 std::uint32_t& locale_value(std::uint32_t* configured) noexcept {
   return state_value(
-      configured, &default_locale,
+      configured, &koeicda_string_type_locale_fallback(),
       koeicda_native_address(kNativeDefaultLocalePreferredAddress));
 }
 
 std::uint32_t& code_page_value(std::uint32_t* configured) noexcept {
-  return state_value(
-      configured, &default_code_page,
-      koeicda_native_address(kNativeDefaultCodePagePreferredAddress));
+  if (configured ==
+      &koeicda_runtime_dependencies().multibyte_cache.process_code_page) {
+    return koeicda_multibyte_process_code_page_value();
+  }
+  return *configured;
 }
 
 int __stdcall default_map_string_w(
@@ -111,8 +111,8 @@ void __cdecl default_free(void* memory) noexcept {
 
 const KoeicdaLcmapStringDependencies kDefaultDependencies = {
     &default_mode,
-    &default_locale,
-    &default_code_page,
+    &koeicda_string_type_locale_fallback(),
+    &koeicda_runtime_dependencies().multibyte_cache.process_code_page,
     &default_map_string_w,
     &default_map_string_a,
     &default_multi_byte_to_wide_char,
@@ -135,8 +135,8 @@ KoeicdaLcmapStringDependencies& koeicda_lcmap_string_dependencies() noexcept {
 void reset_koeicda_lcmap_string_dependencies() noexcept {
   if (!native_image_is_mapped()) {
     default_mode = 0U;
-    default_locale = 0U;
-    default_code_page = 0U;
+    koeicda_string_type_locale_fallback() = 0U;
+    koeicda_multibyte_process_code_page_value() = 0U;
   }
   dependencies = kDefaultDependencies;
 }

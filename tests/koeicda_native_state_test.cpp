@@ -7,7 +7,9 @@
 #include <caocao/native/koeicda_command_line.hpp>
 #include <caocao/native/koeicda_dll_main_crt_startup.hpp>
 #include <caocao/native/koeicda_exit.hpp>
+#include <caocao/native/koeicda_get_string_type_a.hpp>
 #include <caocao/native/koeicda_io_init.hpp>
+#include <caocao/native/koeicda_lcmap_string_a.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 #include <caocao/native/koeicda_runtime_message.hpp>
 #include <caocao/native/koeicda_thread_record.hpp>
@@ -303,6 +305,8 @@ int main() {
   caocao::native::reset_koeicda_crt_dependencies();
   caocao::native::reset_koeicda_runtime_dependencies();
   caocao::native::reset_koeicda_runtime_message_dependencies();
+  caocao::native::reset_koeicda_get_string_type_dependencies();
+  caocao::native::reset_koeicda_lcmap_string_dependencies();
   caocao::native::reset_koeicda_io_init_dependencies();
   caocao::native::reset_koeicda_thread_record_dependencies();
   caocao::native::reset_koeicda_command_line_dependencies();
@@ -364,6 +368,32 @@ int main() {
   koeicda_onexit_allocation_fallback() = nullptr;
   koeicda_onexit_cursor_fallback() = nullptr;
   reset_koeicda_exit_dependencies();
+  auto& string_type = koeicda_get_string_type_dependencies();
+  auto& lcmap = koeicda_lcmap_string_dependencies();
+  if (string_type.mode == lcmap.mode ||
+      string_type.default_locale !=
+          &koeicda_string_type_locale_fallback() ||
+      lcmap.default_locale != &koeicda_string_type_locale_fallback() ||
+      string_type.default_code_page !=
+          &runtime.multibyte_cache.process_code_page ||
+      lcmap.default_code_page !=
+          &runtime.multibyte_cache.process_code_page) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda string locale/code-page storage is not shared\n";
+    return 1;
+  }
+  koeicda_string_type_locale_fallback() = 0x7U;
+  koeicda_multibyte_process_code_page_value() = 0x3A8U;
+  if (*string_type.default_locale != 0x7U ||
+      *lcmap.default_locale != 0x7U ||
+      *string_type.default_code_page != 0x3A8U ||
+      *lcmap.default_code_page != 0x3A8U) {
+    ::VirtualFree(support, 0, MEM_RELEASE);
+    std::cerr << "Koeicda string locale/code-page read mismatch\n";
+    return 1;
+  }
+  reset_koeicda_get_string_type_dependencies();
+  reset_koeicda_lcmap_string_dependencies();
   ::VirtualFree(support, 0, MEM_RELEASE);
 
   if (!koeicda_ok || !autodll_ok) {

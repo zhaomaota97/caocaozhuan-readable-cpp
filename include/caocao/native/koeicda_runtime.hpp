@@ -217,6 +217,7 @@ std::uint32_t& koeicda_new_handler_mode_value() noexcept;
 std::uint32_t& koeicda_banner_mode_value() noexcept;
 std::uint32_t& koeicda_banner_secondary_mode_value() noexcept;
 std::uint8_t*& koeicda_multibyte_cache_block_value() noexcept;
+std::uint32_t& koeicda_multibyte_process_code_page_value() noexcept;
 char*& koeicda_environment_strings_value() noexcept;
 void*& koeicda_onexit_allocation_fallback() noexcept;
 void*& koeicda_onexit_cursor_fallback() noexcept;

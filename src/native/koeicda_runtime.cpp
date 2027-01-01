@@ -522,6 +522,10 @@ std::uint8_t*& koeicda_multibyte_cache_block_value() noexcept {
   return multibyte_cache_block(&default_sbcs_state);
 }
 
+std::uint32_t& koeicda_multibyte_process_code_page_value() noexcept {
+  return multibyte_process_code_page(&default_sbcs_state);
+}
+
 char*& koeicda_environment_strings_value() noexcept {
   return environment_strings_value();
 }

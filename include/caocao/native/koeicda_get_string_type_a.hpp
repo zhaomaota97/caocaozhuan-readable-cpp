@@ -41,6 +41,7 @@ struct KoeicdaGetStringTypeDependencies {
 KoeicdaGetStringTypeDependencies&
 koeicda_get_string_type_dependencies() noexcept;
 void reset_koeicda_get_string_type_dependencies() noexcept;
+std::uint32_t& koeicda_string_type_locale_fallback() noexcept;
 
 // Native entry 0x10004D88. Probe GetStringTypeW once and select its native
 // entry point, its ANSI fallback, or an unresolved mode. The wide path accepts

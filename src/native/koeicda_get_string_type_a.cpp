@@ -23,7 +23,6 @@ constexpr std::uintptr_t kNativeModePreferredAddress = 0x10008CA8U;
 
 std::uint32_t default_mode = 0U;
 std::uint32_t default_locale = 0U;
-std::uint32_t default_code_page = 0U;
 
 std::uint32_t& state_value(
     std::uint32_t* configured, std::uint32_t* fallback,
@@ -41,14 +40,16 @@ std::uint32_t& mode_value(std::uint32_t* configured) noexcept {
 
 std::uint32_t& locale_value(std::uint32_t* configured) noexcept {
   return state_value(
-      configured, &default_locale,
+      configured, &koeicda_string_type_locale_fallback(),
       koeicda_native_address(kNativeDefaultLocalePreferredAddress));
 }
 
 std::uint32_t& code_page_value(std::uint32_t* configured) noexcept {
-  return state_value(
-      configured, &default_code_page,
-      koeicda_native_address(kNativeDefaultCodePagePreferredAddress));
+  if (configured ==
+      &koeicda_runtime_dependencies().multibyte_cache.process_code_page) {
+    return koeicda_multibyte_process_code_page_value();
+  }
+  return *configured;
 }
 
 int __stdcall default_get_string_type_w(
@@ -102,8 +103,8 @@ void __cdecl default_free(void* memory) noexcept {
 
 const KoeicdaGetStringTypeDependencies kDefaultDependencies = {
     &default_mode,
-    &default_locale,
-    &default_code_page,
+    &koeicda_string_type_locale_fallback(),
+    &koeicda_runtime_dependencies().multibyte_cache.process_code_page,
     &default_get_string_type_w,
     &default_get_string_type_a,
     &default_multi_byte_to_wide_char,
@@ -126,10 +127,14 @@ koeicda_get_string_type_dependencies() noexcept {
 void reset_koeicda_get_string_type_dependencies() noexcept {
   if (!native_image_is_mapped()) {
     default_mode = 0U;
-    default_locale = 0U;
-    default_code_page = 0U;
+    koeicda_string_type_locale_fallback() = 0U;
+    koeicda_multibyte_process_code_page_value() = 0U;
   }
   dependencies = kDefaultDependencies;
+}
+
+std::uint32_t& koeicda_string_type_locale_fallback() noexcept {
+  return default_locale;
 }
 
 int __cdecl get_koeicda_string_type_a(
