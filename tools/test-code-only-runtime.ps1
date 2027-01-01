@@ -1365,79 +1365,24 @@ try {
     }
 
     function Get-LiveBattleOccupiedCells {
-        # The native selector marks a movement destination unavailable when
-        # the occupant table names any configured unit there. Read that same
-        # 0x4AF7B8 table directly instead of inferring occupancy from a sprite
-        # frame, which can lag by a native action frame.
-        $process = Get-Process -Id $gameProcessId -ErrorAction Stop
-        $module = $process.Modules | Where-Object {
-            $_.ModuleName -ieq [IO.Path]::GetFileName($process.Path)
-        } | Select-Object -First 1
-        if ($null -eq $module) {
-            throw ('game executable module is unavailable for pid {0}' -f
-                $gameProcessId)
+        # The native 0x4AF7B8 occupant table is paint-state, not logical
+        # occupancy. It can remain one movement frame behind while an action
+        # target selector is open: after unit 0 arrives at 25,8 the table can
+        # still claim 25,8 is empty and 25,9 is occupied by unit 0. Reading the
+        # live 0x24-byte unit records avoids filtering the actor's next legal
+        # corridor cell and prevents the positional acceptance driver from
+        # repeatedly confirming its current cell forever.
+        $occupied = @{}
+        foreach ($unitRecord in @(Get-LiveBattleUnitRoster)) {
+            if ([int] $unitRecord.Config -ne 2 -or
+                    [int] $unitRecord.X -eq 0xFF -or
+                    [int] $unitRecord.Y -eq 0xFF) {
+                continue
+            }
+            $occupied[('{0},{1}' -f
+                [int] $unitRecord.X, [int] $unitRecord.Y)] = $true
         }
-        $handle = [CaoCaoAcceptanceMemory]::OpenProcess(
-            0x0010, $false, $gameProcessId)
-        if ($handle -eq [IntPtr]::Zero) {
-            throw ('OpenProcess failed for pid {0}: {1}' -f
-                $gameProcessId,
-                [Runtime.InteropServices.Marshal]::GetLastWin32Error())
-        }
-        try {
-            $dimensions = New-Object byte[] 2
-            $dimensionsRead = [UIntPtr]::Zero
-            if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
-                    $handle,
-                    [IntPtr] ($module.BaseAddress.ToInt64() + 0x0B422C),
-                    $dimensions, [UIntPtr]::new(2), [ref] $dimensionsRead)) {
-                throw ('ReadProcessMemory failed for map dimensions: {0}' -f
-                    [Runtime.InteropServices.Marshal]::GetLastWin32Error())
-            }
-            $width = [int] $dimensions[0]
-            $height = [int] $dimensions[1]
-            if ($width -le 0 -or $height -le 0) {
-                throw ('native battle map dimensions are invalid: {0}x{1}' -f
-                    $width, $height)
-            }
-            # 0x004AEB38 is the container object, not its payload. Native
-            # container_extent_pointer reads the payload base from +0x0C and
-            # applies the 0xC80 occupant-table offset to that pointer.
-            $baseBytes = New-Object byte[] 4
-            $baseRead = [UIntPtr]::Zero
-            if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
-                    $handle,
-                    [IntPtr] ($module.BaseAddress.ToInt64() + 0x0AEB44),
-                    $baseBytes, [UIntPtr]::new(4), [ref] $baseRead)) {
-                throw ('ReadProcessMemory failed for map container base: {0}' -f
-                    [Runtime.InteropServices.Marshal]::GetLastWin32Error())
-            }
-            $mapBase = [BitConverter]::ToUInt32($baseBytes, 0)
-            if ($mapBase -eq 0) {
-                throw 'native battle map container has a null payload pointer'
-            }
-            $occupants = New-Object byte[] ($width * $height)
-            $occupantsRead = [UIntPtr]::Zero
-            if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
-                    $handle,
-                    [IntPtr] ($mapBase + 0x0C80),
-                    $occupants, [UIntPtr]::new($occupants.Length),
-                    [ref] $occupantsRead)) {
-                throw ('ReadProcessMemory failed for map occupants: {0}' -f
-                    [Runtime.InteropServices.Marshal]::GetLastWin32Error())
-            }
-            $occupied = @{}
-            for ($y = 0; $y -lt $height; ++$y) {
-                for ($x = 0; $x -lt $width; ++$x) {
-                    if ([int] $occupants[$x + $y * $width] -le 0x72) {
-                        $occupied[('{0},{1}' -f $x, $y)] = $true
-                    }
-                }
-            }
-            return $occupied
-        } finally {
-            [void] [CaoCaoAcceptanceMemory]::CloseHandle($handle)
-        }
+        return $occupied
     }
 
     function Get-LatestBattleSideUnitSnapshot {
@@ -10362,7 +10307,14 @@ try {
                 } | Sort-Object {
                     if ($adjacentObjectiveEnabled -and
                             $_ -eq $AdjacentObjectiveActorUnit) {
-                        return -1
+                        # The positional actor often starts behind its escort
+                        # in a one-cell corridor. Acting first consumes its
+                        # turn against an occupied gate, then the escort moves
+                        # away after the actor can no longer follow. Let the
+                        # other friendly candidates clear the corridor and act
+                        # with the objective actor once it is the last native
+                        # candidate in the phase.
+                        return [int]::MaxValue
                     }
                     # Keep the commander for last.  The generic driver walks
                     # toward the nearest enemy and previously fed unit zero
@@ -10381,7 +10333,8 @@ try {
                 })
                 if ($adjacentObjectiveEnabled) {
                     if ($candidateUnits -contains
-                            $AdjacentObjectiveActorUnit) {
+                            $AdjacentObjectiveActorUnit -and
+                            $candidateUnits.Count -eq 1) {
                         $candidateUnits = @($AdjacentObjectiveActorUnit)
                     } else {
                         # The native active-unit list can temporarily publish
@@ -10409,7 +10362,8 @@ try {
                             Start-Sleep -Milliseconds 250
                             continue
                         }
-                        if ($actorInNativeCandidates) {
+                        if ($actorInNativeCandidates -and
+                                $candidateUnits.Count -le 1) {
                             # The native initial scan lists every eligible
                             # friendly record, including records that the
                             # selected-action entry will immediately reject.
