@@ -3,6 +3,7 @@
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 #include <caocao/native/native_module_addresses.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 namespace caocao::native {
 namespace {
@@ -40,15 +41,42 @@ KoeicdaThreadRecordDependencies make_default_dependencies() noexcept {
       runtime.lock,
       runtime.unlock,
       &release_locale_information,
-      default_initializer_address(),
-      static_temporary_reference(),
+      nullptr,
+      nullptr,
       static_cast<KoeicdaLocaleInfo*>(
           const_cast<void*>(runtime.locale_defaults.thread)),
-      static_locale_address(),
+      nullptr,
   };
 }
 
 KoeicdaThreadRecordDependencies dependencies = make_default_dependencies();
+
+void* resolved_default_initializer(
+    const KoeicdaThreadRecordDependencies& hooks) noexcept {
+  if (hooks.default_initializer_address == nullptr &&
+      native_image_is_mapped()) {
+    return default_initializer_address();
+  }
+  return hooks.default_initializer_address;
+}
+
+void* resolved_static_temporary_reference(
+    const KoeicdaThreadRecordDependencies& hooks) noexcept {
+  if (hooks.static_temporary_reference == nullptr &&
+      native_image_is_mapped()) {
+    return static_temporary_reference();
+  }
+  return hooks.static_temporary_reference;
+}
+
+KoeicdaLocaleInfo* resolved_static_locale(
+    const KoeicdaThreadRecordDependencies& hooks) noexcept {
+  if (hooks.static_locale_information == nullptr &&
+      native_image_is_mapped()) {
+    return static_locale_address();
+  }
+  return hooks.static_locale_information;
+}
 
 void decrement_if_present(std::uint32_t* pointer) noexcept {
   if (pointer != nullptr) --*pointer;
@@ -58,7 +86,7 @@ void release_temporary_reference(KoeicdaThreadRecord* record) noexcept {
   auto* reference = record->temporary_reference;
   if (reference == nullptr) return;
   if (--*reference != 0U) return;
-  if (reference == dependencies.static_temporary_reference) return;
+  if (reference == resolved_static_temporary_reference(dependencies)) return;
   dependencies.free_memory(reference);
 }
 
@@ -74,7 +102,7 @@ void release_locale_reference(KoeicdaThreadRecord* record) noexcept {
   --locale->time_reference->reference_marker;
 
   if (locale == dependencies.default_locale_information) return;
-  if (locale == dependencies.static_locale_information) return;
+  if (locale == resolved_static_locale(dependencies)) return;
   if (locale->reference_count != 0U) return;
   dependencies.release_locale_information(locale);
 }
@@ -99,7 +127,8 @@ void __stdcall release_thread_record(KoeicdaThreadRecord* record) noexcept {
   release_owned_pointer(record->owned_3c);
   release_owned_pointer(record->owned_44);
   release_owned_pointer(record->owned_48);
-  if (record->initializer_address != dependencies.default_initializer_address) {
+  if (record->initializer_address !=
+      resolved_default_initializer(dependencies)) {
     dependencies.free_memory(record->initializer_address);
   }
 
