@@ -2879,9 +2879,15 @@ try {
             [Parameter(Mandatory = $true)] [int] $Unit,
             [Parameter(Mandatory = $true)] [int] $X,
             [Parameter(Mandatory = $true)] [int] $Y,
-            [ValidateRange(1, 8)] [int] $Attempts = 4
+            [ValidateRange(1, 8)] [int] $Attempts = 4,
+            [switch] $SkipRoundReadyWait
         )
-        if (-not (Wait-PlaythroughRoundReady)) {
+        # Re-entering target selection for an action that is already open is
+        # not a new active-round entry. Waiting for `battle-active-round ready`
+        # in that state can never succeed because that record is published
+        # only after the action returns.
+        if (-not $SkipRoundReadyWait -and
+                -not (Wait-PlaythroughRoundReady)) {
             throw 'native active round did not become input-ready'
         }
         $liveUnit = @(Get-LiveBattleUnitRoster | Where-Object {
@@ -10319,33 +10325,66 @@ try {
                                 continue
                             }
                         }
-                        # No other friendly unit can advance this positional
-                        # objective. With no action in flight, the actor either
-                        # completed its turn or is blocked by native selection
-                        # state. Advance the player phase through the same
-                        # native path a right-click would use.
-                        Write-Output (('adjacent objective: actor={0} cannot ' +
-                            'act in this phase; ending friendly round ' +
-                            '(native candidates={1})') -f
-                            $AdjacentObjectiveActorUnit,
-                            ($nativeCandidates -join ','))
-                        if (-not (Invoke-PlaythroughEndFriendlyRound)) {
-                            throw ('adjacent objective could not end the ' +
-                                'friendly round after actor={0} completed ' +
-                                'its action' -f
-                                $AdjacentObjectiveActorUnit)
+                        # The actor has completed or is blocked for this round,
+                        # but the rest of the army can still clear the route to
+                        # the positional target. Let the generic native action
+                        # loop spend those candidates before ending the phase;
+                        # ending after one action per round caused the actor to
+                        # reach the native round limit with its escort idle.
+                        if ($candidateUnits.Count -eq 0) {
+                            Write-Output (('adjacent objective: actor={0} ' +
+                                'cannot act in this phase and no other ' +
+                                'friendly candidate remains; ending round ' +
+                                '(native candidates={1})') -f
+                                $AdjacentObjectiveActorUnit,
+                                ($nativeCandidates -join ','))
+                            if (-not (Invoke-PlaythroughEndFriendlyRound)) {
+                                throw ('adjacent objective could not end the ' +
+                                    'friendly round after actor={0} completed ' +
+                                    'its action' -f
+                                    $AdjacentObjectiveActorUnit)
+                            }
+                            Start-Sleep -Milliseconds 500
+                            continue
                         }
-                        Start-Sleep -Milliseconds 500
-                        continue
                     }
                 }
                 if ($candidateUnits.Count -gt 0) {
                     $candidateFilteredEmptySince = $null
                     $stallUnit = [int] $candidateUnits[0]
-                    $stallPosition = $positions[$stallUnit]
-                    $stallTargets = @($progressTargets | ForEach-Object {
+                    $stallLiveUnit = @($liveBattleUnits | Where-Object {
+                        [int] $_.Unit -eq $stallUnit
+                    }) | Select-Object -First 1
+                    $stallPosition = if ($null -ne $stallLiveUnit) {
+                        [pscustomobject] @{
+                            X = [int] $stallLiveUnit.X
+                            Y = [int] $stallLiveUnit.Y
+                        }
+                    } else {
+                        $positions[$stallUnit]
+                    }
+                    # Rendered sprites are viewport-relative and can remain at
+                    # one screen cell while the native record moves through the
+                    # map. They can also stay unchanged while the actor fights a
+                    # blocker before the declared objective becomes adjacent.
+                    # Use the authoritative live records and every live enemy
+                    # for stall detection so a legitimate blocker attack counts
+                    # as progress without hiding a truly unproductive loop.
+                    $stallTargets = @($aliveEnemies | Sort-Object {
+                        [int] $_
+                    } | ForEach-Object {
                         $target = [int] $_
-                        $targetPosition = $positions[$target]
+                        $targetLiveUnit = @($liveBattleUnits | Where-Object {
+                            [int] $_.Unit -eq $target
+                        }) | Select-Object -First 1
+                        $targetPosition = if ($null -ne $targetLiveUnit) {
+                            [pscustomobject] @{
+                                X = [int] $targetLiveUnit.X
+                                Y = [int] $targetLiveUnit.Y
+                            }
+                        } else {
+                            $positions[$target]
+                        }
                         $targetHp = if ($latestStatuses.ContainsKey($target)) {
                             $latestStatuses[$target].Hp
                         } else {
@@ -10942,7 +10981,8 @@ try {
                         -Unit $unit `
                         -X $unitPosition.X `
                         -Y $unitPosition.Y `
-                        -Attempts 2
+                        -Attempts 2 `
+                        -SkipRoundReadyWait
                     if ($null -eq $reactivated) {
                         ++$playthroughActions
                         Start-Sleep -Milliseconds 250
