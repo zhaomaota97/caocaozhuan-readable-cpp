@@ -1444,11 +1444,13 @@ try {
     }
 
     function Get-LiveBattleUnitRoster {
-        param([switch] $IncludeInactive)
+        param([switch] $IncludeInactive, [switch] $IncludeAllies)
         # The SvNNs.e5s stream stores class state, not the live 0x24-byte
         # battle-record layout. Read the process's authoritative unit table
-        # instead: id at +0, side at +5 (0 friendly, 2 enemy), coordinates at
-        # +6/+7, and configuration at +0xC.
+        # instead: id at +0, side at +5 (0 player, 1 allied AI, 2 enemy),
+        # coordinates at +6/+7, and configuration at +0xC. Allied AI records
+        # are skipped unless -IncludeAllies is supplied so existing callers
+        # keep their original friendly/enemy view.
         $process = Get-Process -Id $gameProcessId -ErrorAction Stop
         $module = $process.Modules | Where-Object {
             $_.ModuleName -ieq [IO.Path]::GetFileName($process.Path)
@@ -1557,7 +1559,10 @@ try {
                         continue
                     }
                 }
-                if ($side -ne 0 -and $side -ne 2) { continue }
+                if ($side -ne 0 -and $side -ne 2 -and
+                        -not ($IncludeAllies -and $side -eq 1)) {
+                    continue
+                }
                 [void] $roster.Add([pscustomobject] @{
                     Unit = $unit
                     Identity = $identity
@@ -1579,7 +1584,13 @@ try {
                     } else { '' }
                     Active = [bool] ($config -eq 2 -and
                         $x -ne 0xFF -and $y -ne 0xFF)
-                    Side = if ($side -eq 0) { 'friendly' } else { 'enemy' }
+                    Side = if ($side -eq 0) {
+                        'friendly'
+                    } elseif ($side -eq 1) {
+                        'ally'
+                    } else {
+                        'enemy'
+                    }
                 })
             }
             return @($roster)
@@ -12240,21 +12251,38 @@ try {
                 }
                 if ($ExerciseLoadedBattle -and [int] $unit -eq 0) {
                     # Loaded battles use Cao Cao's death as the defeat
-                    # condition. Evacuate the commander to the far northeast
-                    # corner instead of letting the objective driver pull
-                    # him into the central engagement.
-                    $targetCellX = 39
-                    $targetCellY = 0
-                    if ($null -ne $actionTransform) {
-                        $targetPosition = Convert-MapCellToClientPoint `
-                            -X $targetCellX -Y $targetCellY `
-                            -Transform $actionTransform
+                    # condition. When the scenario fields allied AI units
+                    # (unit records whose side byte is 1), the commander
+                    # fights alongside them: coalition
+                    # battles such as the Hulao sortie cannot be won by
+                    # the allies alone before the native round limit ends
+                    # the battle as a defeat. Only retreat when no allied
+                    # AI unit remains on the field.
+                    $friendlyAllies = @(
+                        Get-LiveBattleUnitRoster -IncludeAllies |
+                            Where-Object { $_.Side -eq 'ally' })
+                    if ($friendlyAllies.Count -gt 0) {
+                        Write-Output (('playthrough commander support: ' +
+                            'unit=0 allies={1} target={2}') -f $unit,
+                            (($friendlyAllies | ForEach-Object {
+                                [int] $_.Unit }) -join ','), $targetUnit)
+                    } else {
+                        # Evacuate the commander to the far northeast
+                        # corner instead of letting the objective driver
+                        # pull him into the central engagement.
+                        $targetCellX = 39
+                        $targetCellY = 0
+                        if ($null -ne $actionTransform) {
+                            $targetPosition = Convert-MapCellToClientPoint `
+                                -X $targetCellX -Y $targetCellY `
+                                -Transform $actionTransform
+                        }
+                        Write-Output (('playthrough commander retreat: ' +
+                            'unit=0 from={1},{2} toward={3},{4}') -f
+                            $unit, [int] $nativeRange.StartX,
+                            [int] $nativeRange.StartY, $targetCellX,
+                            $targetCellY)
                     }
-                    Write-Output (('playthrough commander retreat: ' +
-                        'unit=0 from={1},{2} toward={3},{4}') -f
-                        $unit, [int] $nativeRange.StartX,
-                        [int] $nativeRange.StartY, $targetCellX,
-                        $targetCellY)
                 }
                 $enemyOccupiedCells = @{}
                 foreach ($occupancyUnit in $actionLiveUnits) {

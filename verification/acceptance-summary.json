@@ -1,13 +1,12 @@
 {
   "coverage": {
     "scenarioCount": 58,
-    "verifiedScenarioCount": 1,
-    "missingScenarioCount": 57,
+    "verifiedScenarioCount": 2,
+    "missingScenarioCount": 56,
     "invalidScenarioCount": 0,
     "failedScenarioCount": 0,
     "missingScenarios": [
       1,
-      2,
       3,
       4,
       5,
@@ -92,9 +91,15 @@
       },
       {
         "scenario": 2,
-        "state": "missing",
-        "evidence": null,
-        "gatePass": false,
+        "state": "verified",
+        "evidence": "scenario2-playthrough-runtime.json",
+        "gatePass": true,
+        "story": false,
+        "battle": true,
+        "terminal": true,
+        "realAttack": true,
+        "playerAction": true,
+        "objectives": true,
         "nativeCheckpointSlots": [
           10
         ]
@@ -677,12 +682,22 @@
       "hostLibrarySha256": "8aee0c5b08c89258af6780ebf7bfaa502be05b7d421ace2dbd8a104e5c7d6fde",
       "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
       "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "playthrough-scenario-2": {
+      "file": "scenario2-playthrough-runtime.json",
+      "pass": true,
+      "elapsedSeconds": 387.032,
+      "sourceRevision": "e3312ce82c55f0905c45b153d7c9a15ca05e94e1",
+      "executableSha256": "d83c55602005ed08d80c52ca33085cfac5a2b9ba752b24edb0f2dfafdf305488",
+      "hostLibrarySha256": "e43d255a480d9616b458d016289985cbf0f989665467f0efa774e02bc829a505",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
     }
   },
   "performance": {
-    "gateCount": 17,
-    "gatesWithRecordedDuration": 2,
-    "recordedGateSeconds": 389.625
+    "gateCount": 18,
+    "gatesWithRecordedDuration": 3,
+    "recordedGateSeconds": 776.657
   },
   "binaryIdentityBySourceRevision": {
     "2cbffc2bba58649dba25d958e33b5d412c835759": {
@@ -723,6 +738,15 @@
       ],
       "executableSha256": "9062596c311d1c1f2288afebe80a0d5cc2625b2132a48cbb92d3e7c55a12997c",
       "hostLibrarySha256": "8aee0c5b08c89258af6780ebf7bfaa502be05b7d421ace2dbd8a104e5c7d6fde",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "e3312ce82c55f0905c45b153d7c9a15ca05e94e1": {
+      "gates": [
+        "playthrough-scenario-2"
+      ],
+      "executableSha256": "d83c55602005ed08d80c52ca33085cfac5a2b9ba752b24edb0f2dfafdf305488",
+      "hostLibrarySha256": "e43d255a480d9616b458d016289985cbf0f989665467f0efa774e02bc829a505",
       "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
       "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
     }
@@ -1014,7 +1038,7 @@
         "file": "Hm57.e5"
       }
     ],
-    "fullyVerifiedPlaythroughCount": 1,
+    "fullyVerifiedPlaythroughCount": 2,
     "completionClaim": false,
     "remainingScope": "complete story, objectives, battle AI, rendering, audio and transitions for every stage"
   }
