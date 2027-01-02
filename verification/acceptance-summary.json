@@ -671,10 +671,10 @@
     "playthrough-scenario-0": {
       "file": "first-scenario-playthrough-runtime.json",
       "pass": true,
-      "elapsedSeconds": 371.039,
-      "sourceRevision": "caae35e37fc15b308f439aed30976f3df12e8f0a",
-      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
-      "hostLibrarySha256": "27484fbff78de3b01b102302c78045870aedb4109064b5c3e25787ac468d08c0",
+      "elapsedSeconds": 373.204,
+      "sourceRevision": "a58bf43dda66b6e9629432c326c80b8eec358c94",
+      "executableSha256": "9062596c311d1c1f2288afebe80a0d5cc2625b2132a48cbb92d3e7c55a12997c",
+      "hostLibrarySha256": "8aee0c5b08c89258af6780ebf7bfaa502be05b7d421ace2dbd8a104e5c7d6fde",
       "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
       "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
     }
@@ -682,7 +682,7 @@
   "performance": {
     "gateCount": 17,
     "gatesWithRecordedDuration": 2,
-    "recordedGateSeconds": 387.46
+    "recordedGateSeconds": 389.625
   },
   "binaryIdentityBySourceRevision": {
     "2cbffc2bba58649dba25d958e33b5d412c835759": {
@@ -717,12 +717,12 @@
       "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
       "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
     },
-    "caae35e37fc15b308f439aed30976f3df12e8f0a": {
+    "a58bf43dda66b6e9629432c326c80b8eec358c94": {
       "gates": [
         "playthrough-scenario-0"
       ],
-      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
-      "hostLibrarySha256": "27484fbff78de3b01b102302c78045870aedb4109064b5c3e25787ac468d08c0",
+      "executableSha256": "9062596c311d1c1f2288afebe80a0d5cc2625b2132a48cbb92d3e7c55a12997c",
+      "hostLibrarySha256": "8aee0c5b08c89258af6780ebf7bfaa502be05b7d421ace2dbd8a104e5c7d6fde",
       "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
       "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
     }
