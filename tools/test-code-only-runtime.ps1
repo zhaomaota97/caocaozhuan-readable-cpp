@@ -1527,6 +1527,15 @@ try {
             }
 
             $roster = [System.Collections.Generic.List[object]]::new()
+            if ($null -eq $script:nativeCharacterNamesCache) {
+                try {
+                    $script:nativeCharacterNamesCache =
+                        [CaoCaoAcceptanceResources]::ReadCharacterNames(
+                            (Join-Path $nativeDirectoryPath 'Data.e5'))
+                } catch {
+                    $script:nativeCharacterNamesCache = @()
+                }
+            }
             for ($unit = 0; $unit -lt $recordCount; ++$unit) {
                 $offset = $unit * $recordSize
                 $identity = [BitConverter]::ToUInt32($bytes, $offset)
@@ -1558,6 +1567,12 @@ try {
                     SelectionFlags = $selectionFlags
                     Status = $status
                     ActionFlags = $actionFlags
+                    CharacterName = if (
+                        $identity -lt
+                            $script:nativeCharacterNamesCache.Length) {
+                        [string] $script:nativeCharacterNamesCache[
+                            $identity]
+                    } else { '' }
                     Name = if ($null -ne $script:liveBattleUnitNames -and
                         $unit -lt $script:liveBattleUnitNames.Length) {
                         [string] $script:liveBattleUnitNames[$unit]
@@ -2452,15 +2467,40 @@ try {
                     WindowHandle = $windowHandle
                     Post = $true
                 }
+                # cursor_interaction_code snapshots the global mouse tracker
+                # before cursor_window_state pumps one more queued message and
+                # writes the local snapshot back. If move and button-down are
+                # both pending, that second pump consumes the down transition
+                # and the snapshot write-back restores the old released state.
+                # Wait until the game window has consumed the move before
+                # queueing the press, matching real hardware pacing.
+                $moveMessageBefore = Get-CumulativeTraceMatchCount `
+                    -TraceText ([string] (Get-RuntimeTraceText)) `
+                    -Pattern 'mouse-button .*message=0200\b'
                 $moveLines = @(& $controlInvoker @moveArguments)
                 if (-not ($moveLines | Where-Object { $_ -eq 'sent' })) {
                     throw ('playthrough dialogue button-move failed: ' +
                         ($moveLines -join '; '))
                 }
-                Start-Sleep -Milliseconds 80
-                $downTransitionBefore = Get-CumulativeTraceMatchCount `
+                $moveMessageDeadline = (Get-Date).AddSeconds(3)
+                $moveMessageObserved = $false
+                do {
+                    Start-Sleep -Milliseconds 25
+                    $moveMessageAfter = Get-CumulativeTraceMatchCount `
+                        -TraceText ([string] (Get-RuntimeTraceText)) `
+                        -Pattern 'mouse-button .*message=0200\b'
+                    if ($moveMessageAfter -gt $moveMessageBefore) {
+                        $moveMessageObserved = $true
+                        break
+                    }
+                } while ((Get-Date) -lt $moveMessageDeadline)
+                if (-not $moveMessageObserved) {
+                    Write-Output ('playthrough hover move message was not ' +
+                        "observed on attempt $attempt")
+                }
+                $downMessageBefore = Get-CumulativeTraceMatchCount `
                     -TraceText ([string] (Get-RuntimeTraceText)) `
-                    -Pattern 'cursor-state reason=left-down'
+                    -Pattern 'mouse-button .*message=0201\b'
                 $downArguments = @{
                     ProcessId = $gameProcessId
                     DesktopName = $desktopName
@@ -2484,16 +2524,16 @@ try {
                 $downObserved = $false
                 do {
                     Start-Sleep -Milliseconds 25
-                    $downTransitionAfter = Get-CumulativeTraceMatchCount `
+                    $downMessageAfter = Get-CumulativeTraceMatchCount `
                         -TraceText ([string] (Get-RuntimeTraceText)) `
-                        -Pattern 'cursor-state reason=left-down'
-                    if ($downTransitionAfter -gt $downTransitionBefore) {
+                        -Pattern 'mouse-button .*message=0201\b'
+                    if ($downMessageAfter -gt $downMessageBefore) {
                         $downObserved = $true
                         break
                     }
                 } while ((Get-Date) -lt $downDeadline)
                 if (-not $downObserved) {
-                    Write-Output ('playthrough hover down transition was not ' +
+                    Write-Output ('playthrough hover down message was not ' +
                         "observed on attempt $attempt")
                 }
                 # Keep the press latched across at least one native timing
@@ -3778,7 +3818,7 @@ try {
                     # stepping around to an open adjacent attack cell.
                     $blockingPenalty = if ($BlockingCells.ContainsKey(
                             ('{0},{1}' -f $nextX, $nextY))) {
-                        0x40
+                        8
                     } else {
                         0
                     }
@@ -8016,13 +8056,27 @@ try {
                         Where-Object {
                             $_.Side -eq 'enemy' -and $_.Active
                         } | ForEach-Object {
-                            '{0}={1} id={2:x8}' -f [int] $_.Unit,
-                                $_.Name, [uint32] $_.Identity
+                            '{0}={1}/{2} id={3:x8}' -f [int] $_.Unit,
+                                $_.Name, $_.CharacterName,
+                                [uint32] $_.Identity
                         })
                     if ($detectedEnemyNames.Count -gt 0) {
                         Write-Output (('runtime checkpoint: detected enemy ' +
                             'names {0}') -f
                             ($detectedEnemyNames -join '; '))
+                    }
+                    $detectedFriendlyNames = @($loadedSaveBattleRoster |
+                        Where-Object {
+                            $_.Side -eq 'friendly' -and $_.Active
+                        } | ForEach-Object {
+                            '{0}={1}/{2} id={3:x8}' -f [int] $_.Unit,
+                                $_.Name, $_.CharacterName,
+                                [uint32] $_.Identity
+                        })
+                    if ($detectedFriendlyNames.Count -gt 0) {
+                        Write-Output (('runtime checkpoint: detected ' +
+                            'friendly names {0}') -f
+                            ($detectedFriendlyNames -join '; '))
                     }
                     Write-Output (('runtime checkpoint: objective units ' +
                         '{0}') -f ($objectiveUnitSlots -join ','))
@@ -11430,6 +11484,19 @@ try {
                     $adjacentTerminalTargets.Count -gt 0
                 } else {
                     $adjacentProgressTargets.Count -gt 0
+                }
+                # The Chengdu palace has two one-cell gates and a narrow
+                # central corridor. Sending all fourteen actors at once makes
+                # them block each other in the gate and waste the native turn
+                # limit. Keep the six front-line actors (Xiahou Dun, Cao Ren,
+                # Cao Pi, Zhang Liao, Dian Wei and Li Dian) as the strike
+                # group; everyone else holds position and only fights if an
+                # enemy is already adjacent.
+                if ($ExerciseLoadedBattle -and
+                        $objectiveUnitSlots.Count -eq 1 -and
+                        [int] $objectiveUnitSlots[0] -eq 35 -and
+                        @(1, 3, 5, 6, 7, 8) -notcontains [int] $unit) {
+                    $confirmCurrentCell = $true
                 }
                 if ($confirmCurrentCell -and
                         -not $script:playthroughRejectedDestinations.
