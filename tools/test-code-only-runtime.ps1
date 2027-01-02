@@ -10083,25 +10083,7 @@ try {
                         Start-Sleep -Milliseconds 250
                         continue
                     }
-                    # Chengdu's objective is a single commander behind
-                    # several reinforcement waves. Once a strike unit has
-                    # spent its movement budget advancing toward Liu Shan,
-                    # choosing Attack on an ordinary adjacent guard pins the
-                    # whole squad in endless rear-guard fights. The native
-                    # action menu still offers Wait after moving, so use it
-                    # unless the terminal objective itself is adjacent.
-                    # Zero-movement turns may still attack normally.
-                    $terminalEnemyAdjacent = @($adjacentEnemies |
-                        Where-Object {
-                            $objectiveUnitSlots -contains [int] $_
-                        }).Count -gt 0
-                    $skipOrdinaryAttack = $ExerciseLoadedBattle -and
-                        $objectiveUnitSlots.Count -eq 1 -and
-                        [int] $objectiveUnitSlots[0] -eq 35 -and
-                        $playthroughRealDisplacement -and
-                        -not $terminalEnemyAdjacent
-                    if ($adjacentEnemies.Count -gt 0 -and
-                            -not $skipOrdinaryAttack) {
+                    if ($adjacentEnemies.Count -gt 0) {
                         if ($CaptureLoadedAttackCheckpoint) {
                             $loadedAttackCheckpointEvidence =
                                 Save-PlaythroughBattleCheckpoint -SlotIndex 0
@@ -10928,7 +10910,25 @@ try {
                         Start-Sleep -Milliseconds 250
                         continue
                     }
-                    if ($adjacentEnemies.Count -gt 0) {
+                    # Chengdu's objective is a single commander behind
+                    # several reinforcement waves. Once a strike unit has
+                    # spent its movement budget advancing toward Liu Shan,
+                    # choosing Attack on an ordinary adjacent guard pins the
+                    # whole squad in endless rear-guard fights. The native
+                    # action menu still offers Wait after moving, so use it
+                    # unless the terminal objective itself is adjacent.
+                    # Zero-movement turns may still attack normally.
+                    $terminalEnemyAdjacent = @($adjacentEnemies |
+                        Where-Object {
+                            $objectiveUnitSlots -contains [int] $_
+                        }).Count -gt 0
+                    $skipOrdinaryAttack = $ExerciseLoadedBattle -and
+                        $objectiveUnitSlots.Count -eq 1 -and
+                        [int] $objectiveUnitSlots[0] -eq 35 -and
+                        $playthroughRealDisplacement -and
+                        -not $terminalEnemyAdjacent
+                    if ($adjacentEnemies.Count -gt 0 -and
+                            -not $skipOrdinaryAttack) {
                         if ($CaptureLoadedAttackCheckpoint) {
                             $loadedAttackCheckpointEvidence =
                                 Save-PlaythroughBattleCheckpoint -SlotIndex 0
