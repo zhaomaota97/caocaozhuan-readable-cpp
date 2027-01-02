@@ -7806,6 +7806,7 @@ try {
             $objectiveLastRenderedPositions = @{}
             $playthroughUnitMoved = $false
             $script:playthroughRealDisplacement = $false
+            $victoryTarget = ''
             $playthroughPendingActionTargets = @()
             $script:playthroughFocusTargetUnit = -1
             $script:playthroughEnemyStatusBaseline = @{}
@@ -10111,6 +10112,7 @@ try {
                             $objectiveUnitSlots -contains [int] $_
                         }).Count -gt 0
                     $skipOrdinaryAttack = $ExerciseLoadedBattle -and
+                        $victoryTarget -eq '刘禅' -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
                         $script:playthroughRealDisplacement -and
@@ -10964,6 +10966,7 @@ try {
                             $objectiveUnitSlots -contains [int] $_
                         }).Count -gt 0
                     $skipOrdinaryAttack = $ExerciseLoadedBattle -and
+                        $victoryTarget -eq '刘禅' -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
                         $script:playthroughRealDisplacement -and
@@ -11564,6 +11567,7 @@ try {
                 # Liu Ye) as the strike group; everyone else holds position
                 # and only fights if an enemy is already adjacent.
                 if ($ExerciseLoadedBattle -and
+                        $victoryTarget -eq '刘禅' -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
                         @(1, 2, 6, 7, 8, 9) -notcontains [int] $unit) {
