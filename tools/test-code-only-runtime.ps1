@@ -7344,6 +7344,19 @@ try {
                         continue
                     }
                     $nativeWindows = Get-GameWindows
+                    if (-not $transitionInProgress -and
+                            $nativeWindows -match
+                                'id=1287 class=Button .* visible=True') {
+                        # The first player-controlled action menu is the real
+                        # terminal boundary of the opening story. Its native
+                        # Cancel button also has control id 2, so it must be
+                        # recognised before the unexpected-confirmation probe
+                        # below mistakes the battle menu for a stray dialog.
+                        $storyTerminalReached = $true
+                        Write-Output (('story terminated at native unit action ' +
+                            'menu: click={0}') -f $storyClick)
+                        break
+                    }
                     $unexpectedConfirmHandle = if (
                             [string]::IsNullOrWhiteSpace($nativeWindows)) {
                         # Desktop window enumeration can briefly return no
