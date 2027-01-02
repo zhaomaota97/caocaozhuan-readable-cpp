@@ -11564,11 +11564,13 @@ try {
                 # (Xiahou Dun, Cao Zhang, Zhang Liao, Dian Wei, Li Dian and
                 # Liu Ye) as the strike group; everyone else holds position
                 # and only fights if an enemy is already adjacent.
-                if ($ExerciseLoadedBattle -and
+                $loadedRearGuard = $ExerciseLoadedBattle -and
+                    @(3, 4, 6, 8) -contains [int] $unit
+                if ($loadedRearGuard -or ($ExerciseLoadedBattle -and
                         $victoryTarget -eq '刘禅' -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
-                        @(1, 2, 6, 7, 8, 9) -notcontains [int] $unit) {
+                        @(1, 2, 6, 7, 8, 9) -notcontains [int] $unit)) {
                     $confirmCurrentCell = $true
                 }
                 if ($confirmCurrentCell -and
@@ -11991,8 +11993,8 @@ try {
                     # rear anchor instead of letting the generic objective
                     # driver pull him into the engagement. Adjacent pursuers
                     # are still fought through the normal action menu.
-                    $targetCellX = 39
-                    $targetCellY = 0
+                    $targetCellX = [int] $nativeRange.StartX
+                    $targetCellY = [int] $nativeRange.StartY
                     if ($null -ne $actionTransform) {
                         $targetPosition = Convert-MapCellToClientPoint `
                             -X $targetCellX -Y $targetCellY `
@@ -12034,6 +12036,10 @@ try {
                     -not $script:playthroughRejectedDestinations.ContainsKey(
                         ('{0},{1}' -f $_.X, $_.Y))
                 })
+                if ($ExerciseLoadedBattle -and [int] $unit -eq 0) {
+                    $destinations = @($destinations |
+                        Where-Object { $_.IsCurrentCell })
+                }
                 $positionalFrontierSort = $false
                 if ($adjacentObjectiveEnabled -and
                         $unit -eq $AdjacentObjectiveActorUnit -and
