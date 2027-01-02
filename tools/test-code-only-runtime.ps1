@@ -4749,6 +4749,24 @@ try {
         $acceptedBefore = Get-CumulativeTraceMatchCount `
             -TraceText $trace `
             -Pattern 'unit-action-selection accepted unit='
+        # The ready record precedes map-selection-enter. Entering target mode
+        # recenters the native camera, so wait for that entry before binding
+        # live target cells through the latest map transform. Reading the
+        # pre-entry transform clicks the actor's old screen cell instead of
+        # the adjacent enemy and makes a legal attack look unavailable.
+        $targetEnterDeadline = (Get-Date).AddSeconds(3)
+        do {
+            Start-Sleep -Milliseconds 50
+            $targetEntryTrace = Get-RuntimeTraceText
+            $targetEntryTail = if ($targetEntryTrace.Length -ge
+                    $actionTraceBefore.Length) {
+                $targetEntryTrace.Substring($actionTraceBefore.Length)
+            } else { $targetEntryTrace }
+            if ($targetEntryTail -match 'map-selection-enter mode=1 ') {
+                break
+            }
+        } while ((Get-Date) -lt $targetEnterDeadline)
+        Start-Sleep -Milliseconds 80
         $attackHoverBeginsBefore = Get-CumulativeTraceMatchCount `
             -TraceText $trace -Pattern 'hover-wait phase=begin' `
             -Key 'hover-begin'
