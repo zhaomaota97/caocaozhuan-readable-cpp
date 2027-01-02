@@ -12602,6 +12602,12 @@ try {
                 throw 'playthrough completed without a real attack'
             }
             $finalStatuses = Get-LatestUnitStatuses
+            $finalRenderedPositions = Get-LatestRenderedUnitPositions
+            $finalLiveRoster = @(Get-LiveBattleUnitRoster)
+            $nativeBattleEndedForObjectives =
+                ($playthroughTerminalState -eq 5) -or
+                ($playthroughTerminalState -eq 2 -and
+                    $playthroughPostEncounterCompleted)
             $defeatedObjectiveUnits = @($objectiveUnitSlots | Where-Object {
                 $objectiveUnit = [int] $_
                 $driverDefeated = $script:playthroughDefeatedEnemies.Contains(
@@ -12614,7 +12620,18 @@ try {
                 $recordHpZero = $null -ne $recordSnapshot -and
                     $null -ne $recordSnapshot.PSObject.Properties['Hp'] -and
                     [int] $recordSnapshot.Hp -le 0
-                $driverDefeated -or $zeroHpAttack -or $recordHpZero
+                # Native scenarios may retreat a named commander once its
+                # scripted condition is met. After an authoritative native
+                # victory/post-encounter return, an objective that is no
+                # longer live and no longer rendered on the battlefield has
+                # left the battle even when its last observed HP was nonzero.
+                $retiredAtNativeEnd = $nativeBattleEndedForObjectives -and
+                    -not $finalRenderedPositions.ContainsKey($objectiveUnit) -and
+                    -not (@($finalLiveRoster | Where-Object {
+                        [int] $_.Unit -eq $objectiveUnit
+                    }).Count -gt 0)
+                $driverDefeated -or $zeroHpAttack -or $recordHpZero -or
+                    $retiredAtNativeEnd
             })
             $missingObjectiveUnits = @($objectiveUnitSlots |
                 Where-Object { $defeatedObjectiveUnits -notcontains [int] $_ })
