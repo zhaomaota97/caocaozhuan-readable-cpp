@@ -84,8 +84,9 @@ std::uint32_t __cdecl update_action_candidate_record(
   if (load_u32(record) != 0xFFFFU && (load_u32(record + 8U) & 3U) == 0U) {
     record[4] = static_cast<std::uint8_t>(first_byte);
     record[5] = static_cast<std::uint8_t>(second_byte);
-    const auto nonempty =
-        candidate_word != 0xFFFFU ? 4U : 0U;
+    const auto candidate_value =
+        candidate_word == 0xFFFFU ? 0U : candidate_word;
+    const auto nonempty = candidate_value != 0U ? 4U : 0U;
     store_u32(record + 8U, nonempty |
         hooks.kind_flag(static_cast<std::uint8_t>(kind)));
   }
