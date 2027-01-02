@@ -8033,7 +8033,10 @@ try {
                                             $script:loadedCampSortieSent = $true
                                             Write-Output ('loaded-battle ' +
                                                 'checkpoint: sent native camp ' +
-                                                'sortie command')
+                                                ('sortie command handle=0x{0:x8} ' +
+                                                    'result={1}') -f
+                                                $sortieHandle,
+                                                ($sortieLines -join ';'))
                                         }
                                     }
                                 }
