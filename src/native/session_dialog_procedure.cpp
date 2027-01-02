@@ -270,29 +270,35 @@ std::uint32_t __cdecl default_refresh_initialize_block(
       object, first, second, third);
 }
 
+// The session detail panel (native 0x0045C697) receives the general's
+// 0x48-byte unit record directly and calls the five direct action-score
+// routines (0x00407126, 0x00407188, 0x00407157, 0x004071B9, 0x004071EA).
+// The unit_stat_default_unit_stat_* family instead expects a battle unit
+// record whose first dword indexes the general table; feeding a general
+// record to it dereferences a wild pointer.
 std::uint32_t __fastcall default_refresh_unit_stat_1(
     const void* record, void* unused_edx) noexcept {
-  return unit_stat_default_unit_stat_slot_1(record, unused_edx);
+  return action_stat_default_action_score_slot_1(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_refresh_unit_stat_2(
     const void* record, void* unused_edx) noexcept {
-  return unit_stat_default_unit_stat_2(record, unused_edx);
+  return action_stat_default_action_score_slot_3(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_refresh_unit_stat_3(
     const void* record, void* unused_edx) noexcept {
-  return unit_stat_default_unit_stat_slot_2(record, unused_edx);
+  return action_stat_default_action_score_slot_2(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_refresh_unit_stat_4(
     const void* record, void* unused_edx) noexcept {
-  return unit_stat_default_unit_stat_3(record, unused_edx);
+  return action_stat_default_action_score_slot_4(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_refresh_unit_stat_5(
     const void* record, void* unused_edx) noexcept {
-  return unit_stat_default_unit_stat_4(record, unused_edx);
+  return action_stat_default_action_score_slot_5(record, unused_edx);
 }
 
 std::uint8_t __fastcall default_refresh_final_score(

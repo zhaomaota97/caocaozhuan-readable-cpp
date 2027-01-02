@@ -7973,6 +7973,14 @@ try {
             $nextReadyWindowAudit = Get-Date
             $script:loadedCampSortieSent = $false
             $script:sortieDialogConfirmed = $false
+            $script:campFixedConfirmations = 0
+            $script:campSaveDialogs = 0
+            # Native pre-battle camp saves: UI slot 10 (scenario 2, Hulao)
+            # and UI slot 3 (scenario 36, Hanzhong). Both resume on the
+            # Cao Cao camp map whose scripted sequence polls consume_global
+            # until the native sortie command runs before the battle begins.
+            $loadedCampCheckpoint = $ExerciseLoadedBattle -and
+                ($LoadSlotIndex -eq 9 -or $LoadSlotIndex -eq 2)
             do {
                 if (-not (Get-Process -Id $gameProcessId `
                         -ErrorAction SilentlyContinue)) {
@@ -8006,7 +8014,7 @@ try {
                     $readyWindows = Get-GameWindows
                     $nextReadyWindowAudit = (Get-Date).AddMilliseconds(750)
                 }
-                if ($ExerciseLoadedBattle -and $LoadSlotIndex -eq 9 -and
+                if ($loadedCampCheckpoint -and
                         -not $script:loadedCampSortieSent -and
                         $readyTrace -match 'sequence-command code=07 ') {
                     # Slot 10 is saved in the pre-battle camp. Its scripted
@@ -8133,7 +8141,7 @@ try {
                     'dialog-action-query rows=', [StringComparison]::Ordinal)
                 $readySelectedAt = $readyTrace.LastIndexOf(
                     'dialog-action-query selected=', [StringComparison]::Ordinal)
-                if ($ExerciseLoadedBattle -and $LoadSlotIndex -eq 9 -and
+                if ($loadedCampCheckpoint -and
                         $script:sortieDialogConfirmed -and
                         $null -ne $readyDialogQuery -and
                         $readyDialogQuery.Rows -ge 1 -and
@@ -8161,7 +8169,7 @@ try {
                         (Get-Date).AddSeconds($readyTimeout)
                     continue
                 }
-                if ($ExerciseLoadedBattle -and $LoadSlotIndex -eq 9 -and
+                if ($loadedCampCheckpoint -and
                         -not $script:sortieDialogConfirmed -and
                         $script:loadedCampSortieSent -and
                         $readyTrace -match 'template=000000EC') {
@@ -8192,6 +8200,47 @@ try {
                                 'session selection dialog handle={0}') -f
                                 $sessionDialogHandle)
                         }
+                    }
+                }
+                if ($loadedCampCheckpoint -and
+                        $script:sortieDialogConfirmed) {
+                    # After the sortie roster is confirmed the camp script
+                    # can open the native fixed confirmation dialog
+                    # (template 0x0154) before the battle round starts.
+                    # Its PE-defined confirm control is id 6; the recovered
+                    # wrapper treats only a dialog result of 6 as success.
+                    $readyConfirmation = Get-OpenReadableDialogDescriptor
+                    if ($null -ne $readyConfirmation -and
+                            [int] $readyConfirmation.Template -eq 0x0154 -and
+                            [int] $script:campFixedConfirmations -lt 8) {
+                        [void] (Invoke-OpenFixedConfirmation `
+                            -Descriptor $readyConfirmation)
+                        $script:campFixedConfirmations =
+                            [int] $script:campFixedConfirmations + 1
+                        Write-Output (('loaded-battle checkpoint: confirmed ' +
+                            'native fixed dialog template=0154 count={0}') -f
+                            $script:campFixedConfirmations)
+                        $playthroughReadyDeadline =
+                            (Get-Date).AddSeconds($readyTimeout)
+                        Start-Sleep -Milliseconds 100
+                        continue
+                    }
+                    if ($null -ne $readyConfirmation -and
+                            [int] $readyConfirmation.Template -eq 0x0152 -and
+                            [int] $script:campSaveDialogs -lt 4) {
+                        # The pre-battle script can ask to save through the
+                        # native slot selector (resource 0x0152). Complete it
+                        # into the isolated sandbox slot 1 exactly like the
+                        # main playthrough loop does, then keep waiting.
+                        Write-Output ('loaded-battle checkpoint: completing ' +
+                            'native save dialog resource 0x0152')
+                        [void] (Invoke-OpenNativeSaveDialog -SlotIndex 0)
+                        $script:campSaveDialogs =
+                            [int] $script:campSaveDialogs + 1
+                        $playthroughReadyDeadline =
+                            (Get-Date).AddSeconds($readyTimeout)
+                        Start-Sleep -Milliseconds 100
+                        continue
                     }
                 }
                 if ($readyForInput) {
