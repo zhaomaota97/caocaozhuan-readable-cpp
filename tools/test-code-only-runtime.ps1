@@ -1752,6 +1752,26 @@ try {
         )
         $deadline = (Get-Date).AddMilliseconds($TimeoutMilliseconds)
         do {
+            $pendingWaitTail = [string] (Get-RuntimeTraceTailText)
+            $pendingWaitBegin = $pendingWaitTail.LastIndexOf(
+                'hover-wait phase=begin', [StringComparison]::Ordinal)
+            $pendingWaitComplete = $pendingWaitTail.LastIndexOf(
+                'hover-wait phase=complete', [StringComparison]::Ordinal)
+            if ($pendingWaitBegin -gt $pendingWaitComplete) {
+                $pendingWaitPoint = Get-LatestStoryClickPoint
+                if ($null -eq $pendingWaitPoint) {
+                    $pendingWaitPoint = [pscustomobject] @{
+                        X = 0x140
+                        Y = 0xDC
+                    }
+                }
+                Invoke-PlaythroughDialogueClick `
+                    -X $pendingWaitPoint.X -Y $pendingWaitPoint.Y `
+                    -RequireHoverCompletion
+                $deadline = (Get-Date).AddMilliseconds($TimeoutMilliseconds)
+                Start-Sleep -Milliseconds 100
+                continue
+            }
             $pendingConfirmation = Get-OpenReadableDialogDescriptor
             if ($null -ne $pendingConfirmation -and
                     [int] $pendingConfirmation.Template -eq 0x0154) {
