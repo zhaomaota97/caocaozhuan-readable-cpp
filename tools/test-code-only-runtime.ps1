@@ -8018,9 +8018,12 @@ try {
                 if ($detectedEnemyUnits.Count -gt 0) {
                     $enemyUnits = $detectedEnemyUnits
                     if ($objectiveUnitSlots.Count -eq 0) {
+                        $selectedSaveName = 'Sv{0:d2}e.e5s' -f $LoadSlotIndex
+                        $selectedSavePath = Join-Path $nativeDirectoryPath `
+                            $selectedSaveName
                         $victoryTarget =
                             [CaoCaoAcceptanceResources]::ReadVictoryTarget(
-                                (Join-Path $nativeDirectoryPath 'Sv00e.e5s'))
+                                $selectedSavePath)
                         $resolvedObjectiveUnits = @()
                         $resolvedIdentityIndex = -1
                         if (-not [string]::IsNullOrWhiteSpace($victoryTarget) -and
