@@ -11991,8 +11991,8 @@ try {
                     # rear anchor instead of letting the generic objective
                     # driver pull him into the engagement. Adjacent pursuers
                     # are still fought through the normal action menu.
-                    $targetCellX = [int] $nativeRange.StartX
-                    $targetCellY = [int] $nativeRange.StartY
+                    $targetCellX = 39
+                    $targetCellY = 0
                     if ($null -ne $actionTransform) {
                         $targetPosition = Convert-MapCellToClientPoint `
                             -X $targetCellX -Y $targetCellY `
