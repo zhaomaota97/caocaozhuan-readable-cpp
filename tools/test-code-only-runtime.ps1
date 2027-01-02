@@ -8359,6 +8359,26 @@ try {
                                         } |
                                         ForEach-Object { [int] $_.Unit } |
                                         Sort-Object -Unique)
+                                if ($resolvedObjectiveUnits.Count -eq 0) {
+                                    # A named victory target can be a hidden
+                                    # enemy record that the scenario script
+                                    # reveals later (configuration 1 or
+                                    # coordinates 255,255 at battle start).
+                                    # Keep its unit slot as the objective so
+                                    # the gate waits for that commander rather
+                                    # than demanding every ordinary enemy.
+                                    $resolvedObjectiveUnits = @(
+                                        $loadedSaveBattleRoster |
+                                            Where-Object {
+                                                $_.Side -eq 'enemy' -and
+                                                    [int] $_.Identity -eq
+                                                        $resolvedIdentityIndex
+                                            } |
+                                            ForEach-Object {
+                                                [int] $_.Unit
+                                            } |
+                                            Sort-Object -Unique)
+                                }
                             }
                         }
                         if ($resolvedObjectiveUnits.Count -gt 0) {
@@ -8387,6 +8407,19 @@ try {
                         Write-Output (('runtime checkpoint: detected enemy ' +
                             'names {0}') -f
                             ($detectedEnemyNames -join '; '))
+                    }
+                    $inactiveEnemyNames = @($loadedSaveBattleRoster |
+                        Where-Object {
+                            $_.Side -eq 'enemy' -and -not $_.Active
+                        } | ForEach-Object {
+                            '{0}={1}/{2} id={3:x8}' -f [int] $_.Unit,
+                                $_.Name, $_.CharacterName,
+                                [uint32] $_.Identity
+                        })
+                    if ($inactiveEnemyNames.Count -gt 0) {
+                        Write-Output (('runtime checkpoint: inactive enemy ' +
+                            'records {0}') -f
+                            ($inactiveEnemyNames -join '; '))
                     }
                     $detectedFriendlyNames = @($loadedSaveBattleRoster |
                         Where-Object {
@@ -12336,7 +12369,14 @@ try {
                     $friendlyAllies = @(
                         Get-LiveBattleUnitRoster -IncludeAllies |
                             Where-Object { $_.Side -eq 'ally' })
-                    if ($friendlyAllies.Count -gt 0) {
+                    # A lone commander (the only player-controlled unit in
+                    # the round) cannot trade blows with a full enemy army:
+                    # in Hanzhong (scenario 36) charging in killed Cao Cao
+                    # in round two. Let the allied AI units engage while the
+                    # commander withdraws to the far corner.
+                    $loneCommander = @($nativeCandidates | Where-Object {
+                        [int] $_ -ne [int] $unit }).Count -eq 0
+                    if ($friendlyAllies.Count -gt 0 -and -not $loneCommander) {
                         Write-Output (('playthrough commander support: ' +
                             'unit=0 allies={1} target={2}') -f $unit,
                             (($friendlyAllies | ForEach-Object {
