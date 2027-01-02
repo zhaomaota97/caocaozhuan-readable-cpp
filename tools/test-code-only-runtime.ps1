@@ -13,6 +13,7 @@ param(
     [switch] $ExerciseMovement,
     [switch] $ExerciseMovementCancel,
     [switch] $ExercisePlaythrough,
+    [switch] $ContinueCampaign,
     [switch] $CaptureBattleCheckpoint,
     [switch] $CaptureBattleCheckpointOnly,
     [switch] $CaptureEnemyMovementCheckpoint,
@@ -7956,6 +7957,9 @@ try {
             $script:playthroughUnavailableSelfCells = @{}
             $script:playthroughWalkableCells = @{}
             $script:playthroughWalkableTraceLength = 0
+            $campaignBattleIndex = 0
+            $campaignSortieSent = $false
+            $campaignEcConfirmed = $false
             $lastDetailOpenCount = Get-CumulativeTraceMatchCount `
                 -TraceText (Get-RuntimeTraceText) -Pattern 'UD-(?:OPEN|FULL)'
             $lastActiveRoundCount = Get-CumulativeTraceMatchCount `
@@ -9761,6 +9765,47 @@ try {
                         $playthroughTerminalEvidence =
                             $postEncounterEvidence.Value
                         $playthroughPostEncounterCompleted = $true
+                        if ($ContinueCampaign -and
+                                $campaignBattleIndex -lt
+                                    [Math]::Max(0, $EvidenceScenarioIndex)) {
+                            $campaignBattleIndex++
+                            Write-Output (('campaign continuation: scenario {0} ' +
+                                'finished; advancing toward scenario {1}') -f
+                                ($campaignBattleIndex - 1), $EvidenceScenarioIndex)
+                            $playthroughPostEncounterCompleted = $false
+                            $playthroughTerminalState = $null
+                            $playthroughTerminalEvidence = $null
+                            $playthroughRounds = 0
+                            $playthroughActions = 0
+                            $playthroughAttacks = @()
+                            $playthroughAttackAttempts = 0
+                            $playthroughNativeMisses = 0
+                            [void] $script:playthroughDefeatedEnemies.Clear()
+                            $objectiveUnitSlots = @()
+                            $objectiveUnitsExplicit = $false
+                            $enemyUnits = @()
+                            $script:playthroughFocusTargetUnit = -1
+                            $script:playthroughActionMenuPending = $false
+                            $script:playthroughRejectedDestinations = @{}
+                            $script:playthroughUnavailableSelfCells = @{}
+                            $script:playthroughNavigationVisitedCells = @{}
+                            $script:playthroughPositionalVisitedCells =
+                                New-Object 'System.Collections.Generic.Dictionary[string,int]'
+                            $playthroughPendingActionTargets = @()
+                            $campaignSortieSent = $false
+                            $campaignEcConfirmed = $false
+                            $traceNow = [string] (Get-RuntimeTraceText)
+                            $playthroughTerminalBaseline =
+                                Get-CumulativeTraceMatchCount -TraceText $traceNow `
+                                    -Pattern $terminalPattern -Key 'battle-terminal'
+                            $playthroughPostEncounterBaseline =
+                                Get-CumulativeTraceMatchCount -TraceText $traceNow `
+                                    -Pattern $postEncounterPattern -Key 'battle-post-encounter'
+                            $lastPlaythroughTraceLength = -1
+                            $playthroughTraceProgressAt = Get-Date
+                            Start-Sleep -Milliseconds 300
+                            continue
+                        }
                         break
                     }
                 }
@@ -10056,6 +10101,104 @@ try {
                     ++$playthroughActions
                     Start-Sleep -Milliseconds 250
                     continue
+                }
+                if ($ContinueCampaign) {
+                    # Campaign continuation: after the post-battle story the
+                    # game returns to the pre-battle camp. Drive the native
+                    # sortie button (leftmost of the four 50x50 status
+                    # windows), confirm the roster dialog (control 0x56C) and
+                    # answer drawn story choices.
+                    if (-not $campaignEcConfirmed -and
+                            -not $playthroughMessageDialogOpen) {
+                        $campEcHandle =
+                            Get-VisibleNativeDialogHandleForControl `
+                                -Windows $windows -ControlId 0x56C
+                        if ($campEcHandle -ne 0) {
+                            $campEcLines = @(& $controlInvoker `
+                                -ProcessId $gameProcessId `
+                                -DesktopName $desktopName `
+                                -WindowHandle $campEcHandle `
+                                -ControlId 0 `
+                                -Message 0x0111 `
+                                -WParam 1 `
+                                -LParam 0 `
+                                -Post `
+                                -Activate)
+                            if ($campEcLines |
+                                    Where-Object { $_ -eq 'sent' }) {
+                                $campaignEcConfirmed = $true
+                                Write-Output ('campaign continuation: ' +
+                                    'confirmed native roster dialog')
+                            }
+                            Start-Sleep -Milliseconds 200
+                            continue
+                        }
+                    }
+                    if (-not $campaignSortieSent -and
+                            -not $playthroughMessageDialogOpen -and
+                            -not $playthroughActionMenuVisible) {
+                        $campStatusWindows = @([regex]::Matches(
+                            $windows,
+                            '(?m)^\s+child=(?<handle>\d+) id=0 class=#32770 ' +
+                                'title= visible=True rect=(?<left>\d+),' +
+                                '(?<top>\d+),(?<right>\d+),(?<bottom>\d+) ') |
+                            ForEach-Object {
+                                $left = [int] $_.Groups['left'].Value
+                                $top = [int] $_.Groups['top'].Value
+                                $right = [int] $_.Groups['right'].Value
+                                $bottom = [int] $_.Groups['bottom'].Value
+                                if (($right - $left) -eq 50 -and
+                                        ($bottom - $top) -eq 50) {
+                                    [pscustomobject] @{
+                                        Handle = [UInt64] $_.Groups[
+                                            'handle'].Value
+                                        Left = $left
+                                    }
+                                }
+                            } | Sort-Object Left)
+                        if ($campStatusWindows.Count -ge 4) {
+                            $campSortieLines = @(& $controlInvoker `
+                                -ProcessId $gameProcessId `
+                                -DesktopName $desktopName `
+                                -WindowHandle ([UInt64] $campStatusWindows[0].Handle) `
+                                -ControlId 0 `
+                                -Message 0x0111 `
+                                -WParam 0x056B `
+                                -LParam 0 `
+                                -Post `
+                                -Activate)
+                            if ($campSortieLines |
+                                    Where-Object { $_ -eq 'sent' }) {
+                                $campaignSortieSent = $true
+                                Write-Output ('campaign continuation: sent ' +
+                                    'native camp sortie command')
+                            }
+                            Start-Sleep -Milliseconds 250
+                            continue
+                        }
+                    }
+                    $campaignTrace = [string] (Get-RuntimeTraceText)
+                    $campaignQuery = Get-LatestDialogActionQuery `
+                        -TraceText $campaignTrace
+                    $campaignQueryAt = $campaignTrace.LastIndexOf(
+                        'dialog-action-query rows=',
+                        [StringComparison]::Ordinal)
+                    $campaignSelectedAt = $campaignTrace.LastIndexOf(
+                        'dialog-action-query selected=',
+                        [StringComparison]::Ordinal)
+                    if ($null -ne $campaignQuery -and
+                            $campaignQuery.Rows -ge 1 -and
+                            $campaignQuery.PanelX -ge 0 -and
+                            $campaignQueryAt -gt $campaignSelectedAt -and
+                            -not $playthroughMessageDialogOpen) {
+                        Write-Output (('campaign continuation: answering ' +
+                            'drawn choice rows={0}') -f $campaignQuery.Rows)
+                        $script:storyTrace = $campaignTrace
+                        Invoke-DialogFirstChoice -Query $campaignQuery `
+                            -ChoiceIndex 0
+                        Start-Sleep -Milliseconds 250
+                        continue
+                    }
                 }
                 $playthroughLoopStage = 'post-dialog'
                 if ($playthroughMessageDialogOpen -and
