@@ -10112,7 +10112,6 @@ try {
                             $objectiveUnitSlots -contains [int] $_
                         }).Count -gt 0
                     $skipOrdinaryAttack = $ExerciseLoadedBattle -and
-                        $victoryTarget -eq '刘禅' -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
                         $script:playthroughRealDisplacement -and
@@ -10966,7 +10965,6 @@ try {
                             $objectiveUnitSlots -contains [int] $_
                         }).Count -gt 0
                     $skipOrdinaryAttack = $ExerciseLoadedBattle -and
-                        $victoryTarget -eq '刘禅' -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
                         $script:playthroughRealDisplacement -and
@@ -11993,9 +11991,8 @@ try {
                     # north, away from the engagement, whenever he has
                     # movement points. Zero-movement turns still attack
                     # adjacent pursuers through the normal action menu.
-                    $targetCellX = [int] $nativeRange.StartX
-                    $targetCellY = [Math]::Max(
-                        0, [int] $nativeRange.StartY - 12)
+                    $targetCellX = 0
+                    $targetCellY = 0
                     if ($null -ne $actionTransform) {
                         $targetPosition = Convert-MapCellToClientPoint `
                             -X $targetCellX -Y $targetCellY `
