@@ -3816,12 +3816,14 @@ try {
                     # friendly blocker look as though it needed a long detour,
                     # so it repeatedly confirmed its current cell instead of
                     # stepping around to an open adjacent attack cell.
-                    $blockingPenalty = if ($BlockingCells.ContainsKey(
-                            ('{0},{1}' -f $nextX, $nextY))) {
-                        8
-                    } else {
-                        0
-                    }
+                    # Occupancy must not distort the multi-turn terrain
+                    # route. Charging even a small per-cell penalty made a
+                    # dense palace guard line look more expensive than
+                    # walking sideways, so units circled outside the gate
+                    # instead of advancing toward the objective. The native
+                    # range cells and live occupied-cell filter still decide
+                    # which destination can actually be entered this turn.
+                    $blockingPenalty = 0
                     $candidate = $currentDistance + $entryCost +
                         $blockingPenalty
                     if ($candidate -lt $distance[$next]) {
@@ -7788,6 +7790,7 @@ try {
                 ForEach-Object { [int] $_ } | Select-Object -Unique)
             $objectiveLastRenderedPositions = @{}
             $playthroughUnitMoved = $false
+            $playthroughRealDisplacement = $false
             $playthroughPendingActionTargets = @()
             $script:playthroughFocusTargetUnit = -1
             $script:playthroughEnemyStatusBaseline = @{}
@@ -10080,7 +10083,25 @@ try {
                         Start-Sleep -Milliseconds 250
                         continue
                     }
-                    if ($adjacentEnemies.Count -gt 0) {
+                    # Chengdu's objective is a single commander behind
+                    # several reinforcement waves. Once a strike unit has
+                    # spent its movement budget advancing toward Liu Shan,
+                    # choosing Attack on an ordinary adjacent guard pins the
+                    # whole squad in endless rear-guard fights. The native
+                    # action menu still offers Wait after moving, so use it
+                    # unless the terminal objective itself is adjacent.
+                    # Zero-movement turns may still attack normally.
+                    $terminalEnemyAdjacent = @($adjacentEnemies |
+                        Where-Object {
+                            $objectiveUnitSlots -contains [int] $_
+                        }).Count -gt 0
+                    $skipOrdinaryAttack = $ExerciseLoadedBattle -and
+                        $objectiveUnitSlots.Count -eq 1 -and
+                        [int] $objectiveUnitSlots[0] -eq 35 -and
+                        $playthroughRealDisplacement -and
+                        -not $terminalEnemyAdjacent
+                    if ($adjacentEnemies.Count -gt 0 -and
+                            -not $skipOrdinaryAttack) {
                         if ($CaptureLoadedAttackCheckpoint) {
                             $loadedAttackCheckpointEvidence =
                                 Save-PlaythroughBattleCheckpoint -SlotIndex 0
@@ -11417,6 +11438,7 @@ try {
                 # Click the destination directly; the active-round input layer
                 # resolves movement-range occupants to the unit being moved.
                 $unit = [int] $candidateUnits[0]
+                $playthroughRealDisplacement = $false
                 $unitPosition = $positions[$unit]
                 # The rendered sprite table is intentionally a paint-order
                 # snapshot and can still contain the previous enemy-phase cell
@@ -11488,14 +11510,14 @@ try {
                 # The Chengdu palace has two one-cell gates and a narrow
                 # central corridor. Sending all fourteen actors at once makes
                 # them block each other in the gate and waste the native turn
-                # limit. Keep the six front-line actors (Xiahou Dun, Cao Ren,
-                # Cao Pi, Zhang Liao, Dian Wei and Li Dian) as the strike
-                # group; everyone else holds position and only fights if an
-                # enemy is already adjacent.
+                # limit. Keep the six mobile actors already near the front
+                # (Xiahou Dun, Cao Zhang, Zhang Liao, Dian Wei, Li Dian and
+                # Liu Ye) as the strike group; everyone else holds position
+                # and only fights if an enemy is already adjacent.
                 if ($ExerciseLoadedBattle -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
-                        @(1, 3, 5, 6, 7, 8) -notcontains [int] $unit) {
+                        @(1, 2, 6, 7, 8, 9) -notcontains [int] $unit) {
                     $confirmCurrentCell = $true
                 }
                 if ($confirmCurrentCell -and
@@ -11754,6 +11776,7 @@ try {
                     continue
                 }
                 $playthroughUnitMoved = $false
+                $playthroughRealDisplacement = $false
 
                 $adjacentLiveEnemyUnits = @($legalAttackTargets |
                     Where-Object {
@@ -12129,6 +12152,8 @@ try {
                     if ($destinationResult) {
                         $moved = $true
                         $playthroughUnitMoved = $true
+                        $playthroughRealDisplacement =
+                            -not [bool] $destination.IsCurrentCell
                         if ($adjacentObjectiveEnabled -and
                                 [int] $unit -eq
                                     $AdjacentObjectiveActorUnit) {
