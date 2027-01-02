@@ -3431,12 +3431,12 @@ try {
                 # try the next spatially valid destination.
                 if ((-not $AllowSelfCell -and $targetAvailable -eq 0) -or
                         ($targetAvailable -ne 0 -and $targetCell -eq 255)) {
-                    # The native selector can publish the unavailable cell
-                    # before selected-unit-action result=0 and its action-end
-                    # marker. No second destination may be sent during that
-                    # teardown; let the caller rebuild the plan and wait for a
-                    # fresh active-round ready boundary.
-                    $script:playthroughTargetSelectionEnded = $true
+                    # The native selector remains open after rejecting an
+                    # occupied or impassable cell, allowing the player to
+                    # choose another destination. Do not claim the selector
+                    # ended here: the caller will try the next legal cell, or
+                    # will observe the real action-end marker if it did close.
+                    $script:playthroughTargetSelectionEnded = $false
                     return $false
                 }
             }
