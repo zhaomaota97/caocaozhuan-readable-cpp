@@ -11990,12 +11990,11 @@ try {
                 }
                 if ($ExerciseLoadedBattle -and [int] $unit -eq 0) {
                     # Loaded battles use Cao Cao's death as the defeat
-                    # condition. Keep the commander at his current cell as a
-                    # rear anchor instead of letting the generic objective
-                    # driver pull him into the engagement. Adjacent pursuers
-                    # are still fought through the normal action menu.
-                    $targetCellX = [int] $nativeRange.StartX
-                    $targetCellY = [int] $nativeRange.StartY
+                    # condition. Evacuate the commander to the far northeast
+                    # corner instead of letting the objective driver pull
+                    # him into the central engagement.
+                    $targetCellX = 39
+                    $targetCellY = 0
                     if ($null -ne $actionTransform) {
                         $targetPosition = Convert-MapCellToClientPoint `
                             -X $targetCellX -Y $targetCellY `
