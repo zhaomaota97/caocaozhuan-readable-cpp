@@ -11571,7 +11571,7 @@ try {
                         $victoryTarget -eq '刘禅' -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
-                        @(1, 2, 6, 7, 8, 9) -notcontains [int] $unit)) {
+                        @(10, 11, 12, 13, 14) -contains [int] $unit)) {
                     $confirmCurrentCell = $true
                 }
                 if ($confirmCurrentCell -and
@@ -12037,10 +12037,6 @@ try {
                     -not $script:playthroughRejectedDestinations.ContainsKey(
                         ('{0},{1}' -f $_.X, $_.Y))
                 })
-                if ($ExerciseLoadedBattle -and [int] $unit -eq 0) {
-                    $destinations = @($destinations |
-                        Where-Object { $_.IsCurrentCell })
-                }
                 $positionalFrontierSort = $false
                 if ($adjacentObjectiveEnabled -and
                         $unit -eq $AdjacentObjectiveActorUnit -and
