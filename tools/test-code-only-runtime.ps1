@@ -10373,6 +10373,7 @@ try {
                             $objectiveUnitSlots -contains [int] $_
                         }).Count -gt 0
                     $skipOrdinaryAttack = $ExerciseLoadedBattle -and
+                        $victoryTarget -eq '刘禅' -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
                         $script:playthroughRealDisplacement -and
@@ -11226,6 +11227,7 @@ try {
                             $objectiveUnitSlots -contains [int] $_
                         }).Count -gt 0
                     $skipOrdinaryAttack = $ExerciseLoadedBattle -and
+                        $victoryTarget -eq '刘禅' -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
                         $script:playthroughRealDisplacement -and
