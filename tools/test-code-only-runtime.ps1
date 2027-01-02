@@ -4029,8 +4029,16 @@ try {
                     }
                     Add-Member -InputObject $candidateDestination `
                         -NotePropertyName VisitPenalty `
-                        -NotePropertyValue ([Math]::Min(
-                            $navigationVisits, 4))
+                        -NotePropertyValue $(if (
+                            $candidateDestination.IsCurrentCell) {
+                            # Staying on the best reachable terrain-route cell
+                            # is progress while the next row is blocked. A
+                            # current-cell penalty made units step sideways or
+                            # backwards to a strictly worse route distance.
+                            0
+                        } else {
+                            [Math]::Min($navigationVisits, 4)
+                        })
                 }
                 return @($destinations |
                     Sort-Object X, Y -Unique |
