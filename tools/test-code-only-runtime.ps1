@@ -8027,7 +8027,6 @@ try {
                                             -Message 0x0111 `
                                             -WParam 0x056B `
                                             -LParam 0 `
-                                            -Post `
                                             -Activate)
                                         if ($sortieLines |
                                                 Where-Object { $_ -eq 'sent' }) {
