@@ -3134,9 +3134,32 @@ try {
                     'id=1287 class=Button .* visible=True')) {
             return $false
         }
-        if (-not $SkipRoundReadyWait -and
-                -not (Wait-PlaythroughRoundReady)) {
-            throw 'native active round did not become input-ready'
+        if (-not $SkipRoundReadyWait) {
+            # A completed unit action can hand control back through a native
+            # action-restore hover wait before the next active-round ready
+            # record is published. Acknowledge that wait first; otherwise the
+            # round-ready poll below times out while the modal owns input.
+            $pendingTail = [string] (Get-RuntimeTraceTailText)
+            $pendingBegin = $pendingTail.LastIndexOf(
+                'hover-wait phase=begin', [StringComparison]::Ordinal)
+            $pendingComplete = $pendingTail.LastIndexOf(
+                'hover-wait phase=complete', [StringComparison]::Ordinal)
+            if ($pendingBegin -gt $pendingComplete) {
+                $pendingPoint = Get-LatestStoryClickPoint
+                if ($null -eq $pendingPoint) {
+                    $pendingPoint = [pscustomobject] @{
+                        X = 0x140
+                        Y = 0xDC
+                    }
+                }
+                Invoke-PlaythroughDialogueClick `
+                    -X $pendingPoint.X -Y $pendingPoint.Y `
+                    -RequireHoverCompletion
+                Start-Sleep -Milliseconds 100
+            }
+            if (-not (Wait-PlaythroughRoundReady)) {
+                throw 'native active round did not become input-ready'
+            }
         }
         $liveUnit = @(Get-LiveBattleUnitRoster | Where-Object {
             [int] $_.Unit -eq $Unit
