@@ -1747,8 +1747,8 @@ try {
 
     function Wait-PlaythroughRoundReady {
         param(
-            [ValidateRange(100, 10000)]
-            [int] $TimeoutMilliseconds = 5000
+            [ValidateRange(100, 30000)]
+            [int] $TimeoutMilliseconds = 15000
         )
         $deadline = (Get-Date).AddMilliseconds($TimeoutMilliseconds)
         do {
