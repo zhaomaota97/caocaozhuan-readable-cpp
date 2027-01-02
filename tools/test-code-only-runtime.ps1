@@ -11566,14 +11566,11 @@ try {
                 # (Xiahou Dun, Cao Zhang, Zhang Liao, Dian Wei, Li Dian and
                 # Liu Ye) as the strike group; everyone else holds position
                 # and only fights if an enemy is already adjacent.
-                $holdLoadedCommander = $ExerciseLoadedBattle -and
-                    [int] $unit -eq 0
-                if ($holdLoadedCommander -or (
-                        $ExerciseLoadedBattle -and
+                if ($ExerciseLoadedBattle -and
                         $victoryTarget -eq '刘禅' -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
-                        @(1, 2, 6, 7, 8, 9) -notcontains [int] $unit)) {
+                        @(1, 2, 6, 7, 8, 9) -notcontains [int] $unit) {
                     $confirmCurrentCell = $true
                 }
                 if ($confirmCurrentCell -and
@@ -11989,6 +11986,26 @@ try {
                 } else {
                     [int] $nativeRange.StartY + [int] [Math]::Round(
                         ($targetPosition.Y - $unitPosition.Y) / 0x30)
+                }
+                if ($ExerciseLoadedBattle -and [int] $unit -eq 0) {
+                    # Loaded battles use Cao Cao's death as the defeat
+                    # condition. Keep the commander alive by retreating
+                    # north, away from the engagement, whenever he has
+                    # movement points. Zero-movement turns still attack
+                    # adjacent pursuers through the normal action menu.
+                    $targetCellX = [int] $nativeRange.StartX
+                    $targetCellY = [Math]::Max(
+                        0, [int] $nativeRange.StartY - 12)
+                    if ($null -ne $actionTransform) {
+                        $targetPosition = Convert-MapCellToClientPoint `
+                            -X $targetCellX -Y $targetCellY `
+                            -Transform $actionTransform
+                    }
+                    Write-Output (('playthrough commander retreat: ' +
+                        'unit=0 from={1},{2} toward={3},{4}') -f
+                        $unit, [int] $nativeRange.StartX,
+                        [int] $nativeRange.StartY, $targetCellX,
+                        $targetCellY)
                 }
                 $enemyOccupiedCells = @{}
                 foreach ($occupancyUnit in $actionLiveUnits) {
