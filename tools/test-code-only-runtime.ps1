@@ -12566,11 +12566,45 @@ try {
                             (($friendlyAllies | ForEach-Object {
                                 [int] $_.Unit }) -join ','), $targetUnit)
                     } else {
-                        # Evacuate the commander to the far northeast
-                        # corner instead of letting the objective driver
-                        # pull him into the central engagement.
+                        # Evacuate the commander away from the enemy mass.
+                        # With other friendly units on the field, withdraw
+                        # toward the one farthest from the nearest enemy so
+                        # pursuers run into the army instead of pinning the
+                        # commander alone in a corner (scenario 31). Only a
+                        # commander without any friendly unit falls back to
+                        # the far northeast corner.
                         $targetCellX = 39
                         $targetCellY = 0
+                        $retreatFriends = @($actionLiveUnits |
+                            Where-Object {
+                                $_.Side -eq 'friendly' -and
+                                    [int] $_.Unit -ne [int] $unit
+                            })
+                        if ($retreatFriends.Count -gt 0) {
+                            $retreatEnemies = @($actionLiveUnits |
+                                Where-Object { $_.Side -eq 'enemy' })
+                            $bestSafety = -1
+                            foreach ($retreatFriend in $retreatFriends) {
+                                $nearestEnemy = 99
+                                foreach ($retreatEnemy in $retreatEnemies) {
+                                    $retreatDistance =
+                                        [Math]::Abs(
+                                            [int] $retreatFriend.X -
+                                                [int] $retreatEnemy.X) +
+                                        [Math]::Abs(
+                                            [int] $retreatFriend.Y -
+                                                [int] $retreatEnemy.Y)
+                                    if ($retreatDistance -lt $nearestEnemy) {
+                                        $nearestEnemy = $retreatDistance
+                                    }
+                                }
+                                if ($nearestEnemy -gt $bestSafety) {
+                                    $bestSafety = $nearestEnemy
+                                    $targetCellX = [int] $retreatFriend.X
+                                    $targetCellY = [int] $retreatFriend.Y
+                                }
+                            }
+                        }
                         if ($null -ne $actionTransform) {
                             $targetPosition = Convert-MapCellToClientPoint `
                                 -X $targetCellX -Y $targetCellY `

@@ -5,6 +5,7 @@
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstddef>
+#include <cstdio>
 #include <cstring>
 
 #ifndef NOMINMAX
@@ -83,6 +84,27 @@ bool bytes_are_writable(const std::uint8_t* address,
                                  PAGE_WRITECOPY | PAGE_EXECUTE_WRITECOPY)) != 0;
 }
 
+bool callback_is_executable(const void* callback) noexcept {
+  if (callback == nullptr) return false;
+  MEMORY_BASIC_INFORMATION information{};
+  if (::VirtualQuery(callback, &information, sizeof(information)) == 0) {
+    return false;
+  }
+  if (information.State != MEM_COMMIT ||
+      (information.Protect & (PAGE_NOACCESS | PAGE_GUARD)) != 0) {
+    return false;
+  }
+  switch (information.Protect & 0xffU) {
+    case PAGE_EXECUTE:
+    case PAGE_EXECUTE_READ:
+    case PAGE_EXECUTE_READWRITE:
+    case PAGE_EXECUTE_WRITECOPY:
+      return true;
+    default:
+      return false;
+  }
+}
+
 }  // namespace
 
 AutoDllAutoSaveHookDependencies& autodll_autosave_hook_dependencies() noexcept {
@@ -138,7 +160,21 @@ AutoDllAutoSaveContinuation __cdecl run_autodll_autosave_hook(
       second[4] = state.temporary_second_byte;
     }
 
-    state.callback(static_cast<std::uint32_t>(slot));
+    if (callback_is_executable(
+            reinterpret_cast<const void*>(state.callback))) {
+      state.callback(static_cast<std::uint32_t>(slot));
+    } else {
+      // The code-only host maps the original executable with its code
+      // sections protected read-only, so the real AutoDLLCore callback
+      // (the game's save-progress routine at 0x0041B16A) cannot run.
+      // Skip the native callback instead of faulting on the protected page.
+      std::fprintf(stderr,
+                   "autodll autosave: skipped non-executable native "
+                   "callback=%p slot=%d\n",
+                   reinterpret_cast<const void*>(state.callback),
+                   static_cast<int>(slot));
+      std::fflush(stderr);
+    }
 
     if (can_patch) {
       store_word(first, state.original_first_value);
