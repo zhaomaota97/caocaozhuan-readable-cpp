@@ -1752,6 +1752,15 @@ try {
         )
         $deadline = (Get-Date).AddMilliseconds($TimeoutMilliseconds)
         do {
+            $pendingConfirmation = Get-OpenReadableDialogDescriptor
+            if ($null -ne $pendingConfirmation -and
+                    [int] $pendingConfirmation.Template -eq 0x0154) {
+                [void] (Invoke-OpenFixedConfirmation `
+                    -Descriptor $pendingConfirmation)
+                $deadline = (Get-Date).AddMilliseconds($TimeoutMilliseconds)
+                Start-Sleep -Milliseconds 100
+                continue
+            }
             $trace = [string] (Get-RuntimeTraceTailText)
             $enterAt = $trace.LastIndexOf(
                 'battle-active-round enter', [StringComparison]::Ordinal)
