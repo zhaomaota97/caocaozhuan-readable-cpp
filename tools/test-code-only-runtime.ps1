@@ -9815,6 +9815,39 @@ try {
                     Start-Sleep -Milliseconds 250
                     continue
                 }
+                $playthroughDialogQuery = Get-LatestDialogActionQuery `
+                    -TraceText $trace
+                $playthroughQueryAt = $trace.LastIndexOf(
+                    'dialog-action-query rows=', [StringComparison]::Ordinal)
+                $playthroughSelectedAt = $trace.LastIndexOf(
+                    'dialog-action-query selected=', [StringComparison]::Ordinal)
+                if ($null -ne $playthroughDialogQuery -and
+                        $playthroughDialogQuery.Rows -ge 1 -and
+                        $playthroughDialogQuery.PanelX -ge 0 -and
+                        $playthroughQueryAt -gt $playthroughSelectedAt) {
+                    # Mid-battle scripted events can present the same drawn
+                    # choice surface used by campaign story commands. Answer
+                    # it through the native query path before classifying the
+                    # round, otherwise the map input loop stalls behind the
+                    # modal surface.
+                    $storyTrace = $trace
+                    $script:storyTrace = $trace
+                    $slot10ChoiceIndex = 0
+                    if ($env:CAOCAO_SLOT10_CHOICE_INDEX) {
+                        $slot10ChoiceIndex =
+                            [int] $env:CAOCAO_SLOT10_CHOICE_INDEX
+                    }
+                    Write-Output (('playthrough native dialog query: ' +
+                        'rows={0} panel_x={1} row0={2}') -f
+                        $playthroughDialogQuery.Rows,
+                        $playthroughDialogQuery.PanelX,
+                        $playthroughDialogQuery.Row0)
+                    Invoke-DialogFirstChoice `
+                        -Query $playthroughDialogQuery `
+                        -ChoiceIndex $slot10ChoiceIndex
+                    ++$playthroughActions
+                    continue
+                }
                 $playthroughLoopStage = 'dialog-poll'
 
                 $windows = Get-GameWindows
