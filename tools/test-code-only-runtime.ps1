@@ -4005,7 +4005,7 @@ try {
                         -NotePropertyName StallPenalty `
                         -NotePropertyValue $(if (
                             $candidateDestination.IsCurrentCell) {
-                            1
+                            0
                         } else {
                             0
                         })
@@ -4052,7 +4052,14 @@ try {
                                     [int] $_.VisitPenalty
                             }
                         } }, StallPenalty, BacktrackPenalty,
-                        RouteDistance, PathDistance, Score, Priority, X, Y |
+                        RouteDistance,
+                        @{ Expression = {
+                            if ($null -ne $_.PSObject.Properties[
+                                    'IsCurrentCell']) {
+                                [int] [bool] $_.IsCurrentCell
+                            } else { 0 }
+                        } },
+                        PathDistance, Score, Priority, X, Y |
                     Select-Object -First 96)
             }
             if ($null -ne $currentDestination -and
@@ -12124,6 +12131,10 @@ try {
                             $_.BacktrackPenalty
                         } else { 0 } },
                         RouteDistance,
+                        { if ($null -ne $_.PSObject.Properties[
+                                'IsCurrentCell']) {
+                            [int] [bool] $_.IsCurrentCell
+                        } else { 0 } },
                         PathDistance, Score,
                         { [Math]::Abs($_.X - $unitPosition.X) +
                             [Math]::Abs($_.Y - $unitPosition.Y) }, X, Y)
