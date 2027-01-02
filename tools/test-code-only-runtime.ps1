@@ -11565,6 +11565,7 @@ try {
                 # Liu Ye) as the strike group; everyone else holds position
                 # and only fights if an enemy is already adjacent.
                 $loadedRearGuard = $ExerciseLoadedBattle -and
+                    $victoryTarget -eq '韩遂' -and
                     @(3, 4, 6, 8) -contains [int] $unit
                 if ($loadedRearGuard -or ($ExerciseLoadedBattle -and
                         $victoryTarget -eq '刘禅' -and
