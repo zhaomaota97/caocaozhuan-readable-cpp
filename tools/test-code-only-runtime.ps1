@@ -9665,16 +9665,12 @@ try {
                                     $targetUnit)) {
                                 return $false
                             }
-                            # Status one marks staged records that are present
-                            # in the live table but are not yet legal combat
-                            # targets. Selecting one makes the native selector
-                            # reject the cell and leaves the positional driver
-                            # in an unrelated attack submenu. Gate defenders
-                            # and ordinary active enemies use status two.
-                            if ($latestStatuses.ContainsKey($targetUnit) -and
-                                    $latestStatuses[$targetUnit].Status -eq 1) {
-                                return $false
-                            }
+                            # Status one is also used by live reinforcement
+                            # records once they enter the battlefield. The
+                            # live coordinate table and native selector are
+                            # authoritative for attack eligibility; filtering
+                            # status one made adjacent 71/80/82/83 targets
+                            # look absent and consumed the unit action as Wait.
                             $targetPosition =
                                 $menuLiveUnitsBySlot[$targetUnit]
                             ([Math]::Abs(
@@ -11081,12 +11077,33 @@ try {
                 Write-Output (('playthrough movement candidate: unit={0} ' +
                     'x={1} y={2}') -f $unit, $unitPosition.X,
                     $unitPosition.Y)
+                $movementLiveTargets = @{}
+                foreach ($movementLiveCandidate in $liveBattleUnits) {
+                    $movementLiveTargets[
+                        [int] $movementLiveCandidate.Unit] =
+                            $movementLiveCandidate
+                }
                 $adjacentProgressTargets = @($progressTargets |
                     Where-Object {
-                        $targetPosition = $positions[$_]
-                        ([Math]::Abs($targetPosition.X - $unitPosition.X) +
-                            [Math]::Abs($targetPosition.Y - $unitPosition.Y)) -le
-                                72
+                        $targetId = [int] $_
+                        if ($null -ne $movementLiveUnit -and
+                                $movementLiveTargets.ContainsKey($targetId)) {
+                            $liveTarget =
+                                $movementLiveTargets[$targetId]
+                            return (([Math]::Abs(
+                                        [int] $liveTarget.X -
+                                            [int] $movementLiveUnit.X) +
+                                    [Math]::Abs(
+                                        [int] $liveTarget.Y -
+                                            [int] $movementLiveUnit.Y)) -le 1)
+                        }
+                        if (-not $positions.ContainsKey($targetId)) {
+                            return $false
+                        }
+                        $targetPosition = $positions[$targetId]
+                        (([Math]::Abs($targetPosition.X - $unitPosition.X) +
+                            [Math]::Abs(
+                                $targetPosition.Y - $unitPosition.Y)) -le 72)
                     })
                 $currentCellKey = '{0},{1}' -f $unitPosition.X,
                     $unitPosition.Y
