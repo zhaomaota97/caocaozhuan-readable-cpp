@@ -7955,6 +7955,7 @@ try {
             $readyDialogueWaitCount = 0
             $readyWindows = ''
             $nextReadyWindowAudit = Get-Date
+            $script:loadedCampSortieSent = $false
             do {
                 if (-not (Get-Process -Id $gameProcessId `
                         -ErrorAction SilentlyContinue)) {
@@ -7987,6 +7988,62 @@ try {
                 if ((Get-Date) -ge $nextReadyWindowAudit) {
                     $readyWindows = Get-GameWindows
                     $nextReadyWindowAudit = (Get-Date).AddMilliseconds(750)
+                }
+                if ($ExerciseLoadedBattle -and $LoadSlotIndex -eq 9 -and
+                        -not $script:loadedCampSortieSent -and
+                        $readyTrace -match 'sequence-command code=07 ') {
+                    # Slot 10 is saved in the pre-battle camp. Its scripted
+                    # sequence polls consume_global() until the native sortie
+                    # command runs. Status-window slot 3 is the sortie button;
+                    # its HWND lives at module base + (0x496F34 - 0x400000).
+                    $campProcess = Get-Process -Id $gameProcessId `
+                        -ErrorAction Stop
+                    $campModule = $campProcess.Modules | Where-Object {
+                        $_.ModuleName -ieq [IO.Path]::GetFileName(
+                            $campProcess.Path)
+                    } | Select-Object -First 1
+                    if ($null -ne $campModule) {
+                        $campMemory = [CaoCaoAcceptanceMemory]::OpenProcess(
+                            0x0010, $false, $gameProcessId)
+                        if ($campMemory -ne [IntPtr]::Zero) {
+                            try {
+                                $handleBytes = New-Object byte[] 4
+                                $handleRead = [UIntPtr]::Zero
+                                if ([CaoCaoAcceptanceMemory]::ReadProcessMemory(
+                                        $campMemory,
+                                        [IntPtr] ($campModule.BaseAddress.
+                                            ToInt64() + 0x96F34),
+                                        $handleBytes,
+                                        [UIntPtr]::new(4),
+                                        [ref] $handleRead)) {
+                                    $sortieHandle = [BitConverter]::ToUInt32(
+                                        $handleBytes, 0)
+                                    if ($sortieHandle -ne 0) {
+                                        $sortieLines = @(& $controlInvoker `
+                                            -ProcessId $gameProcessId `
+                                            -DesktopName $desktopName `
+                                            -WindowHandle $sortieHandle `
+                                            -ControlId 0 `
+                                            -Message 0x0111 `
+                                            -WParam 0x056B `
+                                            -LParam 0 `
+                                            -Post `
+                                            -Activate)
+                                        if ($sortieLines |
+                                                Where-Object { $_ -eq 'sent' }) {
+                                            $script:loadedCampSortieSent = $true
+                                            Write-Output ('loaded-battle ' +
+                                                'checkpoint: sent native camp ' +
+                                                'sortie command')
+                                        }
+                                    }
+                                }
+                            } finally {
+                                [void][CaoCaoAcceptanceMemory]::CloseHandle(
+                                    $campMemory)
+                            }
+                        }
+                    }
                 }
                 $readyLatestBegin = $readyTrace.LastIndexOf(
                     'hover-wait phase=begin', [StringComparison]::Ordinal)
