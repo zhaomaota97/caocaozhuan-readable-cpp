@@ -8237,6 +8237,14 @@ try {
                         [void] (Invoke-OpenNativeSaveDialog -SlotIndex 0)
                         $script:campSaveDialogs =
                             [int] $script:campSaveDialogs + 1
+                        # Saving returns the scenario to the camp menu: the
+                        # Hanzhong camp runs sortie -> roster -> pre-battle
+                        # story -> save prompt and then re-enters the camp
+                        # loop, where the player picks sortie again to start
+                        # the battle. Reset the sortie state so the camp
+                        # windows are driven once more.
+                        $script:loadedCampSortieSent = $false
+                        $script:sortieDialogConfirmed = $false
                         $playthroughReadyDeadline =
                             (Get-Date).AddSeconds($readyTimeout)
                         Start-Sleep -Milliseconds 100
