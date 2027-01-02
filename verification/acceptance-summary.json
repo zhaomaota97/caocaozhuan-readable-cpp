@@ -77,360 +77,434 @@
         "terminal": true,
         "realAttack": true,
         "playerAction": true,
-        "objectives": true
+        "objectives": true,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 1,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": [
+          1,
+          7
+        ]
       },
       {
         "scenario": 2,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": [
+          10
+        ]
       },
       {
         "scenario": 3,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 4,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 5,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 6,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 7,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 8,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 9,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 10,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 11,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 12,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 13,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 14,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 15,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 16,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 17,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 18,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 19,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 20,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 21,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 22,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 23,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 24,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 25,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 26,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 27,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 28,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 29,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 30,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 31,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": [
+          9
+        ]
       },
       {
         "scenario": 32,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 33,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 34,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 35,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 36,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": [
+          3,
+          6
+        ]
       },
       {
         "scenario": 37,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 38,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 39,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 40,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 41,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": [
+          2
+        ]
       },
       {
         "scenario": 42,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 43,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": [
+          5
+        ]
       },
       {
         "scenario": 44,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 45,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": [
+          4,
+          8
+        ]
       },
       {
         "scenario": 46,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 47,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 48,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 49,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 50,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 51,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 52,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 53,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 54,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 55,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 56,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       },
       {
         "scenario": 57,
         "state": "missing",
         "evidence": null,
-        "gatePass": false
+        "gatePass": false,
+        "nativeCheckpointSlots": []
       }
     ]
   },
   "schemaVersion": 1,
   "suite": "runtime-acceptance-audit",
   "baseRuntimeGatesPass": false,
-  "failureCount": 2,
+  "failureCount": 1,
   "failures": {
-    "binary-identity": [
-      "readable executable hashes differ",
-      "readable host library hashes differ"
+    "scenario41-playthrough-runtime.json": [
+      "playthrough object is missing"
     ]
   },
   "gates": {
@@ -610,11 +684,99 @@
     "gatesWithRecordedDuration": 2,
     "recordedGateSeconds": 387.46
   },
-  "binaryIdentity": {
-    "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
-    "hostLibrarySha256": "27484fbff78de3b01b102302c78045870aedb4109064b5c3e25787ac468d08c0",
-    "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
-    "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+  "binaryIdentityBySourceRevision": {
+    "2cbffc2bba58649dba25d958e33b5d412c835759": {
+      "gates": [
+        "save-slot-10"
+      ],
+      "executableSha256": "fcf0b13e0786e8589feb8bb520cd942fbb1e4c9e8de2c7b6e52ca74fb1b9155c",
+      "hostLibrarySha256": "63766ec1aae8055b5ac51a844b4793c1c52e190f7d5b84167f9bd929002e0039",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "74b654c772c4adbbaec921341671483ede7d1178": {
+      "gates": [
+        "application-menu-extensions",
+        "first-scenario-attack",
+        "first-scenario-movement-cancel",
+        "first-scenario-audio",
+        "environment-dialog",
+        "save-load-information",
+        "save-slot-1",
+        "save-slot-2",
+        "save-slot-3",
+        "save-slot-4",
+        "save-slot-5",
+        "save-slot-6",
+        "save-slot-7",
+        "save-slot-8",
+        "save-slot-9"
+      ],
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "caae35e37fc15b308f439aed30976f3df12e8f0a": {
+      "gates": [
+        "playthrough-scenario-0"
+      ],
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "hostLibrarySha256": "27484fbff78de3b01b102302c78045870aedb4109064b5c3e25787ac468d08c0",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    }
+  },
+  "checkpointCoverage": {
+    "scenarioCount": 7,
+    "scenarios": [
+      {
+        "scenario": 1,
+        "uiSlots": [
+          1,
+          7
+        ]
+      },
+      {
+        "scenario": 2,
+        "uiSlots": [
+          10
+        ]
+      },
+      {
+        "scenario": 31,
+        "uiSlots": [
+          9
+        ]
+      },
+      {
+        "scenario": 36,
+        "uiSlots": [
+          3,
+          6
+        ]
+      },
+      {
+        "scenario": 41,
+        "uiSlots": [
+          2
+        ]
+      },
+      {
+        "scenario": 43,
+        "uiSlots": [
+          5
+        ]
+      },
+      {
+        "scenario": 45,
+        "uiSlots": [
+          4,
+          8
+        ]
+      }
+    ],
+    "scope": "native save entry only; not a complete playthrough"
   },
   "campaign": {
     "stageMapResourceCount": 58,
