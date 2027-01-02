@@ -4858,7 +4858,7 @@ try {
             # selection only accepts units inside this exact native range.
             # Attempting out-of-range units first spent minutes walking the
             # cursor over invalid cells and delayed a valid adjacent attack.
-            $_.LiveCellDistance -le $readyRange
+            $_.LiveCellDistance -le [Math]::Max(1, [int] $readyRange)
         } | Sort-Object @{
             Expression = {
                 if ($PriorityUnits -contains [int] $_.Unit) { 0 } else { 1 }
