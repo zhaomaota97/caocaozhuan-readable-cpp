@@ -7790,7 +7790,7 @@ try {
                 ForEach-Object { [int] $_ } | Select-Object -Unique)
             $objectiveLastRenderedPositions = @{}
             $playthroughUnitMoved = $false
-            $playthroughRealDisplacement = $false
+            $script:playthroughRealDisplacement = $false
             $playthroughPendingActionTargets = @()
             $script:playthroughFocusTargetUnit = -1
             $script:playthroughEnemyStatusBaseline = @{}
@@ -10083,7 +10083,30 @@ try {
                         Start-Sleep -Milliseconds 250
                         continue
                     }
+                    # See the equivalent decision in the later action-menu
+                    # branch: after a real advance toward Liu Shan, do not
+                    # let an ordinary adjacent reinforcement pin the unit in
+                    # a rear-guard fight. A zero-movement turn may still
+                    # attack normally.
+                    $terminalEnemyAdjacent = @($adjacentEnemies |
+                        Where-Object {
+                            $objectiveUnitSlots -contains [int] $_
+                        }).Count -gt 0
+                    $skipOrdinaryAttack = $ExerciseLoadedBattle -and
+                        $objectiveUnitSlots.Count -eq 1 -and
+                        [int] $objectiveUnitSlots[0] -eq 35 -and
+                        $script:playthroughRealDisplacement -and
+                        -not $terminalEnemyAdjacent
                     if ($adjacentEnemies.Count -gt 0) {
+                        Write-Output (('playthrough action policy: unit={0} ' +
+                            'real-move={1} adjacent={2} terminal={3} ' +
+                            'skip-ordinary={4}') -f $unit,
+                            $script:playthroughRealDisplacement,
+                            ($adjacentEnemies -join ','),
+                            $terminalEnemyAdjacent, $skipOrdinaryAttack)
+                    }
+                    if ($adjacentEnemies.Count -gt 0 -and
+                            -not $skipOrdinaryAttack) {
                         if ($CaptureLoadedAttackCheckpoint) {
                             $loadedAttackCheckpointEvidence =
                                 Save-PlaythroughBattleCheckpoint -SlotIndex 0
@@ -10925,8 +10948,16 @@ try {
                     $skipOrdinaryAttack = $ExerciseLoadedBattle -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
-                        $playthroughRealDisplacement -and
+                        $script:playthroughRealDisplacement -and
                         -not $terminalEnemyAdjacent
+                    if ($adjacentEnemies.Count -gt 0) {
+                        Write-Output (('playthrough action policy: unit={0} ' +
+                            'real-move={1} adjacent={2} terminal={3} ' +
+                            'skip-ordinary={4}') -f $unit,
+                            $script:playthroughRealDisplacement,
+                            ($adjacentEnemies -join ','),
+                            $terminalEnemyAdjacent, $skipOrdinaryAttack)
+                    }
                     if ($adjacentEnemies.Count -gt 0 -and
                             -not $skipOrdinaryAttack) {
                         if ($CaptureLoadedAttackCheckpoint) {
@@ -11438,7 +11469,7 @@ try {
                 # Click the destination directly; the active-round input layer
                 # resolves movement-range occupants to the unit being moved.
                 $unit = [int] $candidateUnits[0]
-                $playthroughRealDisplacement = $false
+                $script:playthroughRealDisplacement = $false
                 $unitPosition = $positions[$unit]
                 # The rendered sprite table is intentionally a paint-order
                 # snapshot and can still contain the previous enemy-phase cell
@@ -11776,7 +11807,7 @@ try {
                     continue
                 }
                 $playthroughUnitMoved = $false
-                $playthroughRealDisplacement = $false
+                $script:playthroughRealDisplacement = $false
 
                 $adjacentLiveEnemyUnits = @($legalAttackTargets |
                     Where-Object {
@@ -12152,7 +12183,7 @@ try {
                     if ($destinationResult) {
                         $moved = $true
                         $playthroughUnitMoved = $true
-                        $playthroughRealDisplacement =
+                        $script:playthroughRealDisplacement =
                             -not [bool] $destination.IsCurrentCell
                         if ($adjacentObjectiveEnabled -and
                                 [int] $unit -eq
