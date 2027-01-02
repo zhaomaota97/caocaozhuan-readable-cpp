@@ -7994,61 +7994,39 @@ try {
                         $readyTrace -match 'sequence-command code=07 ') {
                     # Slot 10 is saved in the pre-battle camp. Its scripted
                     # sequence polls consume_global() until the native sortie
-                    # command runs. Status-window slot 3 is the sortie button;
-                    # its HWND lives at module base + (0x496F34 - 0x400000).
-                    $campProcess = Get-Process -Id $gameProcessId `
-                        -ErrorAction Stop
-                    $campModule = $campProcess.Modules | Where-Object {
-                        $_.ModuleName -ieq [IO.Path]::GetFileName(
-                            $campProcess.Path)
-                    } | Select-Object -First 1
-                    if ($null -ne $campModule) {
-                        $campMemory = [CaoCaoAcceptanceMemory]::OpenProcess(
-                            0x0010, $false, $gameProcessId)
-                        if ($campMemory -ne [IntPtr]::Zero) {
-                            try {
-                                $handleBytes = New-Object byte[] 4
-                                $handleRead = [UIntPtr]::Zero
-                                if ([CaoCaoAcceptanceMemory]::ReadProcessMemory(
-                                        $campMemory,
-                                        [IntPtr] ($campModule.BaseAddress.
-                                            ToInt64() + 0x96F34),
-                                        $handleBytes,
-                                        [UIntPtr]::new(4),
-                                        [ref] $handleRead)) {
-                                    $sortieSigned = [Int64] (
-                                        [BitConverter]::ToInt32(
-                                            $handleBytes, 0))
-                                    $sortieHandle =
-                                        [BitConverter]::ToUInt64(
-                                            [BitConverter]::GetBytes(
-                                                $sortieSigned), 0)
-                                    if ($sortieHandle -ne 0) {
-                                        $sortieLines = @(& $controlInvoker `
-                                            -ProcessId $gameProcessId `
-                                            -DesktopName $desktopName `
-                                            -WindowHandle $sortieHandle `
-                                            -ControlId 0 `
-                                            -Message 0x0111 `
-                                            -WParam 0x056B `
-                                            -LParam 0 `
-                                            -Activate)
-                                        if ($sortieLines |
-                                                Where-Object { $_ -eq 'sent' }) {
-                                            $script:loadedCampSortieSent = $true
-                                            Write-Output ('loaded-battle ' +
-                                                'checkpoint: sent native camp ' +
-                                                ('sortie command handle=0x{0:x8} ' +
-                                                    'result={1}') -f
-                                                $sortieHandle,
-                                                ($sortieLines -join ';'))
-                                        }
-                                    }
-                                }
-                            } finally {
-                                [void][CaoCaoAcceptanceMemory]::CloseHandle(
-                                    $campMemory)
-                            }
+                    # command runs. Four visible child dialogs are the status
+                    # buttons; they are laid out left-to-right as slots 0..3,
+                    # so the rightmost visible child is the sortie button.
+                    $campStatusWindows = @([regex]::Matches(
+                        $readyWindows,
+                        '(?m)^\s+child=(?<handle>\d+) id=0 class=#32770 ' +
+                            'title= visible=True rect=(?<left>\d+),(?<top>\d+),' +
+                            '(?<right>\d+),(?<bottom>\d+) ') | ForEach-Object {
+                        [pscustomobject] @{
+                            Handle = [UInt64] $_.Groups['handle'].Value
+                            Left = [int] $_.Groups['left'].Value
+                            Top = [int] $_.Groups['top'].Value
+                        }
+                    } | Sort-Object Left)
+                    if ($campStatusWindows.Count -ge 4) {
+                        $sortieHandle = [UInt64] $campStatusWindows[
+                            $campStatusWindows.Count - 1].Handle
+                        $sortieLines = @(& $controlInvoker `
+                            -ProcessId $gameProcessId `
+                            -DesktopName $desktopName `
+                            -WindowHandle $sortieHandle `
+                            -ControlId 0 `
+                            -Message 0x0111 `
+                            -WParam 0x056B `
+                            -LParam 0 `
+                            -Activate)
+                        if ($sortieLines |
+                                Where-Object { $_ -eq 'sent' }) {
+                            $script:loadedCampSortieSent = $true
+                            Write-Output ('loaded-battle checkpoint: sent ' +
+                                'native camp sortie command handle={0} ' +
+                                'result={1}' -f $sortieHandle,
+                                ($sortieLines -join ';'))
                         }
                     }
                 }
