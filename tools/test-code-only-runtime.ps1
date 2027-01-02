@@ -11566,11 +11566,14 @@ try {
                 # (Xiahou Dun, Cao Zhang, Zhang Liao, Dian Wei, Li Dian and
                 # Liu Ye) as the strike group; everyone else holds position
                 # and only fights if an enemy is already adjacent.
-                if ($ExerciseLoadedBattle -and
+                $holdLoadedCommander = $ExerciseLoadedBattle -and
+                    [int] $unit -eq 0
+                if ($holdLoadedCommander -or (
+                        $ExerciseLoadedBattle -and
                         $victoryTarget -eq '刘禅' -and
                         $objectiveUnitSlots.Count -eq 1 -and
                         [int] $objectiveUnitSlots[0] -eq 35 -and
-                        @(1, 2, 6, 7, 8, 9) -notcontains [int] $unit) {
+                        @(1, 2, 6, 7, 8, 9) -notcontains [int] $unit)) {
                     $confirmCurrentCell = $true
                 }
                 if ($confirmCurrentCell -and
