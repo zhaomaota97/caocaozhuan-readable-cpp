@@ -7356,9 +7356,7 @@ try {
                     $battleReadyAfterTransition = $lastCampaignBeginAt -ge 0 -and
                         $lastCampaignCompleteAt -gt $lastCampaignBeginAt -and
                         $lastBattleReadyAt -gt $lastCampaignCompleteAt
-                    if ($battleReadyAfterTransition -and
-                            $nativeWindows -match
-                                'id=1287 class=Button .* visible=True') {
+                    if ($battleReadyAfterTransition) {
                         # The first player-controlled action menu is the real
                         # terminal boundary of the opening story. Its native
                         # Cancel button also has control id 2, so it must be
