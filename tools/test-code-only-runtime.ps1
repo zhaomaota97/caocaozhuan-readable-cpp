@@ -2470,6 +2470,23 @@ try {
             }
         }
         for ($attempt = 1; $attempt -le 4; ++$attempt) {
+            if ($RequireHoverCompletion -and $attempt -ge 2) {
+                # A hover wait that observed a transient GetActiveWindow()==0
+                # leaves the game window inactive; cursor_window_state then
+                # returns 0 for every press. Re-activate the exact game window
+                # before retrying the synthetic press/release pair.
+                [void] @(& $controlInvoker `
+                    -ProcessId $gameProcessId `
+                    -DesktopName $desktopName `
+                    -ControlId 0 `
+                    -WindowMatchControlId 113 `
+                    -WindowHandle $windowHandle `
+                    -Message 0x0000 `
+                    -WParam 0 `
+                    -LParam 0 `
+                    -Activate $true)
+                Start-Sleep -Milliseconds 80
+            }
             if ($RequireHoverCompletion -and $attempt -le 2) {
                 # The native hover wait observes two distinct states: button
                 # down (1) exits its polling loop, then button up (3) ends the
@@ -2664,7 +2681,7 @@ try {
                         -LParam $position `
                         -WindowHandle $windowHandle `
                         -Post `
-                        -Activate $false)
+                        -Activate $true)
                     $nextHoverReleaseRepost = (Get-Date).AddMilliseconds(350)
                 }
                 $traceAfter = [string] (Get-RuntimeTraceText)
