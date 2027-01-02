@@ -7956,6 +7956,7 @@ try {
             $readyWindows = ''
             $nextReadyWindowAudit = Get-Date
             $script:loadedCampSortieSent = $false
+            $script:sortieDialogConfirmed = $false
             do {
                 if (-not (Get-Process -Id $gameProcessId `
                         -ErrorAction SilentlyContinue)) {
@@ -8102,6 +8103,36 @@ try {
                 $readyForInput = $readyInitialCandidate -or
                     $readyActiveCandidate -or $readyActionMenu -or
                     $readyRoundReady
+                if ($ExerciseLoadedBattle -and $LoadSlotIndex -eq 9 -and
+                        -not $script:sortieDialogConfirmed -and
+                        $readyTrace -match 'template=00000149') {
+                    $sortieButtonMatches = [regex]::Matches(
+                        $readyTrace,
+                        'styled-control begin .*?window=(?<handle>[0-9A-Fa-f]+) ' +
+                            'class=Button ')
+                    if ($sortieButtonMatches.Count -gt 0) {
+                        $sortieButtonText = $sortieButtonMatches[
+                            $sortieButtonMatches.Count - 1].Groups[
+                                'handle'].Value
+                        $sortieButtonHandle = [BitConverter]::ToUInt64(
+                            [BitConverter]::GetBytes([Int64] (
+                                [Convert]::ToInt32($sortieButtonText, 16))), 0)
+                        $sortieButtonLines = @(& $controlInvoker `
+                            -ProcessId $gameProcessId `
+                            -DesktopName $desktopName `
+                            -WindowHandle $sortieButtonHandle `
+                            -ControlId 0 `
+                            -Message 0x00F5 `
+                            -Activate)
+                        if ($sortieButtonLines |
+                                Where-Object { $_ -eq 'sent' }) {
+                            $script:sortieDialogConfirmed = $true
+                            Write-Output ('loaded-battle checkpoint: confirmed ' +
+                                'native sortie dialog button=0x{0:x8}' -f
+                                $sortieButtonHandle)
+                        }
+                    }
+                }
                 if ($readyForInput) {
                     $playthroughReady = $true
                     break
