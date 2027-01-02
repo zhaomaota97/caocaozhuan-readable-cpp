@@ -51,8 +51,12 @@ int main() {
           &caocao::native::apply_sequence_delay ||
       handlers[0x0aU - 2U] !=
           &caocao::native::clear_sequence_indexed_values ||
+      handlers[0x2bU - 2U] !=
+          &caocao::native::release_indexed_fixed_entries ||
       handlers[0x60U - 2U] !=
           &caocao::native::reveal_selected_sequence_text ||
+      handlers[0x62U - 2U] !=
+          &caocao::native::release_fixed_entry ||
       handlers[0x63U - 2U] !=
           &caocao::native::draw_selected_sequence_text ||
       handlers[0x64U - 2U] !=

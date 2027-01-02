@@ -59,8 +59,8 @@ param(
     [switch] $ExerciseSaveGame,
     [switch] $ExerciseInformationMenus,
     [switch] $ExerciseApplicationMenuExtensions,
-    [ValidateRange(1, 240)]
-    [int] $StoryClicks = 240,
+    [ValidateRange(1, 2000)]
+    [int] $StoryClicks = 1000,
     [ValidateRange(1, 32)]
     [int] $StoryClickRetryLimit = 6,
     [ValidateRange(5, 300)]
@@ -2680,8 +2680,7 @@ try {
                         -WParam 0 `
                         -LParam $position `
                         -WindowHandle $windowHandle `
-                        -Post `
-                        -Activate $true)
+                        -Post)
                     $nextHoverReleaseRepost = (Get-Date).AddMilliseconds(350)
                 }
                 $traceAfter = [string] (Get-RuntimeTraceText)
@@ -8017,12 +8016,14 @@ try {
             $script:sortieDialogConfirmed = $false
             $script:campFixedConfirmations = 0
             $script:campSaveDialogs = 0
-            # Native pre-battle camp saves: UI slot 10 (scenario 2, Hulao)
-            # and UI slot 3 (scenario 36, Hanzhong). Both resume on the
-            # Cao Cao camp map whose scripted sequence polls consume_global
-            # until the native sortie command runs before the battle begins.
-            $loadedCampCheckpoint = $ExerciseLoadedBattle -and
-                ($LoadSlotIndex -eq 9 -or $LoadSlotIndex -eq 2)
+            # A loaded save can resume on the pre-battle camp map even when
+            # its original checkpoint was not one of the known camp slots.
+            # R_01's post-scenario autosave is one example: after its opening
+            # story it polls consume_global until the native sortie command
+            # runs. The four 50x50 status windows below still gate every camp
+            # action, so enabling this path for any loaded battle cannot click
+            # an ordinary battlefield script.
+            $loadedCampCheckpoint = $ExerciseLoadedBattle
             do {
                 if (-not (Get-Process -Id $gameProcessId `
                         -ErrorAction SilentlyContinue)) {
@@ -8183,18 +8184,18 @@ try {
                     'dialog-action-query rows=', [StringComparison]::Ordinal)
                 $readySelectedAt = $readyTrace.LastIndexOf(
                     'dialog-action-query selected=', [StringComparison]::Ordinal)
-                if ($loadedCampCheckpoint -and
-                        $script:sortieDialogConfirmed -and
+                if (-not $readyForInput -and
                         $null -ne $readyDialogQuery -and
                         $readyDialogQuery.Rows -ge 1 -and
                         $readyDialogQuery.PanelX -ge 0 -and
                         $readyQueryAt -gt $readySelectedAt) {
-                    # Slot 10 resumes in the pre-battle camp. After the
-                    # sortie roster is confirmed, its native campaign script
-                    # can still present drawn two/three-row choices before
-                    # the player-controlled battle round. Drive those with
-                    # the native choice policy used by the fresh-campaign
-                    # story (first row by default).
+                    # A loaded checkpoint can resume before a scripted
+                    # pre-battle choice, not only in the slot-10 camp. The
+                    # opening R_01 story reaches a two-row choice before its
+                    # first player-controlled round. A drawn choice owns
+                    # input just like a text wait, so answer it with the same
+                    # fresh-campaign policy (first row by default) instead of
+                    # leaving the ready gate polling an input-blocked scene.
                     $script:storyTrace = [string] (Get-RuntimeTraceText)
                     Write-Output (('loaded-battle checkpoint: selecting ' +
                         'native campaign query rows={0} panel_x={1} row0={2}') -f
@@ -10575,14 +10576,51 @@ try {
                     # priority inside Invoke-PlaythroughAttackAction, not
                     # whether a different adjacent enemy is a legal action.
                     $unitPosition = $menuPositions[$unit]
+                    $menuActorCellX = $null
+                    $menuActorCellY = $null
                     if ($menuLiveUnitsBySlot.ContainsKey([int] $unit)) {
                         $menuActor = $menuLiveUnitsBySlot[[int] $unit]
-                        $unitPosition = [pscustomobject] @{
-                            X = [int] $menuActor.X
-                            Y = [int] $menuActor.Y
+                        $menuActorCellX = [int] $menuActor.X
+                        $menuActorCellY = [int] $menuActor.Y
+                    }
+                    # The 0x117 window can appear before the actor's live
+                    # record commits a just-selected destination. In that
+                    # window the target-selection cursor is authoritative.
+                    # Without this override, a unit that moved adjacent to an
+                    # enemy was evaluated at its old cell, found no adjacent
+                    # target, and consumed the action with Wait.
+                    $menuTraceTail = [string] (Get-RuntimeTraceTailText `
+                        -MaximumLength 1048576)
+                    $menuBeginPattern = ('(?m)^battle-unit-action begin ' +
+                        'unit={0}\r?$') -f [int] $unit
+                    $menuBeginMatches = [regex]::Matches(
+                        $menuTraceTail, $menuBeginPattern)
+                    if ($menuBeginMatches.Count -gt 0) {
+                        $menuCurrentTrace = $menuTraceTail.Substring(
+                            $menuBeginMatches[
+                                $menuBeginMatches.Count - 1].Index)
+                        $menuCellMatches = [regex]::Matches(
+                            $menuCurrentTrace,
+                            ('action-target-cursor=(?<x>\d+),(?<y>\d+) ' +
+                                'available='))
+                        if ($menuCellMatches.Count -gt 0) {
+                            $menuSelectedCell = $menuCellMatches[
+                                $menuCellMatches.Count - 1]
+                            $menuActorCellX = [int] $menuSelectedCell.Groups[
+                                'x'].Value
+                            $menuActorCellY = [int] $menuSelectedCell.Groups[
+                                'y'].Value
+                            $menuSelectedTransform =
+                                Get-LatestMapCursorTransform
+                            if ($null -ne $menuSelectedTransform) {
+                                $unitPosition = Convert-MapCellToClientPoint `
+                                    -X $menuActorCellX `
+                                    -Y $menuActorCellY `
+                                    -Transform $menuSelectedTransform
+                            }
                         }
                     }
-                    $adjacentEnemies = if ($null -ne $unitPosition -and
+                    $adjacentEnemies = if ($null -ne $menuActorCellX -and
                             $menuLiveUnitsBySlot.ContainsKey([int] $unit)) {
                         @($attackTargetPool | Where-Object {
                             $targetUnit = [int] $_
@@ -10599,12 +10637,36 @@ try {
                             $targetPosition =
                                 $menuLiveUnitsBySlot[$targetUnit]
                             ([Math]::Abs(
-                                $targetPosition.X - $unitPosition.X) +
+                                $targetPosition.X - $menuActorCellX) +
                                 [Math]::Abs(
-                                    $targetPosition.Y - $unitPosition.Y)) -le 1
+                                    $targetPosition.Y - $menuActorCellY)) -le 1
                         })
                     } else {
                         @()
+                    }
+                    if ($adjacentEnemies.Count -eq 0 -and
+                            $null -ne $menuActorCellX -and
+                            $playthroughPendingActionTargets.Count -gt 0) {
+                        $adjacentEnemies = @(
+                            $playthroughPendingActionTargets | Where-Object {
+                                $pendingTarget = [int] $_
+                                if ($script:playthroughDefeatedEnemies.
+                                        Contains($pendingTarget) -or
+                                        -not $menuLiveUnitsBySlot.
+                                            ContainsKey($pendingTarget) -or
+                                        $menuLiveUnitsBySlot[
+                                            $pendingTarget].Side -ne 'enemy') {
+                                    return $false
+                                }
+                                $pendingTargetPosition =
+                                    $menuLiveUnitsBySlot[$pendingTarget]
+                                ([Math]::Abs(
+                                    $pendingTargetPosition.X -
+                                        $menuActorCellX) +
+                                    [Math]::Abs(
+                                        $pendingTargetPosition.Y -
+                                            $menuActorCellY)) -le 1
+                            })
                     }
                     if (-not $ExerciseLoadedBattle -and
                             -not $playthroughUnitMoved) {
@@ -11054,10 +11116,18 @@ try {
                 # the unit record may already have zero HP. HP is the
                 # authoritative liveness field; status values remain transient
                 # action/control states and must not decide target eligibility.
+                # A defeated unit can also leave its last unit-status snapshot
+                # behind while the native side-round marks the live record
+                # config=3 and clears its coordinates. Intersect with the live
+                # config=2 roster so a counterattack kill is not chased as a
+                # phantom target at an out-of-range cell.
+                $liveEnemySlots = @(Get-LiveBattleUnitRoster |
+                    Where-Object { $_.Side -eq 'enemy' } |
+                    ForEach-Object { [int] $_.Unit })
                 $renderedLiveEnemies = @($enemyUnits | Where-Object {
                     -not $script:playthroughDefeatedEnemies.Contains([int] $_) -and
-                        $positions.ContainsKey($_)
-                })
+                        $positions.ContainsKey($_) -and
+                        $liveEnemySlots -contains [int] $_ })
                 $aliveEnemies = @($renderedLiveEnemies | Where-Object {
                         (-not $latestStatuses.ContainsKey($_) -or
                             $latestStatuses[$_].Hp -gt 0)
