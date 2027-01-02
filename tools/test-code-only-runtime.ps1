@@ -5545,7 +5545,8 @@ try {
         param(
             [Parameter(Mandatory = $true)]
             $Query,
-            [int] $NestedDepth = 0
+            [int] $NestedDepth = 0,
+            [int] $ChoiceIndex = -1
         )
         if ($null -eq $Query -or $Query.Rows -lt 1 -or $Query.PanelX -lt 0) {
             throw 'dialog action query has no clickable first row'
@@ -5564,8 +5565,12 @@ try {
             -TraceText $storyTrace -Pattern 'dialog-action-query selected='
         $beforeDialogQueries = Get-CumulativeTraceMatchCount `
             -TraceText $storyTrace -Pattern 'dialog-action-query rows='
-        $choiceIndex = 0
-        if ($env:CAOCAO_GATE_STORY_CHOICE_INDEX) {
+        $choiceIndex = if ($ChoiceIndex -ge 0) {
+            $ChoiceIndex
+        } else {
+            0
+        }
+        if ($ChoiceIndex -lt 0 -and $env:CAOCAO_GATE_STORY_CHOICE_INDEX) {
             $choiceIndex = [int] $env:CAOCAO_GATE_STORY_CHOICE_INDEX
         }
         if ($choiceIndex -lt 0 -or $choiceIndex -ge $Query.Rows) {
@@ -7996,22 +8001,30 @@ try {
                     # Slot 10 is saved in the pre-battle camp. Its scripted
                     # sequence polls consume_global() until the native sortie
                     # command runs. Four visible child dialogs are the status
-                    # buttons; they are laid out left-to-right as slots 0..3,
-                    # so the rightmost visible child is the sortie button.
+                    # buttons. place_status_window positions selector N at
+                    # x - 50 * (N + 1), so screen order left-to-right is
+                    # slots 3, 2, 1, 0. The leftmost visible child is slot 3,
+                    # whose native command is sortie.
                     $campStatusWindows = @([regex]::Matches(
                         $readyWindows,
                         '(?m)^\s+child=(?<handle>\d+) id=0 class=#32770 ' +
                             'title= visible=True rect=(?<left>\d+),(?<top>\d+),' +
                             '(?<right>\d+),(?<bottom>\d+) ') | ForEach-Object {
-                        [pscustomobject] @{
-                            Handle = [UInt64] $_.Groups['handle'].Value
-                            Left = [int] $_.Groups['left'].Value
-                            Top = [int] $_.Groups['top'].Value
+                        $left = [int] $_.Groups['left'].Value
+                        $top = [int] $_.Groups['top'].Value
+                        $right = [int] $_.Groups['right'].Value
+                        $bottom = [int] $_.Groups['bottom'].Value
+                        if (($right - $left) -eq 50 -and
+                                ($bottom - $top) -eq 50) {
+                            [pscustomobject] @{
+                                Handle = [UInt64] $_.Groups['handle'].Value
+                                Left = $left
+                                Top = $top
+                            }
                         }
                     } | Sort-Object Left)
                     if ($campStatusWindows.Count -ge 4) {
-                        $sortieHandle = [UInt64] $campStatusWindows[
-                            $campStatusWindows.Count - 1].Handle
+                        $sortieHandle = [UInt64] $campStatusWindows[0].Handle
                         $sortieLines = @(& $controlInvoker `
                             -ProcessId $gameProcessId `
                             -DesktopName $desktopName `
@@ -8025,10 +8038,10 @@ try {
                         if ($sortieLines |
                                 Where-Object { $_ -eq 'sent' }) {
                             $script:loadedCampSortieSent = $true
-                            Write-Output ('loaded-battle checkpoint: sent ' +
-                                'native camp sortie command handle={0} ' +
-                                'result={1}' -f $sortieHandle,
-                                ($sortieLines -join ';'))
+                            Write-Output ((
+                                'loaded-battle checkpoint: sent native camp ' +
+                                'sortie command handle={0} result={1}') -f
+                                $sortieHandle, ($sortieLines -join ';'))
                         }
                     }
                 }
@@ -8103,33 +8116,70 @@ try {
                 $readyForInput = $readyInitialCandidate -or
                     $readyActiveCandidate -or $readyActionMenu -or
                     $readyRoundReady
+                $readyDialogQuery = Get-LatestDialogActionQuery `
+                    -TraceText $readyTrace
+                $readyQueryAt = $readyTrace.LastIndexOf(
+                    'dialog-action-query rows=', [StringComparison]::Ordinal)
+                $readySelectedAt = $readyTrace.LastIndexOf(
+                    'dialog-action-query selected=', [StringComparison]::Ordinal)
+                if ($ExerciseLoadedBattle -and $LoadSlotIndex -eq 9 -and
+                        $script:sortieDialogConfirmed -and
+                        $null -ne $readyDialogQuery -and
+                        $readyDialogQuery.Rows -ge 1 -and
+                        $readyDialogQuery.PanelX -ge 0 -and
+                        $readyQueryAt -gt $readySelectedAt) {
+                    # Slot 10 resumes in the pre-battle camp. After the
+                    # sortie roster is confirmed, its native campaign script
+                    # can still present drawn two/three-row choices before
+                    # the player-controlled battle round. Drive those with
+                    # the native choice policy used by the fresh-campaign
+                    # story (first row by default).
+                    $script:storyTrace = [string] (Get-RuntimeTraceText)
+                    Write-Output (('loaded-battle checkpoint: selecting ' +
+                        'native campaign query rows={0} panel_x={1} row0={2}') -f
+                        $readyDialogQuery.Rows, $readyDialogQuery.PanelX,
+                        $readyDialogQuery.Row0)
+                    $slot10ChoiceIndex = 0
+                    if ($env:CAOCAO_SLOT10_CHOICE_INDEX) {
+                        $slot10ChoiceIndex =
+                            [int] $env:CAOCAO_SLOT10_CHOICE_INDEX
+                    }
+                    Invoke-DialogFirstChoice -Query $readyDialogQuery `
+                        -ChoiceIndex $slot10ChoiceIndex
+                    $playthroughReadyDeadline =
+                        (Get-Date).AddSeconds($readyTimeout)
+                    continue
+                }
                 if ($ExerciseLoadedBattle -and $LoadSlotIndex -eq 9 -and
                         -not $script:sortieDialogConfirmed -and
-                        $readyTrace -match 'template=00000149') {
-                    $sortieButtonMatches = [regex]::Matches(
-                        $readyTrace,
-                        'styled-control begin .*?window=(?<handle>[0-9A-Fa-f]+) ' +
-                            'class=Button ')
-                    if ($sortieButtonMatches.Count -gt 0) {
-                        $sortieButtonText = $sortieButtonMatches[
-                            $sortieButtonMatches.Count - 1].Groups[
-                                'handle'].Value
-                        $sortieButtonHandle = [BitConverter]::ToUInt64(
-                            [BitConverter]::GetBytes([Int64] (
-                                [Convert]::ToInt32($sortieButtonText, 16))), 0)
-                        $sortieButtonLines = @(& $controlInvoker `
+                        $script:loadedCampSortieSent -and
+                        $readyTrace -match 'template=000000EC') {
+                    # The native sortie command gathers active records and
+                    # opens the session selection dialog (template 0xEC).
+                    # Its control 0x56C is unique to that dialog; command 1
+                    # is the original confirm path in
+                    # session_dialog_procedure.
+                    $sessionDialogHandle =
+                        Get-VisibleNativeDialogHandleForControl `
+                            -Windows $readyWindows -ControlId 0x56C
+                    if ($sessionDialogHandle -ne 0) {
+                        $sessionConfirmLines = @(& $controlInvoker `
                             -ProcessId $gameProcessId `
                             -DesktopName $desktopName `
-                            -WindowHandle $sortieButtonHandle `
+                            -WindowHandle $sessionDialogHandle `
                             -ControlId 0 `
-                            -Message 0x00F5 `
+                            -Message 0x0111 `
+                            -WParam 1 `
+                            -LParam 0 `
+                            -Post `
                             -Activate)
-                        if ($sortieButtonLines |
+                        if ($sessionConfirmLines |
                                 Where-Object { $_ -eq 'sent' }) {
                             $script:sortieDialogConfirmed = $true
-                            Write-Output ('loaded-battle checkpoint: confirmed ' +
-                                'native sortie dialog button=0x{0:x8}' -f
-                                $sortieButtonHandle)
+                            Write-Output ((
+                                'loaded-battle checkpoint: confirmed native ' +
+                                'session selection dialog handle={0}') -f
+                                $sessionDialogHandle)
                         }
                     }
                 }

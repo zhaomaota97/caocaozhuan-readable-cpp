@@ -331,18 +331,33 @@ public static class DesktopControlSender {
             GetWindowThreadProcessId(window, out owner);
             if (owner != processId) return true;
             if (windowHandle != 0) {
+                IntPtr exact = IntPtr.Zero;
                 if (unchecked((ulong) window.ToInt64()) == windowHandle) {
-                    controls.Add(window);
-                    return false;
+                    exact = window;
+                } else {
+                    EnumChildWindows(window, delegate(IntPtr child, IntPtr unused) {
+                        if (unchecked((ulong) child.ToInt64()) == windowHandle) {
+                            exact = child;
+                            return false;
+                        }
+                        return true;
+                    }, IntPtr.Zero);
                 }
-                EnumChildWindows(window, delegate(IntPtr child, IntPtr unused) {
-                    if (unchecked((ulong) child.ToInt64()) == windowHandle) {
-                        controls.Add(child);
-                        return false;
-                    }
-                    return true;
-                }, IntPtr.Zero);
-                return controls.Count == 0;
+                if (exact == IntPtr.Zero) return true;
+                if (controlId == 0) {
+                    controls.Add(exact);
+                } else {
+                    EnumChildWindows(exact, delegate(
+                        IntPtr child, IntPtr unused) {
+                        if (IsWindowVisible(child) &&
+                                GetDlgCtrlID(child) == controlId) {
+                            controls.Add(child);
+                            return false;
+                        }
+                        return true;
+                    }, IntPtr.Zero);
+                }
+                return false;
             }
             if (windowMatchControlId >= 0) {
                 if (!IsWindowVisible(window)) return true;
