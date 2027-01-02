@@ -3567,22 +3567,15 @@ try {
                             -not $passable[$current]) {
                         continue
                     }
-                    # Occupied cells are not legal destinations, and an
-                    # occupied corridor is not proof that the actor can pass
-                    # through it next turn. Ignoring occupancy sent the actor
-                    # into the closed 24,8 pocket. Keep a substantive route
-                    # penalty so it chooses a traversable corridor; the
-                    # adjacent-attack rule now clears a blocker when the
-                    # alternative route finally reaches the enemy line.
-                    $occupancyKey = '{0},{1}' -f $nextX, $nextY
-                    $occupancyPenalty = if ($OccupiedCells.ContainsKey(
-                            $occupancyKey)) {
-                        [Math]::Max(4, $Budget * 2)
-                    } else {
-                        0
-                    }
-                    $candidate = $currentDistance + $entryCost +
-                        $occupancyPenalty
+                    # The native movement selector permits paths through
+                    # same-side records. This map is only a navigation
+                    # heuristic; the actual range cells and destination filter
+                    # remain authoritative about what can be entered. Charging
+                    # a multi-cell occupancy penalty made a unit behind one
+                    # friendly blocker look as though it needed a long detour,
+                    # so it repeatedly confirmed its current cell instead of
+                    # stepping around to an open adjacent attack cell.
+                    $candidate = $currentDistance + $entryCost
                     if ($candidate -lt $distance[$next]) {
                         $distance[$next] = $candidate
                     }
@@ -4738,11 +4731,13 @@ try {
         $damageMatchPattern =
             '(?m)^action-panel-attack-damage attacker={0} defender={1} ' -f
                 [int] $Unit, [int] $selectedTarget.Unit
-        $damageKey = 'attack-damage-{0}-{1}' -f
-            [int] $Unit, [int] $selectedTarget.Unit
-        $damageBefore = Get-CumulativeTraceMatchCount `
-            -TraceText $actionTraceBefore -Pattern $damageMatchPattern `
-            -Key $damageKey
+        # The pre-attack snapshot is authoritative for this one settlement.
+        # Do not consult the incremental count cache here: an entry advanced
+        # by an earlier poll can sit past a newly appended line while its
+        # cached count still reflects the old trace, which made a completed
+        # lethal attack look as though no damage record had been published.
+        $damageBefore = ([regex]::Matches(
+            $actionTraceBefore, $damageMatchPattern)).Count
         # combat_score performs its native probability check before damage.
         # A zero attack score is therefore an original-game miss, not a
         # missing settlement. Full-scenario driving accepts that branch only
@@ -4789,9 +4784,14 @@ try {
                 $damageDeadline = (Get-Date).AddSeconds(
                     $focusedAttackStallSeconds)
             }
-            $damageAfter = Get-CumulativeTraceMatchCount `
-                -TraceText $currentTrace -Pattern $damageMatchPattern `
-                -Key $damageKey
+            $appendedDamageTrace = if ($currentTrace.Length -ge
+                    $actionTraceBefore.Length) {
+                $currentTrace.Substring($actionTraceBefore.Length)
+            } else {
+                $currentTrace
+            }
+            $damageAfter = $damageBefore + ([regex]::Matches(
+                $appendedDamageTrace, $damageMatchPattern)).Count
             if ($damageAfter -gt $damageBefore) { break }
             $settlementActionEndAfter = Get-CumulativeTraceMatchCount `
                 -TraceText $currentTrace -Pattern $unitActionEndPattern `
@@ -4870,9 +4870,14 @@ try {
         } while ((Get-Date) -lt $damageDeadline)
         if ($damageAfter -le $damageBefore) {
             $currentTrace = [string] (Get-RuntimeTraceText)
-            $damageAfter = Get-CumulativeTraceMatchCount `
-                -TraceText $currentTrace -Pattern $damageMatchPattern `
-                -Key $damageKey
+            $appendedDamageTrace = if ($currentTrace.Length -ge
+                    $actionTraceBefore.Length) {
+                $currentTrace.Substring($actionTraceBefore.Length)
+            } else {
+                $currentTrace
+            }
+            $damageAfter = $damageBefore + ([regex]::Matches(
+                $appendedDamageTrace, $damageMatchPattern)).Count
         }
         if ($damageAfter -le $damageBefore) {
             Write-Warning ((('playthrough attack damage timeout: trace={0} ' +
@@ -7504,6 +7509,8 @@ try {
             $objectiveLastRenderedPositions = @{}
             $playthroughUnitMoved = $false
             $playthroughPendingActionTargets = @()
+            $script:playthroughFocusTargetUnit = -1
+            $script:playthroughEnemyStatusBaseline = @{}
             $script:playthroughActionMenuPending = $false
             $playthroughDetailConfirmations = 0
             $script:playthroughRejectedDestinations = @{}
@@ -10020,6 +10027,76 @@ try {
                     }
                 }
                 $latestStatuses = Get-LatestUnitStatuses
+                # Detect native healing from state rather than guessing from
+                # unit distance or class. A surviving enemy whose HP rises
+                # between status snapshots has received restoration; keep it
+                # as the coordinated focus target so several actors can defeat
+                # it in the same player phase before it heals again.
+                $healingFocusCandidates = @()
+                foreach ($statusUnit in @($enemyUnits)) {
+                    $statusUnitId = [int] $statusUnit
+                    if (-not $latestStatuses.ContainsKey($statusUnitId)) {
+                        continue
+                    }
+                    $statusSnapshot = $latestStatuses[$statusUnitId]
+                    if ($script:playthroughEnemyStatusBaseline.ContainsKey(
+                            $statusUnitId)) {
+                        $previousStatus =
+                            ${script:playthroughEnemyStatusBaseline}[
+                                $statusUnitId]
+                        $hpGain = [int] $statusSnapshot.Hp -
+                            [int] $previousStatus.Hp
+                        $resourceSpent = [int] $previousStatus.Resource -
+                            [int] $statusSnapshot.Resource
+                        if ([int] $previousStatus.Hp -gt 0 -and
+                                [int] $statusSnapshot.Hp -gt 0 -and
+                                ($hpGain -gt 0 -or
+                                    $resourceSpent -gt 0)) {
+                            $healingFocusCandidates += [pscustomobject] @{
+                                Unit = $statusUnitId
+                                HpGain = $hpGain
+                                ResourceSpent = $resourceSpent
+                                Hp = [int] $statusSnapshot.Hp
+                            }
+                        }
+                    }
+                    $script:playthroughEnemyStatusBaseline[$statusUnitId] =
+                        [pscustomobject] @{
+                            Hp = [int] $statusSnapshot.Hp
+                            Resource = [int] $statusSnapshot.Resource
+                        }
+                }
+                if ($healingFocusCandidates.Count -gt 0) {
+                    $focusStatusStillAlive =
+                        $script:playthroughFocusTargetUnit -ge 0 -and
+                        -not $script:playthroughDefeatedEnemies.Contains(
+                            [int] $script:playthroughFocusTargetUnit) -and
+                        ((-not $latestStatuses.ContainsKey(
+                            [int] $script:playthroughFocusTargetUnit)) -or
+                            [int] $latestStatuses[
+                                [int] $script:playthroughFocusTargetUnit].Hp -gt
+                                0)
+                    $healingFocusTarget = $healingFocusCandidates |
+                        Sort-Object @{ Expression = { $_.HpGain };
+                            Descending = $true },
+                            @{ Expression = { $_.ResourceSpent };
+                                Descending = $true },
+                            Hp, Unit |
+                        Select-Object -First 1
+                    if (-not $focusStatusStillAlive -and
+                            $script:playthroughFocusTargetUnit -ne
+                            [int] $healingFocusTarget.Unit) {
+                        $script:playthroughFocusTargetUnit =
+                            [int] $healingFocusTarget.Unit
+                        Write-Output (('playthrough focus target selected: ' +
+                            'unit={0} hp={1} reason=heal-gain={2} ' +
+                            'resource-spent={3}') -f
+                            $healingFocusTarget.Unit,
+                            $healingFocusTarget.Hp,
+                            $healingFocusTarget.HpGain,
+                            $healingFocusTarget.ResourceSpent)
+                    }
+                }
                 # Rendered sprites can survive the final animation frame while
                 # the unit record may already have zero HP. HP is the
                 # authoritative liveness field; status values remain transient
@@ -11364,15 +11441,47 @@ try {
                     Where-Object { $_.CellDistance -eq 1 } |
                     Sort-Object Hp, Distance, Unit |
                     Select-Object -First 1 -ExpandProperty Unit)
-                $layeredTargetUnit = if (
-                        $adjacentTargetUnit.Count -gt 0) {
-                    [int] $adjacentTargetUnit[0]
+                $focusTargetStillAlive =
+                    $script:playthroughFocusTargetUnit -ge 0 -and
+                    $candidateTargetUnits -contains
+                        [int] $script:playthroughFocusTargetUnit
+                if ($adjacentObjectiveEnabled) {
+                    $layeredTargetUnit = if (
+                            $adjacentTargetUnit.Count -gt 0) {
+                        [int] $adjacentTargetUnit[0]
+                    } else {
+                        $targetCandidates |
+                            Sort-Object FocusScore, Hp, Distance, Unit |
+                            Select-Object -First 1 -ExpandProperty Unit
+                    }
+                    $targetUnit = $layeredTargetUnit
+                } elseif ($focusTargetStillAlive) {
+                    # Keep one focus target across every friendly unit and
+                    # round. Some enemy classes restore tens of HP during the
+                    # enemy phase; spreading damage across nearest targets let
+                    # a healer undo each single attack. Persistent focus lets
+                    # several actors converge and finish it in one player turn.
+                    $targetUnit = [int] $script:playthroughFocusTargetUnit
                 } else {
-                    $targetCandidates |
-                        Sort-Object FocusScore, Hp, Distance, Unit |
-                        Select-Object -First 1 -ExpandProperty Unit
+                    $layeredTargetUnit = if (
+                            $adjacentTargetUnit.Count -gt 0) {
+                        [int] $adjacentTargetUnit[0]
+                    } else {
+                        $targetCandidates |
+                            Sort-Object FocusScore, Hp, Distance, Unit |
+                            Select-Object -First 1 -ExpandProperty Unit
+                    }
+                    $targetUnit = [int] $layeredTargetUnit
+                    $script:playthroughFocusTargetUnit = $targetUnit
+                    $focusStatus = if ($latestStatuses.ContainsKey(
+                            $targetUnit)) {
+                        ' hp={0}' -f $latestStatuses[$targetUnit].Hp
+                    } else {
+                        ''
+                    }
+                    Write-Output (('playthrough focus target selected: ' +
+                        'unit={0}{1}') -f $targetUnit, $focusStatus)
                 }
-                $targetUnit = $layeredTargetUnit
                 $targetPosition = if ($positions.ContainsKey($targetUnit)) {
                     $positions[$targetUnit]
                 } else {
