@@ -8253,6 +8253,22 @@ try {
                 }
                 if ($readyForInput) {
                     $playthroughReady = $true
+                    # The pre-battle camp phase publishes its own
+                    # battle-phase-state return state=2 sequence when the
+                    # sortie story finishes (Hanzhong camp, slot 3). That is
+                    # not the battle's terminal event. Rebase both terminal
+                    # counters on the player-controlled round that is now
+                    # live so the main loop only accepts events from the
+                    # battle itself.
+                    $playthroughTerminalBaseline =
+                        Get-CumulativeTraceMatchCount `
+                            -TraceText (Get-RuntimeTraceText) `
+                            -Pattern $terminalPattern -Key 'battle-terminal'
+                    $playthroughPostEncounterBaseline =
+                        Get-CumulativeTraceMatchCount `
+                            -TraceText (Get-RuntimeTraceText) `
+                            -Pattern $postEncounterPattern `
+                            -Key 'battle-post-encounter'
                     break
                 }
                 Start-Sleep -Milliseconds 100
