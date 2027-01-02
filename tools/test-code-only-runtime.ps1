@@ -8016,8 +8016,9 @@ try {
                                         $handleBytes,
                                         [UIntPtr]::new(4),
                                         [ref] $handleRead)) {
-                                    $sortieHandle = [BitConverter]::ToUInt32(
-                                        $handleBytes, 0)
+                                    $sortieHandle = [UInt64] [Int64] (
+                                        [BitConverter]::ToInt32(
+                                            $handleBytes, 0))
                                     if ($sortieHandle -ne 0) {
                                         $sortieLines = @(& $controlInvoker `
                                             -ProcessId $gameProcessId `
