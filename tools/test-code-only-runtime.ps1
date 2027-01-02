@@ -7344,7 +7344,19 @@ try {
                         continue
                     }
                     $nativeWindows = Get-GameWindows
-                    if (-not $transitionInProgress -and
+                    $lastCampaignBeginAt = ([string] $storyTrace).
+                        LastIndexOf('campaign-transition stage=begin',
+                            [StringComparison]::Ordinal)
+                    $lastCampaignCompleteAt = ([string] $storyTrace).
+                        LastIndexOf('campaign-transition stage=complete',
+                            [StringComparison]::Ordinal)
+                    $lastBattleReadyAt = ([string] $storyTrace).
+                        LastIndexOf('battle-active-round ready',
+                            [StringComparison]::Ordinal)
+                    $battleReadyAfterTransition = $lastCampaignBeginAt -ge 0 -and
+                        $lastCampaignCompleteAt -gt $lastCampaignBeginAt -and
+                        $lastBattleReadyAt -gt $lastCampaignCompleteAt
+                    if ($battleReadyAfterTransition -and
                             $nativeWindows -match
                                 'id=1287 class=Button .* visible=True') {
                         # The first player-controlled action menu is the real
