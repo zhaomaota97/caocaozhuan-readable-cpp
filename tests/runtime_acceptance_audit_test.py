@@ -2,6 +2,8 @@
 '''Regression tests for runtime acceptance evidence identity grouping.'''
 
 import sys
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -68,6 +70,33 @@ class RuntimeAcceptanceAuditTest(unittest.TestCase):
             acceptance.checkpoint_slots_by_scenario({
                 'slots': [{'uiSlot': 1, 'sequenceIndex': 58}]
             })
+
+    def test_full_loaded_battle_counts_as_scenario_playthrough(self):
+        evidence = {
+            'result': 'pass',
+            'exercise': {'loadedBattle': True, 'playthrough': False},
+            'playthrough': {
+                'scenario': 31,
+                'terminalState': 2,
+                'terminalEvent': 'return',
+                'postEncounterCompleted': True,
+                'attackCount': 1,
+                'playerActions': 1,
+                'objectiveUnits': [35],
+                'defeatedObjectiveUnits': [35],
+                'objectivesSatisfied': True,
+            },
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'scenario31-playthrough-runtime.json'
+            path.write_text(json.dumps(evidence), encoding='utf-8')
+            specifications, failures, scenarios = (
+                acceptance.playthrough_specifications(Path(directory))
+            )
+        self.assertEqual(failures, {})
+        self.assertEqual(scenarios, {31: path.name})
+        _, predicates = specifications['playthrough-scenario-31']
+        self.assertTrue(all(passed for passed, _ in predicates))
 
 
 if __name__ == '__main__':

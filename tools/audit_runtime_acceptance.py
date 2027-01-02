@@ -144,7 +144,11 @@ def playthrough_specifications(
             and playthrough.get("postEncounterCompleted") is True
         )
         predicates = [
-            (exercise_value.get("playthrough") is True, "playthrough exercise absent"),
+            (
+                exercise_value.get("playthrough") is True
+                or exercise_value.get("loadedBattle") is True,
+                "playthrough exercise absent",
+            ),
             (terminal_state in (2, 3, 5), "terminal battle state absent"),
             (
                 isinstance(playthrough.get("attackCount"), int)

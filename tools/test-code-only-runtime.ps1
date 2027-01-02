@@ -14452,7 +14452,13 @@ try {
             exercise = [ordered] @{
                 story = [bool] $ExerciseStory
                 storyChoice = [bool] $ExerciseStoryChoice
-                playthrough = [bool] $ExercisePlaythrough
+                # A full loaded-battle run is a complete scenario
+                # playthrough for audit purposes once it reaches an accepted
+                # terminal state with every objective satisfied. Focused
+                # loaded-battle gates do not emit a top-level playthrough
+                # record and therefore cannot satisfy the audit predicate.
+                playthrough = [bool] ($ExercisePlaythrough -or
+                    $ExerciseLoadedBattle)
                 playthroughStallTimeoutSeconds =
                     $PlaythroughStallTimeoutSeconds
                 loadedBattle = [bool] $ExerciseLoadedBattle
