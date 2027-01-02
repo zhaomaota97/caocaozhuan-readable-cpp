@@ -2643,8 +2643,29 @@ try {
 
             $completionDeadline = (Get-Date).AddSeconds(8)
             $hoverCompleted = $false
+            $nextHoverReleaseRepost = (Get-Date).AddMilliseconds(450)
             do {
                 Start-Sleep -Milliseconds 50
+                if ((Get-Date) -ge $nextHoverReleaseRepost) {
+                    # The native hover wait snapshots the mouse tracker and
+                    # writes it back after its inner pump. A release that the
+                    # inner pump consumes is overwritten by the stale snapshot
+                    # and the wait stays latched on the pressed state. Re-post
+                    # the release periodically so one of them is consumed by
+                    # the outer pump and ends the wait.
+                    [void] @(& $controlInvoker `
+                        -ProcessId $gameProcessId `
+                        -DesktopName $desktopName `
+                        -ControlId 0 `
+                        -WindowMatchControlId 113 `
+                        -Message 0x0202 `
+                        -WParam 0 `
+                        -LParam $position `
+                        -WindowHandle $windowHandle `
+                        -Post `
+                        -Activate $false)
+                    $nextHoverReleaseRepost = (Get-Date).AddMilliseconds(350)
+                }
                 $traceAfter = [string] (Get-RuntimeTraceText)
                 $completionAfter = Get-CumulativeTraceMatchCount `
                     -TraceText $traceAfter -Pattern 'hover-wait phase=complete'
