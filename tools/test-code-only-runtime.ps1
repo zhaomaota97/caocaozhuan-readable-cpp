@@ -12357,7 +12357,10 @@ try {
                     [int] $nativeRange.StartY + [int] [Math]::Round(
                         ($targetPosition.Y - $unitPosition.Y) / 0x30)
                 }
-                if ($ExerciseLoadedBattle -and [int] $unit -eq 0) {
+                $adjacentObjectiveActorActive = $adjacentObjectiveEnabled -and
+                    [int] $unit -eq $AdjacentObjectiveActorUnit
+                if ($ExerciseLoadedBattle -and [int] $unit -eq 0 -and
+                        -not $adjacentObjectiveActorActive) {
                     # Loaded battles use Cao Cao's death as the defeat
                     # condition. When the scenario fields allied AI units
                     # (unit records whose side byte is 1), the commander
