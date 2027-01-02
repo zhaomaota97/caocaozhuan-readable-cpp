@@ -8,6 +8,7 @@
 #include <caocao/native/micro_wrappers.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/render_frame_counter.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_splash.hpp>
 #include <caocao/native/startup_text_render.hpp>
@@ -22,6 +23,7 @@
 #include <array>
 #include <bit>
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -343,6 +345,18 @@ void __fastcall render_battle_begin_overlay(void*, void*) noexcept {
 void __fastcall render_victory_condition_overlay(
     void* receiver, void*, const char* condition) noexcept {
   auto& hooks = dependencies;
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "battle-victory-condition turn-limit=%u text=",
+                 static_cast<unsigned int>(
+                     static_cast<const std::uint8_t*>(receiver)[3]));
+    for (const auto* cursor = condition; *cursor != '\0'; ++cursor) {
+      std::fprintf(stderr, "%02x",
+                   static_cast<unsigned int>(
+                       static_cast<unsigned char>(*cursor)));
+    }
+    std::fprintf(stderr, "\n");
+    std::fflush(stderr);
+  }
   auto* const camera = window_layout_object();
   const auto columns = static_cast<std::uint8_t>(
       as_i32(hooks.width_campaign_transition_dependencies(camera, nullptr)) / 0x30);

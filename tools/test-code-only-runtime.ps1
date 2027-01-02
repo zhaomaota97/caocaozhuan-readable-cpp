@@ -129,6 +129,156 @@ public static class CaoCaoAcceptanceMemory {
     Add-Type -TypeDefinition $definition
 }
 
+if (-not ('CaoCaoAcceptanceResources' -as [type])) {
+    $resourceDefinition = @'
+using System;
+using System.IO;
+using System.Text;
+
+public static class CaoCaoAcceptanceResources {
+    private sealed class BitReader {
+        private readonly byte[] data;
+        private int position;
+        private readonly int end;
+        private int cache;
+        private int count;
+
+        public BitReader(byte[] source, int offset, int length) {
+            data = source;
+            position = offset;
+            end = offset + length;
+        }
+
+        public int ReadBit() {
+            if (count == 0) {
+                if (position >= end) return -1;
+                cache = data[position++];
+                count = 8;
+            }
+            --count;
+            int value = (cache & 0x80) != 0 ? 1 : 0;
+            cache = (cache << 1) & 0xFF;
+            return value;
+        }
+
+        public int ReadBits(int bits) {
+            int value = 0;
+            for (int i = 0; i < bits; ++i) {
+                int bit = ReadBit();
+                if (bit < 0) return -1;
+                value = (value << 1) | bit;
+            }
+            return value;
+        }
+
+        public int ReadCode() {
+            int value = 0;
+            int bits = 0;
+            while (true) {
+                int bit = ReadBit();
+                if (bit < 0) return -1;
+                value = (value << 1) | bit;
+                ++bits;
+                if ((value & 1) == 0) break;
+            }
+            int remainder = ReadBits(bits);
+            if (remainder < 0) return -1;
+            return value + remainder;
+        }
+    }
+
+    private static uint ReadBigEndian32(byte[] data, int offset) {
+        return ((uint) data[offset] << 24) |
+               ((uint) data[offset + 1] << 16) |
+               ((uint) data[offset + 2] << 8) |
+               (uint) data[offset + 3];
+    }
+
+    private static byte[] DecodeEntryZero(byte[] archive) {
+        uint compressedSize = ReadBigEndian32(archive, 0x110);
+        uint outputSize = ReadBigEndian32(archive, 0x114);
+        uint payloadOffset = ReadBigEndian32(archive, 0x118);
+        byte[] output = new byte[(int) outputSize];
+        if (compressedSize == outputSize) {
+            Buffer.BlockCopy(archive, (int) payloadOffset, output, 0,
+                             (int) outputSize);
+            return output;
+        }
+        BitReader reader = new BitReader(archive, (int) payloadOffset,
+                                         (int) compressedSize);
+        int destination = 0;
+        while (destination < output.Length) {
+            int code = reader.ReadCode();
+            if (code < 0) break;
+            if (code < 0x100) {
+                output[destination++] = archive[0x10 + code];
+            } else {
+                int distance = code - 0x100;
+                int lengthCode = reader.ReadCode();
+                if (lengthCode < 0 || distance <= 0 || distance > destination)
+                    break;
+                int length = lengthCode + 3;
+                for (int i = 0; i < length && destination < output.Length; ++i) {
+                    output[destination] = output[destination - distance];
+                    ++destination;
+                }
+            }
+        }
+        return output;
+    }
+
+    public static string[] ReadCharacterNames(string dataPath) {
+        byte[] archive = File.ReadAllBytes(dataPath);
+        byte[] table = DecodeEntryZero(archive);
+        Encoding encoding = Encoding.GetEncoding(936);
+        int count = table.Length / 0x20;
+        string[] names = new string[count];
+        for (int index = 0; index < count; ++index) {
+            int offset = index * 0x20;
+            int length = 0;
+            while (length < 0x20 && table[offset + length] != 0) ++length;
+            if (length > 0)
+                names[index] = encoding.GetString(table, offset, length);
+            else
+                names[index] = String.Empty;
+        }
+        return names;
+    }
+
+    public static string ReadVictoryTarget(string savePath) {
+        if (!File.Exists(savePath)) return String.Empty;
+        Encoding encoding = Encoding.GetEncoding(936);
+        string text = encoding.GetString(File.ReadAllBytes(savePath));
+        int victory = text.IndexOf("胜利条件", StringComparison.Ordinal);
+        if (victory < 0) return String.Empty;
+        int failure = text.IndexOf("失败条件", victory + 4,
+                                   StringComparison.Ordinal);
+        string section = failure > victory
+            ? text.Substring(victory, failure - victory)
+            : text.Substring(victory);
+        string[] verbs = new string[] { "打败", "击败", "击退", "打倒", "消灭" };
+        foreach (string verb in verbs) {
+            int start = section.IndexOf(verb, StringComparison.Ordinal);
+            if (start < 0) continue;
+            start += verb.Length;
+            int end = start;
+            while (end < section.Length) {
+                char value = section[end];
+                if (value == '\r' || value == '\n' || value == '。' ||
+                    value == '，' || value == ',' || value == '；' ||
+                    value == ';') break;
+                ++end;
+            }
+            string target = section.Substring(start, end - start).Trim();
+            if (target.Length > 0) return target;
+        }
+        return String.Empty;
+    }
+}
+'@
+    Add-Type -TypeDefinition $resourceDefinition
+}
+
 function Complete-AcceptancePhase {
     param([Parameter(Mandatory = $true)] [string] $Name)
     if ($null -eq $script:acceptancePhaseClock) { return }
@@ -1328,6 +1478,54 @@ try {
                     [Runtime.InteropServices.Marshal]::GetLastWin32Error())
             }
 
+            $nameCacheKey = '{0}:{1}' -f $gameProcessId,
+                $module.BaseAddress.ToInt64()
+            if ($script:liveBattleUnitNameCacheKey -ne $nameCacheKey) {
+                $names = New-Object string[] $recordCount
+                $pointerBytes = New-Object byte[] ($recordCount * 4)
+                $pointerBytesRead = [UIntPtr]::Zero
+                $nameTableAddress = [IntPtr] (
+                    $module.BaseAddress.ToInt64() + 0x08BDB0)
+                if ([CaoCaoAcceptanceMemory]::ReadProcessMemory(
+                        $handle, $nameTableAddress, $pointerBytes,
+                        [UIntPtr]::new($pointerBytes.Length),
+                        [ref] $pointerBytesRead)) {
+                    $ansi = [Text.Encoding]::GetEncoding(936)
+                    $stringBytes = New-Object byte[] 64
+                    for ($nameIndex = 0; $nameIndex -lt $recordCount;
+                            ++$nameIndex) {
+                        $pointer = [BitConverter]::ToUInt32(
+                            $pointerBytes, $nameIndex * 4)
+                        if ($pointer -eq 0) { continue }
+                        $relative = [Int64] $pointer - 0x400000
+                        if ($relative -lt 0 -or $relative -gt 0x200000) {
+                            continue
+                        }
+                        $stringAddress = [IntPtr] (
+                            $module.BaseAddress.ToInt64() + $relative)
+                        $stringRead = [UIntPtr]::Zero
+                        if (-not [CaoCaoAcceptanceMemory]::ReadProcessMemory(
+                                $handle, $stringAddress, $stringBytes,
+                                [UIntPtr]::new($stringBytes.Length),
+                                [ref] $stringRead)) {
+                            continue
+                        }
+                        $length = 0
+                        while ($length -lt $stringBytes.Length -and
+                                $stringBytes[$length] -ne 0) {
+                            ++$length
+                        }
+                        if ($length -gt 0) {
+                            $names[$nameIndex] = $ansi.GetString(
+                                $stringBytes, 0, $length)
+                        }
+                    }
+                }
+                $script:liveBattleUnitNames = $names
+                $script:liveBattleUnitNameCacheKey = $nameCacheKey
+
+            }
+
             $roster = [System.Collections.Generic.List[object]]::new()
             for ($unit = 0; $unit -lt $recordCount; ++$unit) {
                 $offset = $unit * $recordSize
@@ -1360,6 +1558,10 @@ try {
                     SelectionFlags = $selectionFlags
                     Status = $status
                     ActionFlags = $actionFlags
+                    Name = if ($null -ne $script:liveBattleUnitNames -and
+                        $unit -lt $script:liveBattleUnitNames.Length) {
+                        [string] $script:liveBattleUnitNames[$unit]
+                    } else { '' }
                     Active = [bool] ($config -eq 2 -and
                         $x -ne 0xFF -and $y -ne 0xFF)
                     Side = if ($side -eq 0) { 'friendly' } else { 'enemy' }
@@ -3360,7 +3562,8 @@ try {
             [Parameter(Mandatory = $true)] [int] $TargetY,
             [Parameter(Mandatory = $true)] [int] $Budget,
             [Parameter(Mandatory = $true)] $NativeRange,
-            [hashtable] $OccupiedCells = @{}
+            [hashtable] $OccupiedCells = @{},
+            [hashtable] $BlockingCells = @{}
         )
         # The observed range is only one turn. A distant objective requires
         # choosing a frontier cell that makes progress along terrain the
@@ -3448,13 +3651,11 @@ try {
                     $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))
             }
             $classState = [int] $actionStateBytes[0]
-            $terrainClass = if ($classState -le 0x26) {
-                [int] [Math]::Floor($classState / 3)
-            } elseif ($classState -lt 0x35) {
-                $classState - 0x1A
-            } else {
-                0x1B
-            }
+            # action_record_class returns action-record byte +0x2B directly
+            # and action_movement_cost indexes the 0x3C-byte terrain row with
+            # that exact byte. An earlier class/3 remap read row zero for
+            # infantry and treated the southern city wall as open ground.
+            $terrainClass = $classState
             if ($terrainClass -ge 0x1B) { return @{} }
             $costRow = New-Object byte[] 0x3C
             $costRead = [UIntPtr]::Zero
@@ -3575,7 +3776,14 @@ try {
                     # friendly blocker look as though it needed a long detour,
                     # so it repeatedly confirmed its current cell instead of
                     # stepping around to an open adjacent attack cell.
-                    $candidate = $currentDistance + $entryCost
+                    $blockingPenalty = if ($BlockingCells.ContainsKey(
+                            ('{0},{1}' -f $nextX, $nextY))) {
+                        0x40
+                    } else {
+                        0
+                    }
+                    $candidate = $currentDistance + $entryCost +
+                        $blockingPenalty
                     if ($candidate -lt $distance[$next]) {
                         $distance[$next] = $candidate
                     }
@@ -3609,7 +3817,8 @@ try {
             [Parameter(Mandatory = $true)] [int] $ClientHeight,
             $NativeRange = $null,
             $MapTransform = $null,
-            [hashtable] $OccupiedCells = @{}
+            [hashtable] $OccupiedCells = @{},
+            [hashtable] $BlockingCells = @{}
         )
         $destinations = @()
         $currentDestination = $null
@@ -3626,7 +3835,8 @@ try {
             $terrainDistances = Get-PlaythroughTerrainRouteDistanceMap `
                 -Unit $NativeRange.Unit -TargetX $TargetCellX `
                 -TargetY $TargetCellY -Budget $NativeRange.Budget `
-                -NativeRange $NativeRange -OccupiedCells $OccupiedCells
+                -NativeRange $NativeRange -OccupiedCells $OccupiedCells `
+                -BlockingCells $BlockingCells
             foreach ($cell in $NativeRange.Cells) {
                 $cellKey = '{0},{1}' -f $cell.X, $cell.Y
                 $routeDistance = if ($terrainDistances.ContainsKey($cellKey)) {
@@ -3735,10 +3945,6 @@ try {
                 } else {
                     ''
                 }
-                $hasEqualRouteMove = @($destinations | Where-Object {
-                    -not $_.IsCurrentCell -and
-                        $_.RouteDistance -eq $currentRouteDistance
-                }).Count -gt 0
                 foreach ($candidateDestination in $destinations) {
                     $candidateMapCellKey = '{0},{1}' -f
                         $candidateDestination.CellX,
@@ -3756,13 +3962,47 @@ try {
                     Add-Member -InputObject $candidateDestination `
                         -NotePropertyName StallPenalty `
                         -NotePropertyValue $(if (
-                            $candidateDestination.IsCurrentCell -and
-                            $hasEqualRouteMove) { 1 } else { 0 })
+                            $candidateDestination.IsCurrentCell) {
+                            1
+                        } else {
+                            0
+                        })
+                    $navigationKey = '{0}:{1},{2}' -f
+                        [int] $NativeRange.Unit,
+                        [int] $candidateDestination.CellX,
+                        [int] $candidateDestination.CellY
+                    $navigationVisits = if (
+                        $script:playthroughNavigationVisitedCells.
+                            ContainsKey($navigationKey)) {
+                        [int] $script:playthroughNavigationVisitedCells[
+                            $navigationKey]
+                    } else {
+                        0
+                    }
+                    if ($candidateDestination.IsCurrentCell) {
+                        $navigationVisits = [Math]::Min(
+                            $navigationVisits + 1, 8)
+                        $script:playthroughNavigationVisitedCells[
+                            $navigationKey] = $navigationVisits
+                    }
+                    Add-Member -InputObject $candidateDestination `
+                        -NotePropertyName VisitPenalty `
+                        -NotePropertyValue ([Math]::Min(
+                            $navigationVisits, 4))
                 }
                 return @($destinations |
                     Sort-Object X, Y -Unique |
-                    Sort-Object RouteDistance, BacktrackPenalty,
-                        StallPenalty, PathDistance, Score, Priority, X, Y |
+                    Sort-Object @{ Expression = {
+                            if ([int] $_.RouteDistance -eq
+                                    [int]::MaxValue) {
+                                [int]::MaxValue
+                            } else {
+                                [int] $_.RouteDistance +
+                                    [int] $_.StallPenalty +
+                                    [int] $_.VisitPenalty
+                            }
+                        } }, StallPenalty, BacktrackPenalty,
+                        RouteDistance, PathDistance, Score, Priority, X, Y |
                     Select-Object -First 96)
             }
             if ($null -ne $currentDestination -and
@@ -7511,6 +7751,7 @@ try {
             $playthroughPendingActionTargets = @()
             $script:playthroughFocusTargetUnit = -1
             $script:playthroughEnemyStatusBaseline = @{}
+            $script:playthroughNavigationVisitedCells = @{}
             $script:playthroughActionMenuPending = $false
             $playthroughDetailConfirmations = 0
             $script:playthroughRejectedDestinations = @{}
@@ -7719,10 +7960,70 @@ try {
                 if ($detectedEnemyUnits.Count -gt 0) {
                     $enemyUnits = $detectedEnemyUnits
                     if ($objectiveUnitSlots.Count -eq 0) {
-                        $objectiveUnitSlots = @($enemyUnits)
+                        $victoryTarget =
+                            [CaoCaoAcceptanceResources]::ReadVictoryTarget(
+                                (Join-Path $nativeDirectoryPath 'Sv00e.e5s'))
+                        $resolvedObjectiveUnits = @()
+                        $resolvedIdentityIndex = -1
+                        if (-not [string]::IsNullOrWhiteSpace($victoryTarget) -and
+                                $victoryTarget -notmatch
+                                    '所有敌人|全部敌人|敌军|敌全灭') {
+                            $characterNames =
+                                [CaoCaoAcceptanceResources]::ReadCharacterNames(
+                                    (Join-Path $nativeDirectoryPath 'Data.e5'))
+                            for ($characterIndex = 0;
+                                    $characterIndex -lt
+                                        $characterNames.Length;
+                                    ++$characterIndex) {
+                                if ([string]::Equals(
+                                        [string] $characterNames[
+                                            $characterIndex],
+                                        $victoryTarget,
+                                        [StringComparison]::Ordinal)) {
+                                    $resolvedIdentityIndex =
+                                        $characterIndex
+                                    break
+                                }
+                            }
+                            if ($resolvedIdentityIndex -ge 0) {
+                                $resolvedObjectiveUnits = @(
+                                    $loadedSaveBattleRoster |
+                                        Where-Object {
+                                            $_.Side -eq 'enemy' -and
+                                                $_.Active -and
+                                                [int] $_.Identity -eq
+                                                    $resolvedIdentityIndex
+                                        } |
+                                        ForEach-Object { [int] $_.Unit } |
+                                        Sort-Object -Unique)
+                            }
+                        }
+                        if ($resolvedObjectiveUnits.Count -gt 0) {
+                            $objectiveUnitSlots =
+                                @($resolvedObjectiveUnits)
+                            $objectiveUnitsExplicit = $true
+                            Write-Output (('runtime checkpoint: victory ' +
+                                'target={0} identity={1} units={2}') -f
+                                $victoryTarget, $resolvedIdentityIndex,
+                                ($objectiveUnitSlots -join ','))
+                        } else {
+                            $objectiveUnitSlots = @($enemyUnits)
+                        }
                     }
                     Write-Output (('runtime checkpoint: detected enemy ' +
                         'units {0}') -f ($enemyUnits -join ','))
+                    $detectedEnemyNames = @($loadedSaveBattleRoster |
+                        Where-Object {
+                            $_.Side -eq 'enemy' -and $_.Active
+                        } | ForEach-Object {
+                            '{0}={1} id={2:x8}' -f [int] $_.Unit,
+                                $_.Name, [uint32] $_.Identity
+                        })
+                    if ($detectedEnemyNames.Count -gt 0) {
+                        Write-Output (('runtime checkpoint: detected enemy ' +
+                            'names {0}') -f
+                            ($detectedEnemyNames -join '; '))
+                    }
                     Write-Output (('runtime checkpoint: objective units ' +
                         '{0}') -f ($objectiveUnitSlots -join ','))
                 }
@@ -9996,16 +10297,21 @@ try {
                 }
                 if ($null -ne $liveTransform) {
                     foreach ($liveUnit in $liveBattleUnits) {
-                        if (-not $positions.ContainsKey([int] $liveUnit.Unit)) {
-                            $livePoint = Convert-MapCellToClientPoint `
-                                -X ([int] $liveUnit.X) -Y ([int] $liveUnit.Y) `
-                                -Transform $liveTransform
-                            $positions[[int] $liveUnit.Unit] =
-                                [pscustomobject] @{
-                                    X = [int] $livePoint.X
-                                    Y = [int] $livePoint.Y
-                                }
-                        }
+                        # The rendered table is viewport-culled and retains a
+                        # unit's last on-screen sprite after it moves away.
+                        # Treating that stale point as live made an off-screen
+                        # target look as though it occupied every chasing
+                        # actor's current cell. Live records transformed by the
+                        # current camera are authoritative for navigation and
+                        # adjacency after the native action has committed.
+                        $livePoint = Convert-MapCellToClientPoint `
+                            -X ([int] $liveUnit.X) -Y ([int] $liveUnit.Y) `
+                            -Transform $liveTransform
+                        $positions[[int] $liveUnit.Unit] =
+                            [pscustomobject] @{
+                                X = [int] $livePoint.X
+                                Y = [int] $livePoint.Y
+                            }
                     }
                 }
                 foreach ($objectiveUnit in $objectiveUnitSlots) {
@@ -10044,7 +10350,10 @@ try {
                             [int] $previousStatus.Hp
                         $resourceSpent = [int] $previousStatus.Resource -
                             [int] $statusSnapshot.Resource
-                        if ([int] $previousStatus.Hp -gt 0 -and
+                        if (($objectiveUnitSlots.Count -eq 0 -or
+                                $objectiveUnitSlots -contains
+                                    $statusUnitId) -and
+                                [int] $previousStatus.Hp -gt 0 -and
                                 [int] $statusSnapshot.Hp -gt 0 -and
                                 ($hpGain -gt 0 -or
                                     $resourceSpent -gt 0)) {
@@ -11535,6 +11844,13 @@ try {
                     [int] $nativeRange.StartY + [int] [Math]::Round(
                         ($targetPosition.Y - $unitPosition.Y) / 0x30)
                 }
+                $enemyOccupiedCells = @{}
+                foreach ($occupancyUnit in $actionLiveUnits) {
+                    if ($occupancyUnit.Side -ne 'enemy') { continue }
+                    $enemyOccupiedCells[('{0},{1}' -f
+                        [int] $occupancyUnit.X,
+                        [int] $occupancyUnit.Y)] = $true
+                }
                 $destinations = @(Get-PlaythroughMoveDestinations `
                     -Positions $positions `
                     -UnitPosition $unitPosition `
@@ -11545,7 +11861,8 @@ try {
                     -ClientHeight $gameClient.Height `
                     -NativeRange $nativeRange `
                     -MapTransform $actionTransform `
-                    -OccupiedCells $actionOccupiedCells)
+                    -OccupiedCells $actionOccupiedCells `
+                    -BlockingCells $enemyOccupiedCells)
                 if ($script:playthroughRejectedDestinationUnit -ne $unit) {
                     # Rejections are keyed by screen cell and cleared only on a
                     # real active-round boundary or a completed movement. Do
@@ -11653,15 +11970,31 @@ try {
                         CellX, CellY)
                 } else {
                     $destinations = @($destinations | Sort-Object `
-                        RouteDistance,
-                        { if ($null -ne $_.PSObject.Properties[
-                                'BacktrackPenalty']) {
-                            $_.BacktrackPenalty
-                        } else { 0 } },
+                        @{ Expression = {
+                            if ([int] $_.RouteDistance -eq
+                                    [int]::MaxValue) {
+                                [int]::MaxValue
+                            } elseif ($null -ne $_.PSObject.Properties[
+                                    'StallPenalty']) {
+                                [int] $_.RouteDistance +
+                                    [int] $_.StallPenalty +
+                                    $(if ($null -ne $_.PSObject.Properties[
+                                        'VisitPenalty']) {
+                                        [int] $_.VisitPenalty
+                                    } else { 0 })
+                            } else {
+                                [int] $_.RouteDistance
+                            }
+                        } },
                         { if ($null -ne $_.PSObject.Properties[
                                 'StallPenalty']) {
                             $_.StallPenalty
                         } else { 0 } },
+                        { if ($null -ne $_.PSObject.Properties[
+                                'BacktrackPenalty']) {
+                            $_.BacktrackPenalty
+                        } else { 0 } },
+                        RouteDistance,
                         PathDistance, Score,
                         { [Math]::Abs($_.X - $unitPosition.X) +
                             [Math]::Abs($_.Y - $unitPosition.Y) }, X, Y)
